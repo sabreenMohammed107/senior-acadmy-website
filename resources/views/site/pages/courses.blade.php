@@ -366,7 +366,7 @@ html[data-mode=light] .cx-end p{color:var(--gray)}
 @verbatim
 <script>
 {
-const { ic, esc, fmtDate, demoForm, toast } = UI;
+const { ic, esc, fmtDate, sendForm, toast } = UI;
 const D = SD;
 const C = D.contact;
 const $ = s => document.querySelector(s);
@@ -680,7 +680,7 @@ function detail(c) {
   const leads = `${head('h-lead', 'مش جاهز تحجز النهارده؟')}<div class="clead">
     <form class="form clead-f" id="leadPdf"><h4>${ic('book')}<span>ابعتلي المنهج <bdi>PDF</bdi></span></h4><p>هنبعتلك المنهج كامل على واتساب تذاكره على راحتك.${P.pdf ? ` أو <a class="cp-wa" href="${esc(P.pdf)}" target="_blank" rel="noopener" data-track="syllabus_pdf" data-label="lead">افتحه دلوقتي</a>` : ''}</p><div class="field"><label for="lp-n">الاسم <i>*</i></label><input id="lp-n" name="name" required autocomplete="name"></div><div class="field"><label for="lp-p">رقم الموبايل / واتساب <i>*</i></label><input id="lp-p" name="phone" type="tel" required dir="ltr" placeholder="01x xxxx xxxx"></div><button class="btn btn-red" type="submit">ابعتلي المنهج</button></form>
     <form class="form clead-f" id="leadCall"><h4>${ic('phone')}مكالمة 15 دقيقة مع فريق القبول</h4><p>محتار تبدأ منين؟ هنكلمك ونرشّحلك المسار المناسب لخلفيتك.</p><div class="field"><label for="lc-n">الاسم <i>*</i></label><input id="lc-n" name="name" required autocomplete="name"></div><div class="field"><label for="lc-p">رقم الموبايل <i>*</i></label><input id="lc-p" name="phone" type="tel" required dir="ltr" placeholder="01x xxxx xxxx"></div><div class="field"><label for="lc-t">أنسب وقت</label><select id="lc-t" name="time"><option>الصبح</option><option>بعد الضهر</option><option>بالليل</option></select></div><button class="btn btn-ghost" type="submit">احجز المكالمة</button></form>
-   </div><p class="formnote">النماذج تجريبية ولسه مش مربوطة بقاعدة بيانات.</p>`;
+   </div><p class="formnote">بياناتك بتوصل لفريق القبول في Senior بس.</p>`;
 
   /* --- booking form (sticky panel) --- */
   const opts = up.map(co => `<option value="Cycle ${esc(co.cyc)}">Cycle ${esc(co.cyc)} · ${longD(co.d)}</option>`).concat(started.map(co => `<option value="Cycle ${esc(co.cyc)}">Cycle ${esc(co.cyc)} · ${longD(co.d)} (بدأت)</option>`));
@@ -695,11 +695,11 @@ function detail(c) {
      <div class="field js-cyc"><label for="e-cohort">الدفعة</label><select id="e-cohort" name="cohort">${opts.join('')}</select></div>
      ${s.price ? `<label class="cp-ret"><input type="checkbox" class="js-ret" name="returning"><span>ده تاني كورس ليا في Senior (خصم ${DS}%)</span></label>
      <fieldset class="cp-old" hidden><legend>بياناتك في الكورس اللي فات</legend>
-      <div class="field"><label for="e-oname">الاسم اللي سجلت بيه <i>*</i></label><input id="e-oname" name="oldName"></div>
-      <div class="field"><label for="e-ophone">رقم الموبايل اللي سجلت بيه <i>*</i></label><input id="e-ophone" name="oldPhone" type="tel" dir="ltr" placeholder="01x xxxx xxxx"></div></fieldset>` : ''}
+      <div class="field"><label for="e-oname">الاسم اللي سجلت بيه <i>*</i></label><input id="e-oname" name="old_name"></div>
+      <div class="field"><label for="e-ophone">رقم الموبايل اللي سجلت بيه <i>*</i></label><input id="e-ophone" name="old_phone" type="tel" dir="ltr" placeholder="01x xxxx xxxx"></div></fieldset>` : ''}
      <button class="btn btn-red" type="submit" style="justify-content:center">احجز مكاني</button>
      <a class="cp-wa js-wa" target="_blank" rel="noopener">${ic('wa')}أو احجز على واتساب برسالة جاهزة</a>
-     <p class="formnote">فريق القبول هيكلمك خلال يوم عمل. النموذج تجريبي ولسه مش مربوط بقاعدة بيانات.</p>
+     <p class="formnote">فريق القبول هيكلمك خلال يوم عمل.</p>
     </form></aside>`;
 
   /* --- final CTA + mobile bar --- */
@@ -762,14 +762,14 @@ function detail(c) {
       : `<p class="cver-no">${v ? 'الرقم ده مش موجود في التجربة. جرّب الرقم اللي على الشهادة.' : 'اكتب رقم التحقق الأول.'}</p>`;
     UI.track('verify_demo', { label: v === P.verifyId ? 'ok' : 'miss' }); });
 
-  /* forms (demo) */
-  demoForm($('#enroll'), d => {
+  /* forms: saved by FormController, listed in the admin inbox */
+  sendForm($('#enroll'), 'enrollment', d => {
     const line = st.mode === 'rec' ? 'التسجيلات (خصم ' + DR + '%)' : esc(d.cohort || 'أقرب دفعة');
     UI.track('booking_submit', { label: c.id + ' · ' + st.mode + (st.ret ? ' · returning' : '') });
-    $('#enroll').innerHTML = `<div class="done"><span class="ok">${ic('check')}</span><h3>تم تسجيل طلبك يا ${esc(d.name.split(' ')[0])}</h3><p>هنكلمك على <b dir="ltr">${esc(d.phone)}</b> لتأكيد الحجز في ${esc(c.title)} · ${line}.</p>${st.ret ? '<p>وهنتأكد من بياناتك في الكورس اللي فات عشان خصم الـ 20%.</p>' : ''}<a class="btn wa-btn" href="${UI.wa(msg() + ' · الاسم: ' + d.name)}" target="_blank" rel="noopener">${ic('wa')}ابعت تأكيد على واتساب</a></div>`;
-  });
-  ['leadPdf', 'leadCall'].forEach(id => { const f = $('#' + id); if (f) demoForm(f, d => { UI.track(id === 'leadPdf' ? 'lead_syllabus' : 'lead_call', { label: c.id });
-    f.innerHTML = `<div class="done"><span class="ok">${ic('check')}</span><h3>تمام يا ${esc(d.name.split(' ')[0])}</h3><p>${id === 'leadPdf' ? 'هنبعتلك المنهج على واتساب' : 'هنكلمك ' + esc(d.time)} على <b dir="ltr">${esc(d.phone)}</b>.</p></div>`; }); });
+    $('#enroll').innerHTML = `<div class="done"><span class="ok">${ic('check')}</span><h3>تم تسجيل طلبك يا ${esc(d.name.split(' ')[0])}</h3><p>هنكلمك على <b dir="ltr">${esc(d.phone)}</b> لتأكيد الحجز في ${esc(c.title)} · ${line}.</p>${st.ret ? '<p>وهنتأكد من بياناتك في الكورس اللي فات عشان خصم الـ ' + DS + '%.</p>' : ''}<a class="btn wa-btn" href="${UI.wa(msg() + ' · الاسم: ' + d.name)}" target="_blank" rel="noopener">${ic('wa')}ابعت تأكيد على واتساب</a></div>`;
+  }, () => ({ course: c.id, mode: st.mode, returning: st.ret ? 1 : 0 }));
+  ['leadPdf', 'leadCall'].forEach(id => { const f = $('#' + id); if (f) sendForm(f, id === 'leadPdf' ? 'syllabus' : 'call', d => { UI.track(id === 'leadPdf' ? 'lead_syllabus' : 'lead_call', { label: c.id });
+    f.innerHTML = `<div class="done"><span class="ok">${ic('check')}</span><h3>تمام يا ${esc(d.name.split(' ')[0])}</h3><p>${id === 'leadPdf' ? 'هنبعتلك المنهج على واتساب' : 'هنكلمك ' + esc(d.time)} على <b dir="ltr">${esc(d.phone)}</b>.</p></div>`; }, { course: c.id }); });
 
   /* section nav: highlight the section in view */
   const links = all('#cdSub button');

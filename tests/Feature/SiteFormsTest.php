@@ -1,0 +1,150 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\FormSubmission;
+use App\Models\NewsletterSubscriber;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+class SiteFormsTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected bool $seed = true;
+
+    protected function admin(): User
+    {
+        return User::factory()->create(['is_admin' => true]);
+    }
+
+    public function test_booking_is_saved_with_its_course(): void
+    {
+        $this->postJson('/forms/enrollment', [
+            'name' => 'Ahmed Ali', 'phone' => '01012345678', 'course' => 'aws-pro',
+            'mode' => 'live', 'cohort' => 'دفعة مارس', 'page' => '/courses#aws-pro',
+        ])->assertOk();
+
+        $s = FormSubmission::sole();
+        $this->assertSame('enrollment', $s->type);
+        $this->assertSame('aws-pro', $s->course->slug);
+        $this->assertSame('new', $s->status);
+        $this->assertSame('/courses#aws-pro', $s->page);
+        $this->assertFalse($s->data['returning']);
+    }
+
+    public function test_returning_student_needs_old_details(): void
+    {
+        $this->postJson('/forms/enrollment', ['name' => 'Ahmed', 'phone' => '01012345678', 'course' => 'aws-pro', 'returning' => 'on'])
+            ->assertStatus(422)->assertJsonValidationErrors(['old_name', 'old_phone']);
+    }
+
+    public function test_job_seeker_cv_is_stored_privately_and_admin_can_download_it(): void
+    {
+        Storage::fake('local');
+
+        $this->post('/forms/job_seeker', [
+            'name' => 'Mona Samir', 'phone' => '01112223334', 'email' => 'Mona@Example.com', 'role' => 'SRE',
+            'skills' => ['Linux', 'AWS'], 'work_modes' => ['Remote'], 'student' => 'on',
+            'cv' => UploadedFile::fake()->create('cv.pdf', 200, 'application/pdf'),
+        ], ['Accept' => 'application/json'])->assertOk();
+
+        $s = FormSubmission::sole();
+        $this->assertSame('mona@example.com', $s->email);
+        $this->assertSame(['Linux', 'AWS'], $s->data['skills']);
+        $this->assertTrue($s->data['student']);
+        Storage::disk('local')->assertExists($s->attachment);
+
+        // Only admins get the file.
+        $this->get(route('admin.inbox.attachment', $s))->assertRedirect(route('admin.login'));
+        $this->actingAs($this->admin())->get(route('admin.inbox.attachment', $s))->assertOk()->assertDownload();
+
+        // Deleting the request deletes the file too.
+        $this->delete(route('admin.inbox.destroy', $s))->assertRedirect();
+        Storage::disk('local')->assertMissing($s->attachment);
+    }
+
+    public function test_cv_must_be_a_document(): void
+    {
+        $this->post('/forms/instructor', [
+            'name' => 'X', 'phone' => '01012345678', 'email' => 'x@example.com', 'title' => 'DevOps', 'years' => '4 – 7 سنين',
+            'topics' => ['Linux'], 'cv' => UploadedFile::fake()->create('cv.exe', 10),
+        ], ['Accept' => 'application/json'])->assertStatus(422)->assertJsonValidationErrors('cv');
+    }
+
+    public function test_unknown_form_type_is_not_found(): void
+    {
+        $this->postJson('/forms/hack', ['name' => 'x'])->assertNotFound();
+    }
+
+    public function test_bots_filling_the_hidden_field_are_ignored(): void
+    {
+        $this->postJson('/forms/call', ['name' => 'bot', 'phone' => '01012345678', 'website' => 'http://spam.example'])->assertOk();
+
+        $this->assertSame(0, FormSubmission::count());
+    }
+
+    public function test_pages_outside_the_site_are_not_kept(): void
+    {
+        $this->postJson('/forms/call', ['name' => 'Ali', 'phone' => '01012345678', 'page' => 'javascript:alert(1)'])->assertOk();
+
+        $this->assertNull(FormSubmission::sole()->page);
+    }
+
+    public function test_newsletter_subscribing_again_merges_topics(): void
+    {
+        $this->postJson('/forms/newsletter', ['email' => 'Sara@Example.com', 'topics' => ['news'], 'source' => 'footer'])->assertOk();
+        $this->postJson('/forms/newsletter', ['email' => 'sara@example.com', 'topics' => ['jobs'], 'role' => 'SRE', 'source' => 'jobs-feed'])->assertOk();
+
+        $sub = NewsletterSubscriber::sole();
+        $this->assertSame(['news', 'jobs'], $sub->topics);
+        $this->assertSame(['SRE'], $sub->job_roles);
+        $this->assertSame('footer', $sub->source);
+    }
+
+    public function test_newsletter_rejects_unknown_topics(): void
+    {
+        $this->postJson('/forms/newsletter', ['email' => 'a@example.com', 'topics' => ['casino']])
+            ->assertStatus(422)->assertJsonValidationErrors('topics.0');
+    }
+
+    public function test_forms_are_rate_limited(): void
+    {
+        foreach (range(1, 6) as $i) {
+            $this->postJson('/forms/call', ['name' => 'Ali', 'phone' => '01012345678'])->assertOk();
+        }
+        $this->postJson('/forms/call', ['name' => 'Ali', 'phone' => '01012345678'])->assertStatus(429);
+    }
+
+    public function test_admin_sees_requests_and_subscribers_and_can_export(): void
+    {
+        $this->postJson('/forms/testimonial', ['name' => 'Omar', 'course' => 'rhcsa', 'text' => str_repeat('كورس ممتاز جدا ', 3), 'consent' => 'on'])->assertOk();
+        $this->postJson('/forms/newsletter', ['email' => 'omar@example.com', 'topics' => ['courses']])->assertOk();
+        $s = FormSubmission::sole();
+
+        $this->actingAs($this->admin());
+        $this->get(route('admin.dashboard'))->assertOk()->assertSee('Omar');
+        $this->get(route('admin.inbox.index'))->assertOk()->assertSee('Omar')->assertSee('رأي طالب');
+        $this->get(route('admin.inbox.show', $s))->assertOk()->assertSee('كورس ممتاز جدا');
+        $this->put(route('admin.inbox.update', $s), ['status' => 'done', 'notes' => 'اتنشر'])->assertRedirect();
+        $this->assertSame('done', $s->fresh()->status);
+
+        $csv = $this->get(route('admin.inbox.export', ['type' => 'testimonial']))->assertOk()->streamedContent();
+        $this->assertStringStartsWith("\xEF\xBB\xBF", $csv);
+        $this->assertStringContainsString('Omar', $csv);
+
+        $this->get(route('admin.subscribers.index'))->assertOk()->assertSee('omar@example.com');
+        $this->assertStringContainsString('omar@example.com', $this->get(route('admin.subscribers.export'))->streamedContent());
+    }
+
+    public function test_csv_cells_cannot_run_as_formulas(): void
+    {
+        $this->postJson('/forms/call', ['name' => '=HYPERLINK("http://evil.example")', 'phone' => '01012345678'])->assertOk();
+
+        $csv = $this->actingAs($this->admin())->get(route('admin.inbox.export'))->streamedContent();
+        $this->assertStringContainsString("'=HYPERLINK", $csv);
+    }
+}

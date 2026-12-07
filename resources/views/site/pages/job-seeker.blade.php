@@ -39,14 +39,14 @@
 @verbatim
 <script>
 {
-const { ic, esc, demoForm } = UI; const $ = s => document.querySelector(s);
+const { ic, esc, sendForm } = UI; const $ = s => document.querySelector(s);
 $('#route').innerHTML = PAGE.steps
   .map(([i, t, d]) => `<li><span class="ri">${ic(i)}</span><div><b>${esc(t)}</b><p>${esc(d)}</p></div></li>`).join('');
 $('#perks').innerHTML = PAGE.perks
   .map(([i, t, d]) => `<div class="perk">${ic(i)}<div><b>${esc(t)}</b><span>${esc(d)}</span></div></div>`).join('');
-$('#sk').innerHTML = PAGE.skills.map(s => `<label><input type="checkbox" name="sk-${esc(s)}">${esc(s)}</label>`).join('');
+$('#sk').innerHTML = PAGE.skills.map(s => `<label><input type="checkbox" name="skills[]" value="${esc(s)}">${esc(s)}</label>`).join('');
 document.querySelector('.up').innerHTML = ic('upload');
-demoForm($('#f'), d => { $('#f').innerHTML = `<div class="done"><span class="ok">${ic('check')}</span><h3>تم تسجيلك يا ${esc(d.name.split(' ')[0])}</h3><p>هنراجع الـ CV ونتواصل معاك على <b dir="ltr">${esc(d.phone)}</b> لما يظهر ترشيح مناسب لـ <span dir="ltr">${esc(d.role)}</span>.</p><a class="btn btn-red" href="/jobs">شوف الوظائف المتاحة</a></div>`; });
+sendForm($('#f'), 'job_seeker', d => { $('#f').innerHTML = `<div class="done"><span class="ok">${ic('check')}</span><h3>تم تسجيلك يا ${esc(d.name.split(' ')[0])}</h3><p>هنراجع الـ CV ونتواصل معاك على <b dir="ltr">${esc(d.phone)}</b> لما يظهر ترشيح مناسب لـ <span dir="ltr">${esc(d.role)}</span>.</p><a class="btn btn-red" href="/jobs">شوف الوظائف المتاحة</a></div>`; });
 }
 </script>
 @endverbatim

@@ -232,7 +232,7 @@ html[data-mode=light] .pstats span,html[data-mode=light] .prate{color:var(--gray
   <div class="field"><label>صورتك (اختياري)</label><label class="drop"><span class="up"></span><span class="drop-name">اسحب الصورة هنا أو اضغط للاختيار</span><input type="file" name="photo" accept="image/*"></label></div>
   <label class="consent"><input type="checkbox" name="consent" required>موافق إن اسمي ورأيي وصورتي يتنشروا على موقع وصفحات Senior Academy.</label>
   <button class="btn btn-red" type="submit" style="justify-content:center">ابعت رأيك</button>
-  <p class="formnote">الفورم تجريبية ولسه مش متوصلة بسيرفر. لحد ما تتوصل، ابعتلنا رأيك على واتساب أو اكتبه على صفحتنا.</p>
+  <p class="formnote">هنراجع رأيك قبل ما يتنشر على الموقع.</p>
  </form>
 </div></section>
 
@@ -246,7 +246,7 @@ html[data-mode=light] .pstats span,html[data-mode=light] .prate{color:var(--gray
 @verbatim
 <script>
 {
-const { ic, esc, avatar, stars, modal, demoForm, toast, wa, proofLabel, MONTHS } = UI;
+const { ic, esc, avatar, stars, modal, sendForm, toast, wa, proofLabel, MONTHS } = UI;
 const D = SD, P = window.PROOF || { feedback: [], hires: [], gallery: [], videos: [] }, C = D.contact;
 const $ = s => document.querySelector(s);
 const cn = id => (D.courses.find(c => c.id === id) || {}).title || '';
@@ -483,7 +483,7 @@ $('#s-c').innerHTML = opt('', 'اختار') + D.courses.map(c => opt(c.id, c.tit
 $('#sharefb').href = C.fb; $('#sharefb').innerHTML = ic('fb') + 'اكتب رأيك على فيسبوك';
 $('#sharewa').href = wa('أهلا، حابب أشارك رأيي في الكورس'); $('#sharewa').innerHTML = ic('wa') + 'ابعته على واتساب';
 document.querySelector('#sf .up').innerHTML = ic('upload');
-demoForm($('#sf'), () => { $('#sf').reset(); toast('شكرًا! الفورم تجريبية، فابعت رأيك كمان على واتساب علشان يوصلنا.'); });
+sendForm($('#sf'), 'testimonial', () => { $('#sf').reset(); $('#sf .drop-name').textContent = 'اسحب الصورة هنا أو اضغط للاختيار'; toast('شكرًا! رأيك وصلنا، وهنراجعه وننشره قريب.'); });
 }
 </script>
 @endverbatim

@@ -1,0 +1,127 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Storage;
+
+class FormSubmission extends Model
+{
+    /** Form type => [label, admin icon]. */
+    public const TYPES = [
+        'enrollment' => ['حجز كورس', 'academic'],
+        'syllabus' => ['طلب المنهج', 'document'],
+        'call' => ['طلب مكالمة', 'chat'],
+        'instructor' => ['طلب محاضر', 'users'],
+        'job_seeker' => ['CV باحث عن شغل', 'briefcase'],
+        'testimonial' => ['رأي طالب', 'trophy'],
+    ];
+
+    public const STATUSES = [
+        'new' => 'جديد',
+        'in_progress' => 'بنتابع',
+        'done' => 'خلص',
+    ];
+
+    /** Labels of the extra answers kept in "data", in display order. */
+    public const FIELDS = [
+        'mode' => 'طريقة الاشتراك',
+        'cohort' => 'الدفعة',
+        'returning' => 'طالب قديم (خصم)',
+        'old_name' => 'الاسم في الكورس اللي فات',
+        'old_phone' => 'الموبايل في الكورس اللي فات',
+        'time' => 'أنسب وقت للمكالمة',
+        'title' => 'المسمى الوظيفي',
+        'role' => 'الوظيفة المستهدفة',
+        'years' => 'سنين الخبرة',
+        'teaching' => 'خبرة التدريس',
+        'topics' => 'عايز يدرّس',
+        'skills' => 'المهارات',
+        'modes' => 'النظام المناسب',
+        'work_modes' => 'نظام العمل',
+        'certs' => 'الشهادات',
+        'city' => 'المحافظة',
+        'video' => 'فيديو شرح سابق',
+        'link' => 'LinkedIn / GitHub',
+        'student' => 'من طلاب Senior',
+        'course_other' => 'الكورس',
+        'job' => 'شغال فين',
+        'linkedin' => 'LinkedIn',
+        'text' => 'الرأي',
+        'about' => 'عن نفسه',
+    ];
+
+    protected $fillable = ['type', 'name', 'email', 'phone', 'course_id', 'data', 'attachment', 'status', 'notes', 'page', 'ip'];
+
+    protected function casts(): array
+    {
+        return ['data' => 'array'];
+    }
+
+    protected static function booted(): void
+    {
+        // The uploaded CV or photo goes with the record.
+        static::deleted(function (self $submission) {
+            if ($submission->attachment) {
+                Storage::disk('local')->delete($submission->attachment);
+            }
+        });
+    }
+
+    public function course(): BelongsTo
+    {
+        return $this->belongsTo(Course::class);
+    }
+
+    public function typeLabel(): string
+    {
+        return self::TYPES[$this->type][0] ?? $this->type;
+    }
+
+    public function statusLabel(): string
+    {
+        return self::STATUSES[$this->status] ?? $this->status;
+    }
+
+    /**
+     * The extra answers as [label => text], in the order of FIELDS.
+     *
+     * @return array<string, string>
+     */
+    public function details(): array
+    {
+        $data = $this->data ?? [];
+        $out = [];
+        foreach (self::FIELDS as $key => $label) {
+            if (! array_key_exists($key, $data) || $data[$key] === null || $data[$key] === '' || $data[$key] === []) {
+                continue;
+            }
+            $out[$label] = self::text($data[$key]);
+        }
+
+        return $out;
+    }
+
+    /** wa.me link for the phone; local Egyptian numbers (01x...) get the 20 country code. */
+    public function whatsappUrl(): ?string
+    {
+        $digits = preg_replace('/\D+/', '', (string) $this->phone);
+        if ($digits === '') {
+            return null;
+        }
+        $digits = str_starts_with($digits, '00') ? substr($digits, 2) : $digits;
+        $digits = str_starts_with($digits, '0') ? '2'.$digits : $digits;
+
+        return 'https://wa.me/'.$digits;
+    }
+
+    public static function text(mixed $value): string
+    {
+        return match (true) {
+            is_bool($value) => $value ? 'أيوه' : 'لأ',
+            is_array($value) => implode('، ', $value),
+            default => (string) $value,
+        };
+    }
+}

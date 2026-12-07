@@ -1,0 +1,172 @@
+<?php
+
+namespace App\Http\Controllers\Site;
+
+use App\Http\Controllers\Controller;
+use App\Models\Course;
+use App\Models\FormSubmission;
+use App\Models\NewsletterSubscriber;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Str;
+
+/**
+ * Saves what visitors send from the site's forms. The pages post here with fetch (see sendForm in app.js).
+ */
+class FormController extends Controller
+{
+    private const PHONE = ['required', 'string', 'max:40', 'regex:/^[0-9+()\s-]{7,}$/'];
+
+    private const NAME = ['required', 'string', 'max:120'];
+
+    private const CV = ['required', 'file', 'mimes:pdf,doc,docx', 'max:5120'];
+
+    public function store(Request $request, string $type): JsonResponse
+    {
+        abort_unless(isset(FormSubmission::TYPES[$type]), 404);
+
+        // Bots fill the hidden "website" field; pretend it worked and keep nothing.
+        if (filled($request->input('website'))) {
+            return response()->json(['ok' => true]);
+        }
+
+        $valid = $request->validate($this->rules($type), [], $this->attributes());
+
+        $course = $this->course($request->input('course'));
+        $data = Arr::except($valid, ['name', 'email', 'phone', 'course', 'cv', 'photo', 'consent', 'page']);
+        foreach (['returning', 'student'] as $flag) {
+            if (array_key_exists($flag, $this->rules($type))) {
+                $data[$flag] = $request->boolean($flag);
+            }
+        }
+        if ($request->input('course') === 'other') {
+            $data['course_other'] = 'كورس تاني';
+        }
+
+        $file = $request->file('cv') ?? $request->file('photo');
+
+        FormSubmission::create([
+            'type' => $type,
+            'name' => $valid['name'] ?? null,
+            'email' => isset($valid['email']) ? Str::lower($valid['email']) : null,
+            'phone' => $valid['phone'] ?? null,
+            'course_id' => $course?->id,
+            'data' => $data,
+            'attachment' => $file?->store('forms/'.$type, 'local'),
+            'page' => $this->page($request->input('page')),
+            'ip' => $request->ip(),
+        ]);
+
+        return response()->json(['ok' => true]);
+    }
+
+    public function subscribe(Request $request): JsonResponse
+    {
+        if (filled($request->input('website'))) {
+            return response()->json(['ok' => true]);
+        }
+
+        $valid = $request->validate([
+            'email' => ['required', 'email', 'max:190'],
+            'topics' => ['required', 'array', 'min:1'],
+            'topics.*' => ['string', 'in:'.implode(',', array_keys(NewsletterSubscriber::topicLabels()))],
+            'role' => ['nullable', 'string', 'max:120'],
+            'source' => ['nullable', 'in:'.implode(',', array_keys(NewsletterSubscriber::SOURCES))],
+        ], ['topics.required' => 'اختار نوع واحد على الأقل من النشرة'], $this->attributes());
+
+        // Subscribing again adds the new topics and job roles to what the person already gets.
+        $subscriber = NewsletterSubscriber::firstOrNew(['email' => Str::lower($valid['email'])]);
+        $subscriber->fill([
+            'topics' => array_values(array_unique([...($subscriber->topics ?? []), ...$valid['topics']])),
+            'job_roles' => filled($valid['role'] ?? null)
+                ? array_values(array_unique([...($subscriber->job_roles ?? []), $valid['role']]))
+                : $subscriber->job_roles,
+            'source' => $subscriber->source ?? ($valid['source'] ?? null),
+            'unsubscribed_at' => null,
+            'ip' => $request->ip(),
+        ])->save();
+
+        return response()->json(['ok' => true]);
+    }
+
+    /** @return array<string, mixed> */
+    protected function rules(string $type): array
+    {
+        $courses = ['required', 'string', 'max:80'];
+
+        return match ($type) {
+            'enrollment' => [
+                'name' => self::NAME, 'phone' => self::PHONE, 'course' => $courses,
+                'mode' => ['nullable', 'in:live,rec'],
+                'cohort' => ['nullable', 'string', 'max:160'],
+                'returning' => ['nullable'],
+                'old_name' => ['nullable', 'required_if:returning,1,on,true', 'string', 'max:120'],
+                'old_phone' => ['nullable', 'required_if:returning,1,on,true', 'string', 'max:40'],
+            ],
+            'syllabus' => ['name' => self::NAME, 'phone' => self::PHONE, 'course' => $courses],
+            'call' => [
+                'name' => self::NAME, 'phone' => self::PHONE, 'course' => ['nullable', 'string', 'max:80'],
+                'time' => ['nullable', 'string', 'max:40'],
+            ],
+            'instructor' => [
+                'name' => self::NAME, 'phone' => self::PHONE,
+                'email' => ['required', 'email', 'max:190'],
+                'title' => ['required', 'string', 'max:160'],
+                'years' => ['required', 'string', 'max:60'],
+                'teaching' => ['nullable', 'string', 'max:60'],
+                'topics' => ['required', 'array', 'min:1'], 'topics.*' => ['string', 'max:60'],
+                'modes' => ['nullable', 'array'], 'modes.*' => ['string', 'max:60'],
+                'certs' => ['nullable', 'string', 'max:255'],
+                'video' => ['nullable', 'url:http,https', 'max:255'],
+                'about' => ['nullable', 'string', 'max:2000'],
+                'cv' => self::CV,
+            ],
+            'job_seeker' => [
+                'name' => self::NAME, 'phone' => self::PHONE,
+                'email' => ['required', 'email', 'max:190'],
+                'city' => ['nullable', 'string', 'max:60'],
+                'role' => ['required', 'string', 'max:80'],
+                'years' => ['nullable', 'string', 'max:60'],
+                'skills' => ['nullable', 'array'], 'skills.*' => ['string', 'max:60'],
+                'work_modes' => ['nullable', 'array'], 'work_modes.*' => ['string', 'max:30'],
+                'link' => ['nullable', 'url:http,https', 'max:255'],
+                'student' => ['nullable'],
+                'cv' => self::CV,
+            ],
+            'testimonial' => [
+                'name' => self::NAME, 'course' => $courses,
+                'text' => ['required', 'string', 'min:20', 'max:3000'],
+                'job' => ['nullable', 'string', 'max:160'],
+                'linkedin' => ['nullable', 'url:http,https', 'max:255'],
+                'photo' => ['nullable', 'image', 'max:4096'],
+                'consent' => ['accepted'],
+            ],
+        };
+    }
+
+    /** The site path the form was sent from; anything that is not a local path is dropped. */
+    protected function page(mixed $page): ?string
+    {
+        $page = is_string($page) ? $page : '';
+
+        return preg_match('#^/(?!/)[^\s]*$#', $page) ? Str::limit($page, 250, '') : null;
+    }
+
+    protected function course(?string $slug): ?Course
+    {
+        return $slug && $slug !== 'other' ? Course::firstWhere('slug', $slug) : null;
+    }
+
+    /** Arabic names for validation messages. */
+    protected function attributes(): array
+    {
+        return [
+            'name' => 'الاسم', 'phone' => 'رقم الموبايل', 'email' => 'الإيميل', 'course' => 'الكورس',
+            'title' => 'المسمى الوظيفي', 'years' => 'سنين الخبرة', 'topics' => 'المجالات', 'role' => 'الوظيفة',
+            'cv' => 'الـ CV', 'photo' => 'الصورة', 'text' => 'رأيك', 'consent' => 'الموافقة على النشر',
+            'video' => 'لينك الفيديو', 'link' => 'اللينك', 'linkedin' => 'لينك LinkedIn',
+            'old_name' => 'الاسم اللي سجلت بيه', 'old_phone' => 'الموبايل اللي سجلت بيه',
+        ];
+    }
+}

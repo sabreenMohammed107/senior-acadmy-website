@@ -36,7 +36,7 @@
    <div class="row2"><div class="field"><label for="i-e">الإيميل <i>*</i></label><input id="i-e" name="email" type="email" dir="ltr" required></div>
     <div class="field"><label for="i-t">المسمى الوظيفي الحالي <i>*</i></label><input id="i-t" name="title" dir="ltr" required placeholder="Senior DevOps Engineer"></div></div>
    <div class="row2"><div class="field"><label for="i-y">سنين الخبرة <i>*</i></label><select id="i-y" name="years" required><option value="">اختار</option>@foreach (setting('forms.instructor_experience', []) as $o)<option>{{ $o }}</option>@endforeach</select></div>
-    <div class="field"><label for="i-x">خبرة تدريس سابقة؟</label><select id="i-x" name="teach">@foreach (setting('forms.instructor_teaching', []) as $o)<option>{{ $o }}</option>@endforeach</select></div></div>
+    <div class="field"><label for="i-x">خبرة تدريس سابقة؟</label><select id="i-x" name="teaching">@foreach (setting('forms.instructor_teaching', []) as $o)<option>{{ $o }}</option>@endforeach</select></div></div>
    <fieldset class="field"><legend>عايز تدرّس إيه؟ <i style="color:var(--red);font-style:normal">*</i></legend><div class="checks" id="tr"></div></fieldset>
    <div class="field"><label for="i-c">الشهادات</label><input id="i-c" name="certs" dir="ltr" placeholder="CKA, AWS SAA, RHCSA ..."></div>
    <fieldset class="field"><legend>النظام المناسب</legend><div class="checks">@foreach (setting('forms.instructor_modes', []) as $m)<label><input type="checkbox" name="modes[]" value="{{ $m }}" @checked($loop->first)>{{ $m }}</label>@endforeach</div></fieldset>
@@ -54,15 +54,15 @@
 @verbatim
 <script>
 {
-const { ic, esc, demoForm } = UI; const $ = s => document.querySelector(s);
+const { ic, esc, sendForm } = UI; const $ = s => document.querySelector(s);
 $('#perks').innerHTML = PAGE.perks
   .map(([i, t, d]) => `<div class="perk">${ic(i)}<div><b>${esc(t)}</b><span>${esc(d)}</span></div></div>`).join('');
 $('#route').innerHTML = PAGE.steps
   .map(([i, t, d]) => `<li><span class="ri">${ic(i)}</span><div><b>${esc(t)}</b><p>${esc(d)}</p></div></li>`).join('');
-$('#tr').innerHTML = PAGE.topics.map(s => `<label><input type="checkbox" name="t-${esc(s)}">${esc(s)}</label>`).join('');
+$('#tr').innerHTML = PAGE.topics.map(s => `<label><input type="checkbox" name="topics[]" value="${esc(s)}">${esc(s)}</label>`).join('');
 document.querySelector('.up').innerHTML = ic('upload');
 $('#f').addEventListener('submit', e => { if (!$('#tr').querySelector(':checked')) { e.preventDefault(); e.stopImmediatePropagation(); UI.toast('اختار مجال تدريس واحد على الأقل'); } }, true);
-demoForm($('#f'), d => { $('#f').innerHTML = `<div class="done"><span class="ok">${ic('check')}</span><h3>شكرًا يا ${esc(d.name.split(' ')[0])}</h3><p>فريق التدريب هيراجع طلبك ويحدد معاك ميعاد المقابلة التقنية على <b dir="ltr">${esc(d.phone)}</b>.</p></div>`; });
+sendForm($('#f'), 'instructor', d => { $('#f').innerHTML = `<div class="done"><span class="ok">${ic('check')}</span><h3>شكرًا يا ${esc(d.name.split(' ')[0])}</h3><p>فريق التدريب هيراجع طلبك ويحدد معاك ميعاد المقابلة التقنية على <b dir="ltr">${esc(d.phone)}</b>.</p></div>`; });
 }
 </script>
 @endverbatim

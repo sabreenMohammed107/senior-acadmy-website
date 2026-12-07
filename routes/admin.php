@@ -2,8 +2,10 @@
 
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\InboxController;
 use App\Http\Controllers\Admin\ResourceController;
 use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\Admin\SubscriberController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('admin')->name('admin.')->group(function () {
@@ -18,6 +20,22 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::get('settings/{group?}', [SettingsController::class, 'edit'])->name('settings.edit');
         Route::put('settings/{group}', [SettingsController::class, 'update'])->name('settings.update');
+
+        // What visitors send from the site's forms (before the {resource} routes, which would catch these paths).
+        Route::controller(InboxController::class)->prefix('inbox')->name('inbox.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('export', 'export')->name('export');
+            Route::get('{submission}', 'show')->name('show');
+            Route::put('{submission}', 'update')->name('update');
+            Route::delete('{submission}', 'destroy')->name('destroy');
+            Route::get('{submission}/attachment', 'attachment')->name('attachment');
+        });
+        Route::controller(SubscriberController::class)->prefix('subscribers')->name('subscribers.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('export', 'export')->name('export');
+            Route::patch('{subscriber}', 'toggle')->name('toggle');
+            Route::delete('{subscriber}', 'destroy')->name('destroy');
+        });
 
         Route::controller(ResourceController::class)->where(['resource' => '[a-z0-9-]+', 'id' => '[0-9]+'])->group(function () {
             Route::get('{resource}', 'index')->name('resources.index');

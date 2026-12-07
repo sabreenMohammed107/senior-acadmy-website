@@ -32,6 +32,8 @@
             @php
                 $top = [
                     ['route' => 'admin.dashboard', 'active' => request()->routeIs('admin.dashboard'), 'icon' => 'home', 'label' => 'الرئيسية'],
+                    ['route' => 'admin.inbox.index', 'active' => request()->routeIs('admin.inbox.*'), 'icon' => 'inbox', 'label' => 'الطلبات', 'badge' => \App\Models\FormSubmission::where('status', 'new')->count()],
+                    ['route' => 'admin.subscribers.index', 'active' => request()->routeIs('admin.subscribers.*'), 'icon' => 'mail', 'label' => 'مشتركين النشرة'],
                     ['route' => 'admin.settings.edit', 'active' => request()->routeIs('admin.settings.*'), 'icon' => 'cog', 'label' => 'إعدادات الموقع'],
                 ];
             @endphp
@@ -40,6 +42,9 @@
                    @class(['flex items-center gap-3 rounded-lg px-3 py-2 font-semibold transition', 'bg-brand-600 text-white' => $item['active'], 'hover:bg-white/5 hover:text-white' => ! $item['active']])>
                     <x-admin.icon :name="$item['icon']" class="size-5" />
                     {{ $item['label'] }}
+                    @if (! empty($item['badge']))
+                        <span @class(['ms-auto rounded-full px-2 py-0.5 text-xs font-bold', 'bg-white/20 text-white' => $item['active'], 'bg-brand-600 text-white' => ! $item['active']]) title="طلبات جديدة">{{ $item['badge'] }}</span>
+                    @endif
                 </a>
             @endforeach
         </div>

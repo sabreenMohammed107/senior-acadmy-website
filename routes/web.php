@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Site\FormController;
 use App\Http\Controllers\Site\PageController;
 use Illuminate\Support\Facades\Route;
 
@@ -14,6 +15,12 @@ Route::controller(PageController::class)->name('site.')->group(function () {
     Route::get('job-seeker', 'jobSeeker')->name('job-seeker');
     Route::get('login', 'login')->name('login');
     Route::get('devops-diploma', 'devopsDiploma')->name('devops-diploma');
+});
+
+// The site's forms post here (see sendForm in public/assets/js/app.js).
+Route::controller(FormController::class)->prefix('forms')->name('forms.')->middleware('throttle:forms')->group(function () {
+    Route::post('newsletter', 'subscribe')->name('newsletter');
+    Route::post('{type}', 'store')->where('type', '[a-z_]+')->name('store');
 });
 
 // Old static-site links (index.html, courses.html, ...) keep working.

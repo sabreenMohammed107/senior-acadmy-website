@@ -192,7 +192,7 @@ html[data-mode=light] .hnl .nl-op:has(input:checked){border-color:var(--red);bac
 @verbatim
 <script>
 {
-const { ic, esc, fmtDate, demoForm, toast } = UI; const D = SD; const $ = s => document.querySelector(s);
+const { ic, esc, fmtDate, sendForm, toast } = UI; const D = SD; const $ = s => document.querySelector(s);
 const R = D.jobRoles, J = D.jobs;
 const roleIc = r => (R.find(x => x.name === r) || {}).icon || 'briefcase';
 const now = new Date(), today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
@@ -225,7 +225,7 @@ const nlStrip = role => { const n = ++nlN; return `<form class="nls" novalidate>
    <button class="btn btn-red" type="submit">اشترك</button></div></form>`; };
 const wireNl = root => root.querySelectorAll('.nls').forEach(f => {
   f.noValidate = false;
-  demoForm(f, d => { f.reset(); toast('تم الاشتراك — هتوصلك ' + (d.role ? 'وظايف ' + d.role : 'كل الوظايف الجديدة')); });
+  sendForm(f, 'newsletter', d => { f.reset(); toast('تم الاشتراك — هتوصلك ' + (d.role ? 'وظايف ' + d.role : 'كل الوظايف الجديدة')); }, { source: 'jobs-feed', 'topics[]': 'jobs' });
 });
 
 /* left panel: one box with a courses video and a link to the courses page */
@@ -260,12 +260,12 @@ $('#feed').addEventListener('click', e => { if (e.target.id === 'clr') { $('#q')
   const TOPIC_RANK = t => { const i = ['jobs', 'courses', 'news'].indexOf(t.value); return i < 0 ? 99 : i; };
   f.querySelector('.nl-pick').insertAdjacentHTML('beforeend', /* topics from the admin newsletter settings, in this page's order: jobs, courses, news, then any others */
     SITE.footer.nlTopics.slice().sort((a, b) => TOPIC_RANK(a) - TOPIC_RANK(b))
-    .map(t => `<label class="nl-op"><input type="checkbox" name="topics" value="${esc(t.value)}" checked>${ic(t.icon)}${esc(t.label)}</label>`).join(''));
-  const boxes = [...f.querySelectorAll('input[name=topics]')];
+    .map(t => `<label class="nl-op"><input type="checkbox" name="topics[]" value="${esc(t.value)}" checked>${ic(t.icon)}${esc(t.label)}</label>`).join(''));
+  const boxes = [...f.querySelectorAll('input[name="topics[]"]')];
   const need = () => boxes[0].setCustomValidity(boxes.some(b => b.checked) ? '' : 'اختار نوع واحد على الأقل من النشرة');
   boxes.forEach(b => b.addEventListener('change', need)); need();
   f.noValidate = false;
-  demoForm(f, () => { const picked = boxes.filter(b => b.checked).map(b => b.parentNode.textContent.trim()); f.reset(); need(); toast('تم الاشتراك — هيوصلك على إيميلك: ' + picked.join(' · ')); });
+  sendForm(f, 'newsletter', () => { const picked = boxes.filter(b => b.checked).map(b => b.parentNode.textContent.trim()); f.reset(); need(); toast('تم الاشتراك — هيوصلك على إيميلك: ' + picked.join(' · ')); }, { source: 'jobs' });
 })();
 $('#side1').innerHTML = vbox(); wireVid($('#side1'));
 render();

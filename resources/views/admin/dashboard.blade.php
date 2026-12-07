@@ -26,6 +26,41 @@
         <div class="space-y-6">
             <section class="card">
                 <div class="flex items-center justify-between border-b border-zinc-100 px-5 py-4">
+                    <h2 class="font-bold">
+                        أحدث الطلبات
+                        @if ($newCount)
+                            <span class="ms-1 rounded-full bg-brand-600 px-2 py-0.5 text-xs text-white">{{ $newCount }} جديد</span>
+                        @endif
+                    </h2>
+                    <a href="{{ route('admin.inbox.index') }}" class="text-xs font-semibold text-brand-600 hover:underline">كل الطلبات</a>
+                </div>
+                <ul class="divide-y divide-zinc-100">
+                    @forelse ($latest as $s)
+                        <li>
+                            <a href="{{ route('admin.inbox.show', $s) }}" class="flex items-center justify-between gap-3 px-5 py-3 hover:bg-zinc-50">
+                                <span class="min-w-0">
+                                    <span class="flex items-center gap-2 truncate text-sm font-semibold">
+                                        @if ($s->status === 'new')
+                                            <span class="size-2 shrink-0 rounded-full bg-brand-600"></span>
+                                        @endif
+                                        {{ $s->name }}
+                                    </span>
+                                    <span class="block truncate text-xs text-zinc-500">{{ $s->typeLabel() }}{{ $s->course ? ' · '.$s->course->title : '' }}</span>
+                                </span>
+                                <span class="shrink-0 text-xs text-zinc-400">{{ $s->created_at->locale('ar')->diffForHumans() }}</span>
+                            </a>
+                        </li>
+                    @empty
+                        <li class="px-5 py-6 text-center text-sm text-zinc-500">مفيش طلبات لسه.</li>
+                    @endforelse
+                </ul>
+                <a href="{{ route('admin.subscribers.index') }}" class="flex items-center gap-2 border-t border-zinc-100 px-5 py-3 text-sm text-zinc-600 hover:bg-zinc-50">
+                    <x-admin.icon name="mail" class="size-4 text-brand-600" /> {{ number_format($subscribers) }} مشترك في النشرة
+                </a>
+            </section>
+
+            <section class="card">
+                <div class="flex items-center justify-between border-b border-zinc-100 px-5 py-4">
                     <h2 class="font-bold">الدفعات المفتوحة</h2>
                     <a href="{{ route('admin.resources.index', 'cohorts') }}" class="text-xs font-semibold text-brand-600 hover:underline">كل الدفعات</a>
                 </div>

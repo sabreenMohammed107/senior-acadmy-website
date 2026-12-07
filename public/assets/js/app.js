@@ -131,21 +131,21 @@ function shell() {
     ${SITE.more[0] ? `<a href="${esc(SITE.more[0].url)}">انضم كمحاضر</a>` : ''}<a href="/jobs">وظائف في المجال</a></div></div>
    <div class="wrap foot-social"><form class="nl" novalidate><div class="nl-tx">${ic('mail')}<span><b>${esc(F.nlTitle)}</b><small>${esc(F.nlSubtitle)}</small></span></div>
      <div class="nl-row"><label class="sr" for="nl-mail">الإيميل</label><input id="nl-mail" name="email" type="email" dir="ltr" required placeholder="you@example.com" autocomplete="email"><button class="btn btn-red" type="submit">اشترك</button></div>
-     <div class="nl-pick" role="group" aria-labelledby="nl-q"><span class="nl-q" id="nl-q">${esc(F.nlQuestion)} <em>(اختار واحدة على الأقل)</em></span>${NL_TOPICS.map(([v, i, t]) => `<label class="nl-op"><input type="checkbox" name="topics" value="${v}">${ic(i)}${t}</label>`).join('')}</div></form>
+     <div class="nl-pick" role="group" aria-labelledby="nl-q"><span class="nl-q" id="nl-q">${esc(F.nlQuestion)} <em>(اختار واحدة على الأقل)</em></span>${NL_TOPICS.map(([v, i, t]) => `<label class="nl-op"><input type="checkbox" name="topics[]" value="${esc(v)}">${ic(i)}${esc(t)}</label>`).join('')}</div></form>
     <a class="fsoc wa" href="${D.contact.wa}" target="_blank" rel="noopener">${ic('wa')}<span><b dir="ltr">${esc(D.contact.mobileIntl)}</b><small>${esc(F.waCta)}</small></span></a></div>
    <div class="wrap foot-bot"><span>${esc(F.copyright)}</span><span>${esc(F.copyrightNote)}</span></div>`;
   document.body.appendChild(f);
   const nf = f.querySelector('.nl');
   nf.noValidate = false;
   /* at least one topic is required: the first checkbox carries the validity message */
-  const boxes = [...nf.querySelectorAll('input[name=topics]')];
+  const boxes = [...nf.querySelectorAll('input[name="topics[]"]')];
   const need = () => boxes[0].setCustomValidity(boxes.some(b => b.checked) ? '' : 'اختار نوع واحد على الأقل من النشرة');
   boxes.forEach(b => b.addEventListener('change', need)); need();
-  demoForm(nf, () => {
+  sendForm(nf, 'newsletter', () => {
     const picked = boxes.filter(b => b.checked).map(b => b.parentNode.textContent.trim());
     nf.reset(); need();
     toast('تم الاشتراك — هيوصلك على إيميلك: ' + picked.join(' · '));
-  });
+  }, { source: 'footer' });
   const w = document.createElement('a');
   w.className = 'wa-float'; w.href = D.contact.wa; w.target = '_blank'; w.rel = 'noopener';
   w.setAttribute('aria-label', 'تواصل معنا على واتساب');
@@ -241,6 +241,50 @@ function toast(msg) {
   setTimeout(() => t.remove(), 3800);
 }
 /* demo forms: validate, show infinity spinner, then a confirmation panel */
+/* Send a site form to the server (FormController). type: newsletter, enrollment, syllabus, call, instructor,
+   job_seeker or testimonial. extra: fields that are not inputs of the form, or a function returning them.
+   done(data) runs after the server saved it. */
+function sendForm(form, type, done, extra = {}) {
+  form.insertAdjacentHTML('beforeend', '<input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;inset-inline-start:-9999px;width:1px;height:1px">');
+  wireDrops(form);
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (!form.reportValidity()) return;
+    const btn = form.querySelector('[type=submit]');
+    const old = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = infinity('btn') + 'جاري الإرسال';
+    const body = new FormData(form);
+    const data = Object.fromEntries(body);
+    Object.entries(typeof extra === 'function' ? extra() : extra).forEach(([k, v]) => v != null && body.set(k, v));
+    body.set('page', location.pathname + location.hash);
+    let msg = '';
+    try {
+      const res = await fetch('/forms/' + type, {
+        method: 'POST', body, credentials: 'same-origin',
+        headers: { Accept: 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]')?.content || '' }
+      });
+      if (res.ok) { btn.disabled = false; btn.innerHTML = old; if (done) done(data); else toast('تم تسجيل بياناتك'); return; }
+      const json = await res.json().catch(() => ({}));
+      msg = res.status === 422 ? (Object.values(json.errors || {})[0] || [])[0] || 'راجع البيانات وجرّب تاني'
+        : res.status === 429 ? 'بعت كتير ورا بعض، استنى دقيقة وجرّب تاني'
+        : res.status === 419 ? 'الصفحة فاتحة من بدري، اعمل refresh وجرّب تاني'
+        : 'حصلت مشكلة في الإرسال، جرّب تاني أو كلمنا على واتساب';
+    } catch { msg = 'مفيش اتصال بالنت، اتأكد وجرّب تاني'; }
+    btn.disabled = false; btn.innerHTML = old;
+    toast(msg);
+  });
+}
+
+/* file inputs inside a .drop box show the chosen file's name */
+function wireDrops(form) {
+  form.querySelectorAll('.drop input[type=file]').forEach(inp => inp.addEventListener('change', () => {
+    const lab = inp.closest('.drop').querySelector('.drop-name');
+    lab.textContent = inp.files[0] ? inp.files[0].name : 'اسحب الملف هنا أو اضغط للاختيار';
+  }));
+}
+
+/* Demo form with no server behind it (the student login). */
 function demoForm(form, done) {
   form.addEventListener('submit', e => {
     e.preventDefault();
@@ -255,10 +299,7 @@ function demoForm(form, done) {
       if (done) done(data); else toast('تم تسجيل بياناتك');
     }, 1300);
   });
-  form.querySelectorAll('.drop input[type=file]').forEach(inp => inp.addEventListener('change', () => {
-    const lab = inp.closest('.drop').querySelector('.drop-name');
-    lab.textContent = inp.files[0] ? inp.files[0].name : 'اسحب الملف هنا أو اضغط للاختيار';
-  }));
+  wireDrops(form);
 }
 
 /* ---------- cohort schedule (mirrors the Facebook schedule post) ---------- */
@@ -397,6 +438,6 @@ function showreel(root) {
   setPP(); go(sceneAt(t)); requestAnimationFrame(tick);
 }
 
-window.UI = { courseLen, esc, ic, infinity, fmtDate, stars, avatar, initials, proofLabel, clientLogos, courseRow, storyCard, tCard, rail, modal, toast, demoForm, showreel, schedule, today, cohortLive, egp, wa, track, MONTHS, ytId, coursePlayer, wirePlayer };
+window.UI = { courseLen, esc, ic, infinity, fmtDate, stars, avatar, initials, proofLabel, clientLogos, courseRow, storyCard, tCard, rail, modal, toast, demoForm, sendForm, showreel, schedule, today, cohortLive, egp, wa, track, MONTHS, ytId, coursePlayer, wirePlayer };
 shell();
 }

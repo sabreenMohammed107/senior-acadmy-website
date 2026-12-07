@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Admin\Registry;
 use App\Http\Controllers\Controller;
 use App\Models\Cohort;
+use App\Models\FormSubmission;
+use App\Models\NewsletterSubscriber;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -24,6 +26,10 @@ class DashboardController extends Controller
             ->orderBy('start_date')
             ->get();
 
-        return view('admin.dashboard', compact('cards', 'cohorts'));
+        $latest = FormSubmission::with('course')->latest()->limit(6)->get();
+        $newCount = FormSubmission::where('status', 'new')->count();
+        $subscribers = NewsletterSubscriber::active()->count();
+
+        return view('admin.dashboard', compact('cards', 'cohorts', 'latest', 'newCount', 'subscribers'));
     }
 }
