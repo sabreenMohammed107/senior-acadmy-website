@@ -29,3 +29,6 @@ Thumbs.db
 # Logs and local tooling
 /storage/logs/*.log
 /.claude/settings.local.json
+
+# Admin uploads
+/public/uploads

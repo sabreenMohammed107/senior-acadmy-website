@@ -38,6 +38,17 @@ return [
             'report' => false,
         ],
 
+        // Site media served straight from public/: seeded files live in public/assets,
+        // admin uploads go to public/uploads. Paths are stored relative to public/.
+        'media' => [
+            'driver' => 'local',
+            'root' => public_path(),
+            'url' => rtrim(env('APP_URL', 'http://localhost'), '/'),
+            'visibility' => 'public',
+            'throw' => false,
+            'report' => false,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),

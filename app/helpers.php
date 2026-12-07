@@ -15,9 +15,9 @@ if (! function_exists('setting')) {
 
 if (! function_exists('media_url')) {
     /**
-     * Public URL for a stored image or file path.
-     * Seeded content lives in public/assets ("assets/..."); admin uploads go to the
-     * public disk ("uploads/..."). Full URLs are returned unchanged.
+     * Public URL for a stored image or file path. Paths are relative to public/:
+     * seeded files are "assets/...", admin uploads are "uploads/...".
+     * Full URLs are returned unchanged.
      */
     function media_url(?string $path): ?string
     {
@@ -27,8 +27,7 @@ if (! function_exists('media_url')) {
         if (preg_match('#^(https?:)?//#i', $path)) {
             return $path;
         }
-        $path = ltrim($path, '/');
 
-        return str_starts_with($path, 'assets/') ? asset($path) : Storage::disk('public')->url($path);
+        return Storage::disk('media')->url(ltrim($path, '/'));
     }
 }
