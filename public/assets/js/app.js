@@ -1,0 +1,409 @@
+{
+const D = window.SD;
+document.documentElement.lang = 'ar';
+document.documentElement.dir = 'rtl';
+try { const m = localStorage.getItem('senior-mode'); if (m) document.documentElement.dataset.mode = m; } catch (e) {}
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const P = {
+  terminal: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7 9l3 3-3 3M12 15h5"/>',
+  container: '<path d="M3 8l9-4 9 4v8l-9 4-9-4z"/><path d="M3 8l9 4 9-4M12 12v8"/>',
+  wheel: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/><path d="M12 3.5v6M12 14.5v6M3.5 12h6M14.5 12h6M6 6l4.2 4.2M13.8 13.8L18 18M18 6l-4.2 4.2M10.2 13.8L6 18"/>',
+  cloud: '<path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.1 9.5 4.3 4.3 0 0 0 7 18z"/>',
+  pipeline: '<circle cx="5" cy="12" r="2.5"/><circle cx="12" cy="12" r="2.5"/><circle cx="19" cy="12" r="2.5"/><path d="M7.5 12h2M14.5 12h2"/>',
+  layers: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+  shield: '<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+  chart: '<path d="M4 20V4M4 20h16"/><path d="M7 15l4-5 3 3 5-7"/>',
+  infinity: '<path d="M12 12c-2-2.7-4-4-6-4a4 4 0 0 0 0 8c2 0 4-1.3 6-4zm0 0c2 2.7 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.3-6 4z"/>',
+  flask: '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4A2 2 0 0 0 19 18l-5-9V3"/><path d="M7.5 14h9"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.9.7 3.1 2.4 3.5 5.2"/>',
+  group: '<circle cx="12" cy="7" r="3"/><circle cx="5" cy="10" r="2.3"/><circle cx="19" cy="10" r="2.3"/><path d="M6.5 20c.5-3.3 2.6-5.5 5.5-5.5s5 2.2 5.5 5.5M1.5 18.5c.3-2 1.5-3.3 3.2-3.6M22.5 18.5c-.3-2-1.5-3.3-3.2-3.6"/>',
+  rocket: '<path d="M12 15l-3-3c1.5-5 5-8.5 11-9-.5 6-4 9.5-9 11z"/><path d="M9 12l-4 .5L3 15l4 .5M12 15l-.5 4L9 21l-.5-4"/><circle cx="15" cy="9" r="1.6"/>',
+  award: '<circle cx="12" cy="9" r="6"/><path d="M8.5 14l-1.5 7 5-2.5 5 2.5-1.5-7"/>',
+  briefcase: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8.5 7V5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v2M3 12.5h18"/>',
+  map: '<path d="M9 4L3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>',
+  refresh: '<path d="M20 11a8 8 0 0 0-14.3-4.3L4 9M4 13a8 8 0 0 0 14.3 4.3L20 15"/><path d="M4 4v5h5M20 20v-5h-5"/>',
+  play: '<circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z"/>',
+  building: '<path d="M4 21V5l8-2v18M12 8l8 2.5V21M2 21h20"/><path d="M7.5 8h1M7.5 12h1M7.5 16h1M15.5 13h1M15.5 17h1"/>',
+  card: '<rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19M6 15h4"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.8 3.8 5.8 3.8 9s-1.2 6.2-3.8 9c-2.6-2.8-3.8-5.8-3.8-9S9.4 5.8 12 3z"/>',
+  calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  arrow: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+  up: '<path d="M12 19V5M6 11l6-6 6 6"/>',
+  pin: '<path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+  star: '<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/>',
+  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  pause: '<path d="M9 6v12M15 6v12"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5L12 13l8.5-6.5"/>',
+  phone: '<path d="M5 3.5h3.5l1.5 5-2.2 1.4a11 11 0 0 0 6.3 6.3l1.4-2.2 5 1.5V19a2 2 0 0 1-2 2A17 17 0 0 1 3 5.5a2 2 0 0 1 2-2z"/>',
+  upload: '<path d="M12 16V4M7 9l5-5 5 5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',
+  file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
+  download: '<path d="M12 4v12M7 11l5 5 5-5M4 20h16"/>',
+  book: '<path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5zM4 19.5A1.5 1.5 0 0 0 5.5 21H20"/>',
+  branch: '<circle cx="6" cy="5" r="2.2"/><circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="7" r="2.2"/><path d="M6 7.2v9.6M18 9.2c0 4-4 4.3-10.2 8.4"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+  moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+  lock: '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+  wa: '<path d="M4 20l1.2-3.8A8.5 8.5 0 1 1 8 19z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.5-2-1-1 .8a4 4 0 0 1-2.3-2.3l.8-1-1-2z"/>',
+  fb: '<path d="M14 21v-8h3l.5-3.5H14V7.6c0-1 .3-1.7 1.8-1.7h1.8V2.8A24 24 0 0 0 15 2.6c-2.6 0-4.4 1.6-4.4 4.5v2.4H7.6V13h3v8"/>',
+  ig: '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6" fill="currentColor"/>',
+  li: '<rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M8 10.5V16M8 7.6v.1M11.5 16v-5.5M11.5 13c0-1.6 1-2.6 2.4-2.6s2.1.9 2.1 2.6V16"/>',
+  yt: '<rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/>',
+  tt: '<path d="M14 3.5v11.2a3.8 3.8 0 1 1-3.8-3.8"/><path d="M14 3.5c.4 2.6 2.2 4.4 5 4.6"/>',
+  link: '<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/>',
+  verified: '<path d="M12 2.5l2.4 1.8 3-.2.9 2.9 2.4 1.8-1 2.8 1 2.8-2.4 1.8-.9 2.9-3-.2L12 21.5l-2.4-1.8-3 .2-.9-2.9-2.4-1.8 1-2.8-1-2.8 2.4-1.8.9-2.9 3 .2z"/><path d="M8.5 12l2.4 2.4 4.6-4.8"/>'
+};
+const ic = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n] || P.infinity}</svg>`;
+
+let uid = 0;
+const LEM = 'M100,50 C125,16 178,16 178,50 C178,84 125,84 100,50 C75,16 22,16 22,50 C22,84 75,84 100,50 Z';
+const infinity = (cls = '') => {
+  const g = 'ig' + (++uid);
+  return `<svg class="inf ${cls}" viewBox="0 0 200 100" aria-hidden="true">
+  <defs><linearGradient id="${g}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="200" y2="0" spreadMethod="repeat">
+   <stop offset="0" stop-color="#A50000"/><stop offset=".3" stop-color="#ff3d3d"/><stop offset=".5" stop-color="#ffffff"/><stop offset=".7" stop-color="#ff3d3d"/><stop offset="1" stop-color="#A50000"/>
+   <animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="200 0" dur="1.6s" repeatCount="indefinite"/></linearGradient></defs>
+  <path d="${LEM}" fill="none" stroke="currentColor" stroke-opacity=".14" stroke-width="9" stroke-linecap="round"/>
+  <path class="run1" d="${LEM}" pathLength="100" fill="none" stroke="url(#${g})" stroke-width="9" stroke-linecap="round"/>
+  <path class="run2" d="${LEM}" pathLength="100" fill="none" stroke="url(#${g})" stroke-width="9" stroke-linecap="round" stroke-opacity=".55"/>
+ </svg>`;
+};
+
+const fmtDate = (iso, o) => new Intl.DateTimeFormat('ar-EG', Object.assign({ timeZone: 'UTC' }, o)).format(new Date(iso + 'T00:00:00Z'));
+const initials = n => n.replace(/^م\.\s*/, '').split(/\s+/).slice(0, 2).map(w => w[0]).join(' ');
+const stars = n => `<span class="stars" aria-label="${n} من 5">${'★'.repeat(n)}<i>${'★'.repeat(5 - n)}</i></span>`;
+const avatar = (p, cls = '') => p.img ? `<img class="av ${cls}" src="${esc(p.img)}" alt="${esc(p.name)}">` : `<span class="av ${cls}" aria-hidden="true">${esc(initials(p.name))}</span>`;
+
+/* ---------- shell ---------- */
+const NAV = [['index.html', 'الرئيسية', 'home'], ['courses.html', 'الكورسات', 'courses'], ['about.html', 'من نحن', 'about'], ['testimonials.html', 'آراء الطلاب', 'testimonials'], ['blog.html', 'تقنية', 'blog'], ['jobs.html', 'وظائف في المجال', 'jobs']];
+/* footer social icons: an empty url hides that icon until the link is added */
+const SOCIAL = [
+  { name: 'Facebook', icon: 'fb', url: D.contact.fb },
+  { name: 'Instagram', icon: 'ig', url: '' },
+  { name: 'LinkedIn', icon: 'li', url: '' },
+  { name: 'YouTube', icon: 'yt', url: '' },
+  { name: 'TikTok', icon: 'tt', url: '' },
+  { name: 'WhatsApp', icon: 'wa', url: D.contact.wa },
+  { name: 'Website', icon: 'globe', url: D.contact.web }
+];
+/* newsletter topics: value, icon, label */
+const NL_TOPICS = [['news', 'globe', 'أخبار تقنية'], ['jobs', 'briefcase', 'إعلانات وظايف في المجال'], ['courses', 'calendar', 'جدول الكورسات التدريبية']];
+function shell() {
+  const page = document.body.dataset.page;
+  const loader = document.createElement('div');
+  loader.className = 'loader';
+  loader.innerHTML = `<div class="loader-in">${infinity('big')}<img class="lg-d" src="assets/senior-logo-white.png" alt="Senior Academy"><img class="lg-l" src="assets/senior-logo-transparent.png" alt="Senior Academy"><span>Your DevOps and Cloud Senior Partner</span></div>`;
+  document.body.prepend(loader);
+  const t0 = performance.now();
+  const hide = () => setTimeout(() => { loader.classList.add('gone'); setTimeout(() => loader.remove(), 600); }, Math.max(0, 1100 - (performance.now() - t0)));
+  if (document.readyState === 'complete') hide(); else addEventListener('load', hide);
+  setTimeout(hide, 3500);
+
+  const h = document.createElement('header');
+  h.className = 'top';
+  h.innerHTML = `<div class="top-in">
+   <a class="brand" href="index.html"><img class="lg-d" src="assets/senior-logo-white.png" alt="Senior Academy"><img class="lg-l" src="assets/senior-logo-transparent.png" alt="Senior Academy"></a>
+   <nav class="nav" id="nav">${NAV.map(([u, t, k]) => `<a href="${u}"${k === page ? ' aria-current="page"' : ''}>${t}</a>`).join('')}
+    <span class="nav-more"><a href="instructor.html"${page === 'instructor' ? ' aria-current="page"' : ''}>سجّل كمحاضر</a><a href="job-seeker.html"${page === 'seeker' ? ' aria-current="page"' : ''}>بدوّر على شغل</a></span></nav>
+   <button class="mode" id="mode" type="button"></button>
+   <a class="btn btn-red sm login" href="login.html">${ic('lock')}دخول الطلاب</a>
+   <button class="burger" id="burger" aria-label="القائمة" aria-expanded="false">${ic('menu')}</button></div>`;
+  document.body.insertBefore(h, loader.nextSibling);
+  const mb = h.querySelector('#mode');
+  const setMode = m => {
+    document.documentElement.dataset.mode = m;
+    mb.innerHTML = ic(m === 'light' ? 'moon' : 'sun') + `<span>${m === 'light' ? 'Dark' : 'Light'}</span>`;
+    mb.setAttribute('aria-label', m === 'light' ? 'الوضع الداكن' : 'الوضع الفاتح');
+    try { localStorage.setItem('senior-mode', m); } catch (e) {}
+  };
+  setMode(document.documentElement.dataset.mode || 'dark');
+  mb.onclick = () => setMode(document.documentElement.dataset.mode === 'light' ? 'dark' : 'light');
+  const b = h.querySelector('#burger');
+  b.onclick = () => { const o = h.classList.toggle('open'); b.setAttribute('aria-expanded', o); b.innerHTML = ic(o ? 'x' : 'menu'); };
+
+  const f = document.createElement('footer');
+  f.className = 'foot band';
+  f.innerHTML = `<div class="wrap foot-grid">
+   <div><span class="foot-logo"><img class="lg-d" src="assets/senior-logo-white.png" alt="Senior Academy"><img class="lg-l" src="assets/senior-logo-transparent.png" alt="Senior Academy"></span><p>أكاديمية متخصصة في DevOps و Cloud. بندرّب أفراد وفرق شركات بـ labs حقيقية ومدربين شغالين في المجال.</p>
+    <div class="inf-row">${infinity('sm')}<b>Your DevOps and Cloud Senior Partner</b></div>
+    <div class="soc-row">${SOCIAL.filter(s => s.url).map(s => `<a class="soc" href="${esc(s.url)}" target="_blank" rel="noopener" aria-label="${s.name}" title="${s.name}">${ic(s.icon)}</a>`).join('')}</div></div>
+   <div><h4>الأكاديمية</h4><a href="about.html">من نحن</a><a href="about.html#trainers">فريق التدريب</a><a href="index.html#stories">نجاحات طلابنا</a><a href="testimonials.html">آراء طلابنا</a><a href="index.html#gallery">جاليرى سينيور</a><a href="jobs.html">وظائف في المجال</a><a href="blog.html">المقالات التقنية</a></div>
+   <div><h4>المسارات</h4><a href="index.html#schedule">${ic('calendar')}مواعيد الدفعات القادمة</a><a href="courses.html#devops-diploma">${ic('infinity')}دبلومة الديف أوبس إنجنير</a><a href="courses.html#aws-pro">${ic('cloud')}دبلومة الكلاود</a><a href="courses.html#devops-workshop">${ic('rocket')}دبلومة مشاريع الديف أوبس</a><a href="courses.html#rhcsa">${ic('terminal')}دبلومة اللينكس</a><a href="courses.html#openshift">${ic('wheel')}دبلومة ال أوبن شيفت</a><a href="courses.html">${ic('layers')}كل الدبلومات</a></div>
+   <div><h4>تواصل معنا</h4><a href="${D.contact.map}" target="_blank" rel="noopener">${ic('pin')}<span style="display:block;padding:0"><b style="display:block;color:inherit">${esc(D.contact.branch)}:</b>عباس العقاد – مدينة نصر - القاهرة</span></a>
+    <a href="${D.contact.wa}" target="_blank" rel="noopener">${ic('phone')}مكالمات + واتساب <span dir="ltr" style="display:inline;padding:0">${D.contact.mobile}</span></a>
+    <a href="instructor.html">انضم كمحاضر</a><a href="jobs.html">وظائف في المجال</a></div></div>
+   <div class="wrap foot-social"><form class="nl" novalidate><div class="nl-tx">${ic('mail')}<span><b>اشترك في نشرة Senior</b><small>اختار اللي يهمك ويوصلك على إيميلك</small></span></div>
+     <div class="nl-row"><label class="sr" for="nl-mail">الإيميل</label><input id="nl-mail" name="email" type="email" dir="ltr" required placeholder="you@example.com" autocomplete="email"><button class="btn btn-red" type="submit">اشترك</button></div>
+     <div class="nl-pick" role="group" aria-labelledby="nl-q"><span class="nl-q" id="nl-q">عايز يوصلك إيه؟ <em>(اختار واحدة على الأقل)</em></span>${NL_TOPICS.map(([v, i, t]) => `<label class="nl-op"><input type="checkbox" name="topics" value="${v}">${ic(i)}${t}</label>`).join('')}</div></form>
+    <a class="fsoc wa" href="${D.contact.wa}" target="_blank" rel="noopener">${ic('wa')}<span><b dir="ltr">${D.contact.mobileIntl}</b><small>احجز واستفسر على واتساب</small></span></a></div>
+   <div class="wrap foot-bot"><span>© 2026 Senior Academy — Services &amp; Solutions · Your DevOps and Cloud Senior Partner</span><span>محتوى المسارات وقصص النجاح من الكتيبات الرسمية لدبلومات 2026</span></div>`;
+  document.body.appendChild(f);
+  const nf = f.querySelector('.nl');
+  nf.noValidate = false;
+  /* at least one topic is required: the first checkbox carries the validity message */
+  const boxes = [...nf.querySelectorAll('input[name=topics]')];
+  const need = () => boxes[0].setCustomValidity(boxes.some(b => b.checked) ? '' : 'اختار نوع واحد على الأقل من النشرة');
+  boxes.forEach(b => b.addEventListener('change', need)); need();
+  demoForm(nf, () => {
+    const picked = boxes.filter(b => b.checked).map(b => b.parentNode.textContent.trim());
+    nf.reset(); need();
+    toast('تم الاشتراك — هيوصلك على إيميلك: ' + picked.join(' · '));
+  });
+  const w = document.createElement('a');
+  w.className = 'wa-float'; w.href = D.contact.wa; w.target = '_blank'; w.rel = 'noopener';
+  w.setAttribute('aria-label', 'تواصل معنا على واتساب');
+  w.innerHTML = `${ic('wa')}<span>واتساب</span>`;
+  document.body.appendChild(w);
+  /* back to top: shows after scrolling down, opposite corner from WhatsApp */
+  const up = document.createElement('button');
+  up.type = 'button'; up.className = 'to-top';
+  up.setAttribute('aria-label', 'الرجوع لأول الصفحة'); up.title = 'الرجوع لأول الصفحة';
+  up.innerHTML = ic('up');
+  up.onclick = () => scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  document.body.appendChild(up);
+  const showUp = () => up.classList.toggle('on', scrollY > 600);
+  addEventListener('scroll', showUp, { passive: true }); showUp();
+}
+
+/* ---------- components ---------- */
+const clientLogos = (list = D.clients) => list.map(c => `<figure class="logo-tile"><img src="${c.src}" alt="${esc(c.name)}" loading="lazy"></figure>`).join('');
+
+const courseLen = c => [c.weeks ? `${c.weeks} أسبوع` : '', c.lectures ? `${c.lectures} محاضرة` : '', c.hours ? `${c.hours} ساعة` : ''].filter(Boolean).join(' · ');
+const courseRow = c => {
+  const d = c.starts[0];
+  const filled = Math.round((1 - c.seats / 25) * 100);
+  return `<a class="crow" href="courses.html#${c.id}" data-cat="${c.cat}">
+   <span class="crow-date"><b>${fmtDate(d, { day: 'numeric' })}</b><span>${fmtDate(d, { month: 'long' })}</span><small>${fmtDate(d, { weekday: 'long' })}</small></span>
+   <span class="crow-ic">${ic(c.icon)}</span>
+   <span class="crow-main"><b>${esc(c.title)}</b><span class="en">${esc(c.en)}</span>
+    <span class="meta"><span>${ic('calendar')}${esc(c.days)}</span><span>${ic('clock')}<span dir="ltr">${esc(c.time)}</span></span><span>${ic('book')}${courseLen(c)}</span></span></span>
+   <span class="crow-side"><span class="chip">${esc(c.mode)}</span><span class="seats"><i style="width:${filled}%"></i></span><small>${c.seats <= 6 ? `باقي ${c.seats} أماكن بس` : `باقي ${c.seats} مكان`}</small></span>
+   <span class="crow-go">${ic('arrow')}</span></a>`;
+};
+
+const storyCard = s => `<article class="story">
+  ${avatar(s)}<div class="story-tx"><b>${esc(s.name)}</b>
+  ${s.co ? `<span class="path"><em>${esc(s.to)}</em></span>
+  <small><span class="co">${esc(s.co)}</span>${esc(s.track)}</small>` : `<span class="path"><s>${esc(s.from)}</s>${ic('arrow')}<em>${esc(s.to)}</em></span>
+  <small>${esc(s.track)} · اتوظف بعد ${s.months} شهور</small>`}
+  ${s.url ? `<a class="tverify" href="${esc(s.url)}" target="_blank" rel="noopener">${ic('li')}موثق على LinkedIn</a>` : ''}</div></article>`;
+
+/* where a proof link points: label + icon for the "verified" line */
+const proofLabel = (url, source = '') => {
+  const s = (source || url || '').toLowerCase();
+  if (s.includes('facebook') || s.includes('fb.')) return [ic('fb'), 'موثق من صفحتنا على فيسبوك'];
+  if (s.includes('linkedin')) return [ic('li'), 'موثق على LinkedIn'];
+  if (s.includes('google')) return [ic('globe'), 'موثق على Google'];
+  return [ic('verified'), 'شوف المصدر الأصلي'];
+};
+const tCard = t => `<article class="tcard${t.verified ? ' real' : ''}" data-track="${esc(t.track)}">
+  <div class="tcard-q">”</div>${t.stars ? stars(t.stars) : ''}<p>${esc(t.text)}</p>
+  <footer>${avatar(t)}<div><b>${esc(t.name)}</b><small>${[t.role, t.track].filter(Boolean).map(esc).join(' · ')}</small></div></footer>
+  ${t.url ? `<a class="tverify" href="${esc(t.url)}" target="_blank" rel="noopener">${proofLabel(t.url, t.source).join('')}</a>` : ''}</article>`;
+
+/* scroll-snap rail with buttons */
+function rail(root, auto = 0) {
+  const track = root.querySelector('.rail-track');
+  const step = dir => {
+    const card = track.firstElementChild; if (!card) return;
+    const w = card.getBoundingClientRect().width + 16;
+    track.scrollBy({ left: dir * w, behavior: 'smooth' });
+  };
+  root.querySelector('.rail-prev')?.addEventListener('click', () => step(1));
+  root.querySelector('.rail-next')?.addEventListener('click', () => step(-1));
+  root.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); });
+  if (auto && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let hold = false;
+    root.addEventListener('pointerenter', () => hold = true);
+    root.addEventListener('pointerleave', () => hold = false);
+    setInterval(() => {
+      if (hold || document.hidden) return;
+      const max = track.scrollWidth - track.clientWidth;
+      if (Math.abs(track.scrollLeft) >= max - 8) track.scrollTo({ left: 0, behavior: 'smooth' }); else step(-1);
+    }, auto);
+  }
+}
+
+/* modal + toast */
+function modal(html) {
+  const m = document.createElement('div');
+  m.className = 'modal';
+  m.innerHTML = `<div class="modal-box" role="dialog" aria-modal="true"><button class="modal-x" aria-label="إغلاق">${ic('x')}</button>${html}</div>`;
+  const close = () => m.remove();
+  m.addEventListener('click', e => { if (e.target === m || e.target.closest('.modal-x')) close(); });
+  addEventListener('keydown', function k(e) { if (e.key === 'Escape') { close(); removeEventListener('keydown', k); } });
+  document.body.appendChild(m);
+  return m;
+}
+function toast(msg) {
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.innerHTML = `${ic('check')}<span>${esc(msg)}</span>`;
+  document.body.appendChild(t);
+  setTimeout(() => t.classList.add('out'), 3200);
+  setTimeout(() => t.remove(), 3800);
+}
+/* demo forms: validate, show infinity spinner, then a confirmation panel */
+function demoForm(form, done) {
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    if (!form.reportValidity()) return;
+    const btn = form.querySelector('[type=submit]');
+    const old = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = infinity('btn') + 'جاري الإرسال';
+    setTimeout(() => {
+      btn.disabled = false; btn.innerHTML = old;
+      const data = Object.fromEntries(new FormData(form));
+      if (done) done(data); else toast('تم تسجيل بياناتك');
+    }, 1300);
+  });
+  form.querySelectorAll('.drop input[type=file]').forEach(inp => inp.addEventListener('change', () => {
+    const lab = inp.closest('.drop').querySelector('.drop-name');
+    lab.textContent = inp.files[0] ? inp.files[0].name : 'اسحب الملف هنا أو اضغط للاختيار';
+  }));
+}
+
+/* ---------- cohort schedule (mirrors the Facebook schedule post) ---------- */
+const MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+/* a cohort counts as started once it is marked so or its start date has passed */
+const cohortLive = c => c.st === 'started' || c.d < today();
+const egp = n => Math.round(n).toLocaleString('en-US') + ' ج.م';
+/* WhatsApp link with a ready message (same number as the mobile) */
+const wa = text => `https://wa.me/${D.contact.mobileIntl.replace(/\D/g, '')}${text ? '?text=' + encodeURIComponent(text) : ''}`;
+/* click tracking: sends to Google Analytics (gtag), Meta Pixel (fbq) or GTM (dataLayer) when one is added to the site */
+function track(name, params = {}) {
+  const p = Object.assign({ page: location.pathname.split('/').pop() + location.hash }, params);
+  (window.dataLayer = window.dataLayer || []).push(Object.assign({ event: name }, p));
+  if (typeof window.gtag === 'function') window.gtag('event', name, p);
+  if (typeof window.fbq === 'function') window.fbq('trackCustom', name, p);
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-track], a[href*="wa.me"], a[href*="wa.link"], a[href^="tel:"]');
+  if (!a) return;
+  const name = a.dataset.track || (a.href.startsWith('tel:') ? 'call_click' : 'whatsapp_click');
+  track(name, { label: (a.dataset.label || a.textContent).trim().slice(0, 60) });
+});
+/* fills the #schedule section (same markup on index.html and courses.html) */
+function schedule() {
+  const S = D.schedule, WA = D.contact.wa, $ = s => document.querySelector(s);
+  if (!S || !$('#sched')) return;
+  $('#skdUpd').textContent = `آخر تحديث: ${S.updated} · ${S.season}`;
+  $('#skdRun').innerHTML = S.running.map(r => `<li dir="ltr">${esc(r)}</li>`).join('');
+  const list = S.cohorts.map(c => Object.assign({}, c, { live: cohortLive(c) })).sort((a, b) => (b.live - a.live) || (a.d < b.d ? -1 : 1));
+  $('#sched').innerHTML = list.map(c => { const [y, m, d] = c.d.split('-');
+    return `<article class="skd-c skd-${c.t}">
+     <div class="skd-date"><small>${esc(c.day.split(' ')[0])}</small><b>${+d}</b><span>${MONTHS[m - 1]} ${y}</span></div>
+     <div class="skd-main">
+      <div class="skd-tt"><span class="skd-st ${c.live ? 'started' : 'open'}">${c.live ? 'بدأت · الاشتراك متاح' : 'متاح للحجز'}</span><span class="skd-cy" dir="ltr">Cycle ${esc(c.cyc)}</span>${c.off ? '<span class="skd-dis">خصم 20% لطلاب سينيور السابقين</span>' : ''}</div>
+      <h3 dir="ltr">${esc(c.name)}</h3><p class="skd-ar">${esc(c.ar)}</p>
+      <ul class="skd-meta"><li>${ic('clock')}${esc(c.day)} · ${esc(c.time)}</li><li>${ic('pin')}${esc(c.mode)}</li><li>${ic('users')}${esc(c.by)}</li>${c.seats ? `<li>${ic('group')}العدد محدود: ${esc(c.seats)}</li>` : ''}</ul>
+      <p class="skd-req"><b>المتطلبات:</b> ${esc(c.req)}</p>
+      <div class="skd-perks">${c.perks.map(p => `<span>${ic('check')}${esc(p)}</span>`).join('')}</div>
+     </div>
+     <div class="skd-pay"><small>التكلفة</small><b>${egp(c.price)}</b><span>${esc(c.pay)}</span><a class="btn btn-red" href="${WA}" target="_blank" rel="noopener">${ic('wa')}احجز مكانك</a><a class="skd-more" href="courses.html#${esc(c.id)}">تفاصيل الكورس</a></div>
+    </article>`; }).join('');
+  $('#skdSoon').innerHTML = `<h3>جاري تجهيز مواعيدها</h3><div>${S.soon.map(c => `<div class="skd-s skd-${c.t}"><span class="skd-cy" dir="ltr">Cycle ${esc(c.cyc)}</span><b dir="ltr">${esc(c.name)}</b><p>${esc(c.req)} · ${esc(c.mode)}${c.seats ? ' · ' + esc(c.seats) : ''}</p><div><em>${egp(c.price)}</em><a href="${WA}" target="_blank" rel="noopener">احجز مكانك في الدفعة ←</a><a href="#skdRecA">أو اشتري التسجيلات</a></div></div>`).join('')}</div>`;
+  $('#skdRec').innerHTML = S.recorded.map(c => `<a class="skd-r skd-${c.t}" href="${WA}" target="_blank" rel="noopener"><span class="skd-rp">${ic('play')}</span><b dir="ltr">${esc(c.name)}</b><small>${esc(c.ar)}</small><div class="skd-pr"><s>${egp(c.price)}</s><strong>${egp(c.price * .8)}</strong></div><em>اطلب التسجيلات ${ic('arrow')}</em></a>`).join('');
+  $('.skd-rec').id = 'skdRecA';
+  $('#skdForm').href = S.form; $('#skdWa').href = WA;
+}
+
+/* ---------- Senior courses "story" player (side box on blog.html and jobs.html) ----------
+   plays photo slides of the courses; becomes a real video when data.js → promoVideo has a YouTube link or an .mp4 */
+const ytId = u => (u.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/) || [])[1];
+function coursePlayer() {
+  const VIDEO = (D.promoVideo || '').trim(), yt = VIDEO && ytId(VIDEO);
+  const slides = [['grad-1', 'devops-diploma'], ['efe-6', 'kubernetes'], ['efe-8', 'aws-pro'], ['grad-5', 'rhcsa'], ['mentor-1', 'linux']]
+    .map(([p, id]) => ({ img: `assets/photos/${p}.jpg`, c: D.courses.find(c => c.id === id) })).filter(x => x.c);
+  if (yt) return `<div class="cv real"><iframe src="https://www.youtube-nocookie.com/embed/${esc(yt)}?rel=0" title="فيديو كورسات Senior" allow="encrypted-media; picture-in-picture; fullscreen" loading="lazy"></iframe></div>`;
+  if (VIDEO) return `<div class="cv real"><video src="${esc(VIDEO)}" poster="${esc(slides[0] ? slides[0].img : '')}" controls playsinline preload="metadata"></video></div>`;
+  return `<div class="cv" role="region" aria-roledescription="فيديو" aria-label="فيديو كورسات Senior">
+   ${slides.map((x, i) => `<figure class="cs${i ? '' : ' on'}"><img src="${x.img}" alt="" loading="${i ? 'lazy' : 'eager'}"><figcaption><small>كورس من Senior</small><b>${esc(x.c.title)}</b><span>${esc(x.c.en)}</span></figcaption></figure>`).join('')}
+   <div class="segs">${slides.map(x => `<button type="button" aria-label="${esc(x.c.title)}"><i><b></b></i></button>`).join('')}</div>
+   <div class="ctl"><button class="pp" type="button"></button><span>Senior Academy</span></div></div>`;
+}
+function wirePlayer(root) {
+  root.querySelectorAll('.cv:not(.real)').forEach(v => {
+    const cs = [...v.querySelectorAll('.cs')], sg = [...v.querySelectorAll('.segs button')], pp = v.querySelector('.pp');
+    if (!cs.length) return;
+    let i = 0, playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const show = k => {
+      i = (k + cs.length) % cs.length;
+      cs.forEach((c, n) => c.classList.toggle('on', n === i));
+      sg.forEach((b, n) => { b.className = n < i ? 'done' : ''; });
+      void v.offsetWidth; sg[i].className = 'now';
+    };
+    const setPP = () => { v.classList.toggle('paused', !playing); pp.innerHTML = ic(playing ? 'pause' : 'play'); pp.setAttribute('aria-label', playing ? 'إيقاف مؤقت' : 'تشغيل'); };
+    sg.forEach((b, n) => { b.onclick = () => show(n); b.querySelector('b').addEventListener('animationend', () => { if (n === i) show(i + 1); }); });
+    pp.onclick = () => { playing = !playing; setPP(); };
+    document.addEventListener('visibilitychange', () => v.isConnected && v.classList.toggle('paused', document.hidden || !playing));
+    setPP(); show(0);
+  });
+}
+
+/* ---------- showreel (the opening "video") ---------- */
+function showreel(root) {
+  const scenes = [...root.querySelectorAll('.scene')];
+  const chips = [...root.querySelectorAll('.chap')];
+  const durs = scenes.map(s => +s.dataset.d);
+  const total = durs.reduce((a, b) => a + b, 0);
+  const bar = root.querySelector('.reel-bar i');
+  const tc = root.querySelector('.reel-tc');
+  const pp = root.querySelector('.reel-pp');
+  const term = root.querySelector('.term-lines');
+  const lines = [
+    ['$', 'git commit -m "feat: autoscaling for checkout-api"'],
+    ['$', 'git push origin main'],
+    ['›', 'Enumerating objects: 42, done.'],
+    ['›', 'remote: Triggering pipeline #1287 …'],
+    ['✓', 'pipeline started → build · test · scan · deploy']
+  ];
+  let idx = -1, t = 0, last = performance.now(), playing = !matchMedia('(prefers-reduced-motion: reduce)').matches, typer;
+  const startOf = i => durs.slice(0, i).reduce((a, b) => a + b, 0);
+  const type = () => {
+    clearInterval(typer); term.innerHTML = '';
+    let li = 0, ci = 0, cur;
+    typer = setInterval(() => {
+      if (li >= lines.length) return clearInterval(typer);
+      if (ci === 0) { cur = document.createElement('div'); cur.className = 'tl k' + (lines[li][0] === '$' ? 'c' : lines[li][0] === '✓' ? 'ok' : 'o'); cur.innerHTML = `<span>${esc(lines[li][0])}</span><code></code>`; term.appendChild(cur); }
+      const full = lines[li][1];
+      const code = cur.querySelector('code');
+      const fast = lines[li][0] !== '$';
+      ci = fast ? full.length : ci + 2;
+      code.textContent = full.slice(0, ci);
+      if (ci >= full.length) { li++; ci = 0; }
+    }, 34);
+  };
+  const go = i => {
+    if (i === idx) return;
+    idx = i;
+    scenes.forEach((s, k) => { s.classList.remove('on'); if (k === i) { void s.offsetWidth; s.classList.add('on'); } });
+    chips.forEach((c, k) => c.classList.toggle('on', k === i));
+    if (i === 0) type();
+  };
+  const sceneAt = ms => { let a = 0; for (let i = 0; i < durs.length; i++) { a += durs[i]; if (ms < a) return i; } return durs.length - 1; };
+  const fmt = ms => `00:${String(Math.floor(ms / 1000)).padStart(2, '0')}`;
+  const tick = now => {
+    const dt = now - last; last = now;
+    if (playing && !document.hidden) { t = (t + dt) % total; go(sceneAt(t)); }
+    bar.style.width = (t / total * 100) + '%';
+    tc.textContent = `${fmt(t)} / ${fmt(total)}`;
+    requestAnimationFrame(tick);
+  };
+  const setPP = () => { pp.innerHTML = ic(playing ? 'pause' : 'play'); pp.setAttribute('aria-label', playing ? 'إيقاف مؤقت' : 'تشغيل'); root.classList.toggle('paused', !playing); };
+  pp.onclick = () => { playing = !playing; setPP(); };
+  chips.forEach((c, k) => c.onclick = () => { t = startOf(k) + 1; idx = -1; go(k); });
+  root.querySelector('.reel-bar').onclick = e => { const r = e.currentTarget.getBoundingClientRect(); t = (r.right - e.clientX) / r.width * total; idx = -1; go(sceneAt(t)); };
+  if (!playing) { t = startOf(1) + 200; }
+  setPP(); go(sceneAt(t)); requestAnimationFrame(tick);
+}
+
+window.UI = { courseLen, esc, ic, infinity, fmtDate, stars, avatar, initials, proofLabel, clientLogos, courseRow, storyCard, tCard, rail, modal, toast, demoForm, showreel, schedule, today, cohortLive, egp, wa, track, MONTHS, ytId, coursePlayer, wirePlayer };
+shell();
+}
