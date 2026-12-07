@@ -125,16 +125,17 @@ class CourseResource extends Resource
 
     public static function related(Model $record): array
     {
+        // Everything that belongs to the course, as tabs on its page.
         $links = [
-            ['المراحل والمحاضرات', 'course-modules', $record->modules()->count()],
+            ['المنهج (Modules)', 'course-modules', $record->modules()->count()],
             ['مراحل الدبلومة', 'course-stages', $record->stages()->count()],
             ['الـ Phases', 'course-phases', $record->phases()->count()],
             ['المستويات', 'course-levels', $record->levels()->count()],
             ['المشاريع', 'course-projects', $record->projects()->count()],
             ['الفيديوهات', 'course-videos', $record->videos()->count()],
-            ['بلوكات الصفحة', 'course-highlights', $record->highlights()->count()],
+            ['بلوكات صفحة الكورس', 'course-highlights', $record->highlights()->count()],
             ['الأسئلة الشائعة', 'faqs', $record->faqs()->count()],
-            ['الدفعات', 'cohorts', $record->cohorts()->count()],
+            ['الدفعات والمواعيد', 'cohorts', $record->cohorts()->count()],
         ];
 
         return array_map(fn ($l) => ['label' => $l[0], 'resource' => $l[1], 'key' => 'course_id', 'count' => $l[2]], $links);

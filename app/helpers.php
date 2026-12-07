@@ -42,6 +42,17 @@ if (! function_exists('stats')) {
      */
     function stats(string $group): Collection
     {
-        return Stat::where('group', $group)->orderBy('sort_order')->get();
+        return app(App\Support\SiteCache::class)
+            ->models(Stat::class, 'stats.'.$group, fn () => Stat::where('group', $group)->orderBy('sort_order')->get());
+    }
+}
+
+if (! function_exists('local_time')) {
+    /**
+     * A stored time (kept in UTC) in the team's own time zone, for showing in the admin and in exports.
+     */
+    function local_time(?DateTimeInterface $time): ?Carbon\CarbonImmutable
+    {
+        return $time ? Carbon\CarbonImmutable::instance($time)->setTimezone(config('app.display_timezone')) : null;
     }
 }

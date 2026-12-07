@@ -17,7 +17,7 @@
             <div class="flex flex-wrap items-center gap-3 border-b border-zinc-100 px-5 py-4">
                 <div class="min-w-0">
                     <h2 class="text-lg font-extrabold">{{ $s->name ?: '—' }}</h2>
-                    <p class="text-xs text-zinc-500">{{ $s->created_at->format('Y-m-d H:i') }} · {{ $s->created_at->locale('ar')->diffForHumans() }}</p>
+                    <p class="text-xs text-zinc-500">{{ local_time($s->created_at)->format('Y-m-d H:i') }} · {{ $s->created_at->locale('ar')->diffForHumans() }}</p>
                 </div>
                 <div class="ms-auto flex flex-wrap gap-2">
                     @if ($s->phone)

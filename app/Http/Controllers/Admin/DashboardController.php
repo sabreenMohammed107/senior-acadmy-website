@@ -14,6 +14,7 @@ class DashboardController extends Controller
     public function __invoke(): View
     {
         $cards = collect(Registry::all())
+            ->filter(fn ($resource) => $resource::$inNav) // a course's parts are counted on the course's page
             ->map(fn ($resource) => [
                 'resource' => $resource,
                 'count' => $resource::$model::count(),

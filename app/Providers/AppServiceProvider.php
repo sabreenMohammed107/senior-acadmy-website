@@ -2,8 +2,10 @@
 
 namespace App\Providers;
 
+use App\Support\SiteCache;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
@@ -14,7 +16,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->scoped(SiteCache::class);
     }
 
     /**
@@ -27,5 +29,12 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(6)->by('minute:'.$request->ip()),
             Limit::perDay(60)->by('day:'.$request->ip()),
         ]);
+
+        // Any edit to the site's content (from the admin, a seeder or tinker) empties the pages' cache.
+        Event::listen(['eloquent.saved: *', 'eloquent.deleted: *'], function (string $event, array $payload) {
+            if (! in_array($payload[0]::class, SiteCache::IGNORE, true)) {
+                app(SiteCache::class)->flush();
+            }
+        });
     }
 }

@@ -87,14 +87,23 @@ const NL_TOPICS = F.nlTopics.map(t => [t.value, t.icon, t.label]);
 const LOGOS = `<img class="lg-d" src="${esc(SITE.logoWhite)}" alt="${esc(SITE.name)}"><img class="lg-l" src="${esc(SITE.logoDark)}" alt="${esc(SITE.name)}">`;
 function shell() {
   const page = document.body.dataset.page;
-  const loader = document.createElement('div');
-  loader.className = 'loader';
-  loader.innerHTML = `<div class="loader-in">${infinity('big')}${LOGOS}<span>${esc(SITE.tagline)}</span></div>`;
-  document.body.prepend(loader);
-  const t0 = performance.now();
-  const hide = () => setTimeout(() => { loader.classList.add('gone'); setTimeout(() => loader.remove(), 600); }, Math.max(0, 1100 - (performance.now() - t0)));
-  if (document.readyState === 'complete') hide(); else addEventListener('load', hide);
-  setTimeout(hide, 3500);
+  // The loader comes with the page (site/partials/loader). It goes as soon as the header and widgets below are built:
+  // the branded one stays at least ~0.8s on the first page of a visit, later pages do not wait (no waiting for images either).
+  let loader = document.getElementById('loader');
+  if (!loader) {
+    loader = document.createElement('div');
+    loader.className = 'loader';
+    loader.innerHTML = `<div class="loader-in">${infinity('big')}${LOGOS}<span>${esc(SITE.tagline)}</span></div>`;
+    document.body.prepend(loader);
+  }
+  const fast = document.documentElement.classList.contains('boot-fast');
+  try { sessionStorage.setItem('senior-seen', '1'); } catch (e) {}
+  const hide = () => setTimeout(() => {
+    loader.classList.add('gone');
+    setTimeout(() => loader.remove(), 600);
+  }, fast ? 0 : Math.max(0, 800 - performance.now()));
+  // after the page's own scripts (they come after app.js) have drawn their sections
+  if (document.readyState === 'loading') addEventListener('DOMContentLoaded', hide, { once: true }); else hide();
 
   const h = document.createElement('header');
   h.className = 'top';
@@ -361,10 +370,11 @@ function waitlistForm() {
    <div class="field"><label for="wl-s">الدراسة الحالية <i>*</i></label><input id="wl-s" name="study" required placeholder="كلية / جامعة / مدرسة"></div>
    <div class="row2"><div class="field"><label for="wl-j">الوظيفة الحالية</label><input id="wl-j" name="current_job"></div>
     <div class="field"><label for="wl-e">المعرفة السابقة بالمجال</label><input id="wl-e" name="experience" placeholder="مثلًا: Linux أساسيات"></div></div>
-   <fieldset class="field"><legend>مهتم بأنهي كورسات؟</legend><div class="checks">${courses.map(c => `<label dir="ltr"><input type="checkbox" name="interests[]" value="${esc(c)}">${esc(c)}</label>`).join('')}</div></fieldset>
+   <fieldset class="field"><legend>مهتم بأنهي كورسات؟ <small>(اختار واحد أو أكتر)</small></legend><div class="pick">${courses.map(c => `<label><input type="checkbox" name="interests[]" value="${esc(c)}"><span dir="ltr">${esc(c)}</span></label>`).join('')}</div></fieldset>
    <div class="field"><label for="wl-m">ملاحظات</label><textarea id="wl-m" name="message" rows="3"></textarea></div>
    <button class="btn btn-red" type="submit" style="justify-content:center">سجل بياناتي</button>
   </form>`);
+  m.querySelector('.modal-box').classList.add('wl-box');
   const f = m.querySelector('form');
   sendForm(f, 'waitlist', d => {
     track('waitlist_submit');

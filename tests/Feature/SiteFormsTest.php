@@ -132,12 +132,12 @@ class SiteFormsTest extends TestCase
         $this->put(route('admin.inbox.update', $s), ['status' => 'done', 'notes' => 'اتنشر'])->assertRedirect();
         $this->assertSame('done', $s->fresh()->status);
 
-        $csv = $this->get(route('admin.inbox.export', ['type' => 'testimonial']))->assertOk()->streamedContent();
-        $this->assertStringStartsWith("\xEF\xBB\xBF", $csv);
-        $this->assertStringContainsString('Omar', $csv);
+        $sheet = $this->sheet($this->get(route('admin.inbox.export', ['type' => 'testimonial']))->assertOk()
+            ->assertHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'));
+        $this->assertStringContainsString('Omar', $sheet);
 
         $this->get(route('admin.subscribers.index'))->assertOk()->assertSee('omar@example.com');
-        $this->assertStringContainsString('omar@example.com', $this->get(route('admin.subscribers.export'))->streamedContent());
+        $this->assertStringContainsString('omar@example.com', $this->sheet($this->get(route('admin.subscribers.export'))));
     }
 
     public function test_waitlist_is_saved_and_listed_with_a_column_per_field(): void
@@ -164,14 +164,45 @@ class SiteFormsTest extends TestCase
         $this->get('/')->assertOk()
             ->assertSee('<html lang="ar" dir="rtl" data-mode="light">', false)
             ->assertSee('id="skdForm" type="button"', false)
+            ->assertSee('<div class="loader" id="loader">', false) // drawn with the page, not later by app.js
             ->assertDontSee('forms.gle');
     }
 
-    public function test_csv_cells_cannot_run_as_formulas(): void
+    public function test_excel_export_keeps_text_as_text_and_dates_as_dates(): void
     {
+        $this->travelTo('2026-12-07 10:30:00'); // UTC; 12:30 in Cairo
         $this->postJson('/forms/call', ['name' => '=HYPERLINK("http://evil.example")', 'phone' => '01012345678'])->assertOk();
 
-        $csv = $this->actingAs($this->admin())->get(route('admin.inbox.export'))->streamedContent();
-        $this->assertStringContainsString("'=HYPERLINK", $csv);
+        $response = $this->actingAs($this->admin())->get(route('admin.inbox.export'))->assertOk();
+        $this->assertStringEndsWith('.xlsx"', $response->headers->get('Content-Disposition'));
+        $sheet = $this->sheet($response);
+
+        // Visitor text is stored as text, never as a formula.
+        $this->assertStringNotContainsString('<f>', $sheet);
+        $this->assertStringContainsString('=HYPERLINK(&quot;http://evil.example&quot;)', $sheet);
+        // The phone keeps its leading 0.
+        $this->assertStringContainsString('<t xml:space="preserve">01012345678</t>', $sheet);
+        // The date is an Excel date in Cairo time (46363 = 2026-12-07, 0.520833 = 12:30), with a date format.
+        $this->assertStringContainsString('s="2"><v>46363.520833</v>', $sheet);
+        // Columns are sized, so dates never show as "########".
+        $this->assertStringContainsString('<col min="2" max="2" width="19" customWidth="1"/>', $sheet);
+    }
+
+    /** The worksheet XML inside a downloaded .xlsx, after checking the file opens. */
+    protected function sheet(\Illuminate\Testing\TestResponse $response): string
+    {
+        $path = tempnam(sys_get_temp_dir(), 'xlsx');
+        file_put_contents($path, $response->getContent());
+        $zip = new \ZipArchive;
+        $this->assertTrue($zip->open($path, \ZipArchive::CHECKCONS) === true, 'not a valid xlsx file');
+        foreach (['[Content_Types].xml', '_rels/.rels', 'xl/workbook.xml', 'xl/_rels/workbook.xml.rels', 'xl/styles.xml'] as $part) {
+            $this->assertNotFalse(simplexml_load_string((string) $zip->getFromName($part)), $part.' missing or broken');
+        }
+        $sheet = $zip->getFromName('xl/worksheets/sheet1.xml');
+        $zip->close();
+        unlink($path);
+        $this->assertNotFalse(simplexml_load_string($sheet), 'sheet XML is broken');
+
+        return $sheet;
     }
 }

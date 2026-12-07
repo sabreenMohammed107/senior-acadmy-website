@@ -3,46 +3,52 @@
 namespace App\Http\Controllers\Site;
 
 use App\Http\Controllers\Controller;
+use App\Models\Course;
 use App\Models\GalleryItem;
 use App\Models\Page;
 use App\Models\Partner;
 use App\Models\TimelineEvent;
 use App\Models\Trainer;
+use App\Support\SiteCache;
 use App\Support\SiteData;
+use Closure;
 use Illuminate\View\View;
 
 /**
  * The public pages. Each view is the static page's markup; the data its scripts
- * read (window.SD, PROOF, SITE and PAGE) is built from the database.
+ * read (window.SD, PROOF, SITE and PAGE) is built from the database, and kept in the cache
+ * until something is edited (SiteCache).
  */
 class PageController extends Controller
 {
-    public function __construct(protected SiteData $data) {}
+    public function __construct(protected SiteData $data, protected SiteCache $cache) {}
 
     public function home(): View
     {
-        return $this->page('home', 'home', 'home', $this->data->homePage());
+        return $this->page('home', 'home', 'home', fn () => $this->data->homePage());
     }
 
     public function courses(): View
     {
-        return $this->page('courses', 'courses', 'courses', $this->data->coursesPage());
+        return $this->page('courses', 'courses', 'courses', fn () => $this->data->coursesPage());
     }
 
     public function about(): View
     {
-        return $this->page('about', 'about', 'about', $this->data->aboutPage(), [
-            'timeline' => TimelineEvent::orderBy('sort_order')->get(),
-            'trainers' => Trainer::where('is_active', true)->orderBy('sort_order')->get(),
-            'partners' => Partner::where('is_active', true)->orderBy('sort_order')->get(),
-            'gallery' => GalleryItem::where('is_active', true)
-                ->whereHas('album', fn ($q) => $q->where('collection', 'about'))->orderBy('sort_order')->get(),
+        $c = $this->cache;
+
+        return $this->page('about', 'about', 'about', fn () => $this->data->aboutPage(), [
+            'timeline' => $c->models(TimelineEvent::class, 'about.timeline', fn () => TimelineEvent::orderBy('sort_order')->get()),
+            'trainers' => $c->models(Trainer::class, 'about.trainers', fn () => Trainer::where('is_active', true)->orderBy('sort_order')->get()),
+            'partners' => $c->models(Partner::class, 'about.partners', fn () => Partner::where('is_active', true)->orderBy('sort_order')->get()),
+            'gallery' => $c->models(GalleryItem::class, 'about.gallery', fn () => GalleryItem::where('is_active', true)
+                ->whereHas('album', fn ($q) => $q->where('collection', 'about'))->orderBy('sort_order')->get()),
         ]);
     }
 
     public function testimonials(): View
     {
-        return $this->page('testimonials', 'testimonials', 'testimonials', $this->data->testimonialsPage());
+        return $this->page('testimonials', 'testimonials', 'testimonials', fn () => $this->data->testimonialsPage());
     }
 
     public function blog(): View
@@ -57,12 +63,12 @@ class PageController extends Controller
 
     public function instructor(): View
     {
-        return $this->page('instructor', 'instructor', 'instructor', $this->data->instructorPage());
+        return $this->page('instructor', 'instructor', 'instructor', fn () => $this->data->instructorPage());
     }
 
     public function jobSeeker(): View
     {
-        return $this->page('job-seeker', 'job-seeker', 'seeker', $this->data->jobSeekerPage());
+        return $this->page('job-seeker', 'job-seeker', 'seeker', fn () => $this->data->jobSeekerPage());
     }
 
     public function login(): View
@@ -73,19 +79,29 @@ class PageController extends Controller
     /** Share link for the DevOps diploma: its own preview meta, then on to the course page. */
     public function devopsDiploma(): View
     {
-        return view('site.pages.devops-diploma', ['page' => Page::firstWhere('key', 'devops-diploma')]);
+        return view('site.pages.devops-diploma', ['page' => $this->pageRecord('devops-diploma')]);
     }
 
-    protected function page(string $key, string $view, string $bodyPage, ?array $pageData = null, array $extra = []): View
+    /** @param  (Closure(): array)|null  $pageData  window.PAGE, built only when it is not cached */
+    protected function page(string $key, string $view, string $bodyPage, ?Closure $pageData = null, array $extra = []): View
     {
+        $c = $this->cache;
+
         return view('site.pages.'.$view, $extra + [
-            'page' => Page::firstWhere('key', $key),
+            'page' => $this->pageRecord($key),
             'bodyPage' => $bodyPage,
-            'site' => $this->data->site(),
-            'sd' => $this->data->sd(),
-            'proof' => $this->data->proof(),
-            'courses' => $this->data->courses(),
-            'pageData' => $pageData,
+            // The scripts' data, as the JSON the layout prints (see SiteCache::json).
+            'site' => $c->json('site', fn () => $this->data->site()),
+            'sd' => $c->json('sd', fn () => $this->data->sd()),
+            'proof' => $c->json('proof', fn () => $this->data->proof()),
+            'pageData' => $pageData ? $c->json('page-data.'.$key, $pageData) : null,
+            // Plain course rows (no relations) for the markup; the scripts get the full data in window.SD.
+            'courses' => $c->models(Course::class, 'courses', fn () => Course::where('is_active', true)->orderBy('sort_order')->get()),
         ]);
+    }
+
+    protected function pageRecord(string $key): ?Page
+    {
+        return $this->cache->model(Page::class, 'page.'.$key, fn () => Page::firstWhere('key', $key));
     }
 }

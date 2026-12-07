@@ -13,16 +13,17 @@ class Setting extends Model
 
     protected static function booted(): void
     {
-        static::saved(fn () => Cache::forget(self::CACHE_KEY));
-        static::deleted(fn () => Cache::forget(self::CACHE_KEY));
+        static::saved(fn () => Cache::memo()->forget(self::CACHE_KEY));
+        static::deleted(fn () => Cache::memo()->forget(self::CACHE_KEY));
     }
 
     /**
      * All settings as [group => [key => value]], JSON values decoded.
+     * Read from the cache once per request (memo), however many times setting() is called.
      */
     public static function allGrouped(): array
     {
-        return Cache::rememberForever(self::CACHE_KEY, function () {
+        return Cache::memo()->rememberForever(self::CACHE_KEY, function () {
             $out = [];
             foreach (static::query()->orderBy('sort_order')->get() as $s) {
                 $out[$s->group][$s->key] = $s->typedValue();

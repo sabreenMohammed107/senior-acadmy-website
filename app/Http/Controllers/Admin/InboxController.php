@@ -5,13 +5,14 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Course;
 use App\Models\FormSubmission;
-use App\Support\Csv;
+use App\Support\Xlsx;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -75,14 +76,14 @@ class InboxController extends Controller
         return Storage::disk('local')->download($submission->attachment, ($submission->type === 'testimonial' ? 'photo' : 'CV').' - '.$name.'.'.$ext);
     }
 
-    public function export(Request $request): StreamedResponse
+    public function export(Request $request): Response
     {
         $rows = $this->query($request)->with('course')->latest()->get();
         $labels = array_values(array_unique(array_merge(...$rows->map(fn ($s) => array_keys($s->details()))->all() ?: [[]])));
 
         $out = $rows->map(fn (FormSubmission $s) => [
             $s->id,
-            $s->created_at->format('Y-m-d H:i'),
+            $s->created_at,
             $s->typeLabel(),
             $s->statusLabel(),
             $s->name,
@@ -96,8 +97,8 @@ class InboxController extends Controller
 
         $type = $request->query('type');
 
-        return Csv::download(
-            'senior-'.($type ?: 'requests').'-'.now()->format('Y-m-d').'.csv',
+        return Xlsx::download(
+            'senior-'.($type ?: 'requests').'-'.local_time(now())->format('Y-m-d').'.xlsx',
             ['#', 'التاريخ', 'النوع', 'الحالة', 'الاسم', 'الموبايل', 'الإيميل', 'الكورس', ...$labels, 'الملف', 'ملاحظات'],
             $out,
         );

@@ -52,7 +52,7 @@
         </label>
         <button class="btn-secondary">بحث</button>
         <a href="{{ route('admin.subscribers.export', request()->only(['q', 'topic', 'source', 'state'])) }}" class="btn-secondary ms-auto">
-            <x-admin.icon name="download" class="size-4" /> تصدير Excel (CSV)
+            <x-admin.icon name="download" class="size-4" /> تصدير Excel
         </a>
     </form>
 
@@ -85,10 +85,10 @@
                                 </div>
                             </td>
                             <td class="px-4 py-3 text-zinc-600">{{ NewsletterSubscriber::SOURCES[$sub->source] ?? '—' }}</td>
-                            <td class="px-4 py-3 text-xs whitespace-nowrap text-zinc-500" title="{{ $sub->created_at->format('Y-m-d H:i') }}">
-                                {{ $sub->created_at->format('Y-m-d') }}
+                            <td class="px-4 py-3 text-xs whitespace-nowrap text-zinc-500" title="{{ local_time($sub->created_at)->format('Y-m-d H:i') }}">
+                                {{ local_time($sub->created_at)->format('Y-m-d') }}
                                 @if ($sub->unsubscribed_at)
-                                    <span class="block text-red-600">لغى {{ $sub->unsubscribed_at->format('Y-m-d') }}</span>
+                                    <span class="block text-red-600">لغى {{ local_time($sub->unsubscribed_at)->format('Y-m-d') }}</span>
                                 @endif
                             </td>
                             <td class="px-4 py-3">

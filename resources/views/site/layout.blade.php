@@ -6,7 +6,8 @@
 <!doctype html>
 <html lang="ar" dir="rtl" data-mode="light"><head><meta charset="utf-8"><meta name="csrf-token" content="{{ csrf_token() }}">
 {{-- Light is the default; a visitor's own choice (the header button) is applied here, before anything is drawn, so pages do not flash dark. --}}
-<script>try { var m = localStorage.getItem('senior-theme'); if (m === 'dark' || m === 'light') document.documentElement.dataset.mode = m; } catch (e) {}</script>
+<script>try { var m = localStorage.getItem('senior-theme'); if (m === 'dark' || m === 'light') document.documentElement.dataset.mode = m; if (sessionStorage.getItem('senior-seen')) document.documentElement.classList.add('boot-fast'); } catch (e) {}</script>
+<noscript><style>.loader{display:none}</style></noscript>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{{ $title }}</title>
 @if ($page?->meta_description)
@@ -30,13 +31,14 @@
 @stack('head')
 </head>
 <body data-page="{{ $bodyPage }}">
+@include('site.partials.loader')
 @yield('content')
 <script>
-window.SITE = @json($site);
-window.SD = @json($sd);
-window.PROOF = @json($proof);
+window.SITE = {!! $site !!};
+window.SD = {!! $sd !!};
+window.PROOF = {!! $proof !!};
 @isset($pageData)
-window.PAGE = @json($pageData);
+window.PAGE = {!! $pageData !!};
 @endisset
 </script>
 <script src="{{ asset('assets/js/app.js') }}?v={{ filemtime(public_path('assets/js/app.js')) }}"></script>

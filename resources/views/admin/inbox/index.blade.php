@@ -63,7 +63,7 @@
             <a href="{{ route('admin.inbox.index', array_filter(['type' => $type])) }}" class="text-sm font-semibold text-zinc-500 hover:text-brand-600">مسح الفلاتر</a>
         @endif
         <a href="{{ route('admin.inbox.export', request()->only(['type', 'status', 'course_id', 'q'])) }}" class="btn-secondary ms-auto">
-            <x-admin.icon name="download" class="size-4" /> تصدير Excel (CSV)
+            <x-admin.icon name="download" class="size-4" /> تصدير Excel
         </a>
     </form>
 
@@ -138,7 +138,7 @@
                             <td class="px-4 py-3">
                                 <span @class(['inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap', $statusClasses[$s->status] ?? 'bg-zinc-100'])>{{ $s->statusLabel() }}</span>
                             </td>
-                            <td class="px-4 py-3 text-xs whitespace-nowrap text-zinc-500" title="{{ $s->created_at->format('Y-m-d H:i') }}">{{ $s->created_at->locale('ar')->diffForHumans() }}</td>
+                            <td class="px-4 py-3 text-xs whitespace-nowrap text-zinc-500" title="{{ local_time($s->created_at)->format('Y-m-d H:i') }}">{{ $s->created_at->locale('ar')->diffForHumans() }}</td>
                         </tr>
                     @empty
                         <tr>

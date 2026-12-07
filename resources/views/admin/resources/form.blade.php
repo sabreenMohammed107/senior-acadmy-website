@@ -3,79 +3,106 @@
 @php
     $editing = (bool) $record;
     $title = $editing ? $r::title($record) : 'إضافة '.$r::$singular;
-    $backParams = ['resource' => $r::$slug];
-    if ($r::$parent) {
-        $parentId = $record?->{$r::$parent} ?? ($defaults[$r::$parent] ?? null);
-        if ($parentId) $backParams[$r::$parent] = $parentId;
-    }
+    // A course's parts (stages, projects, ...) open as tabs on the course's page.
+    $related = $editing ? $r::related($record) : [];
+    $page = $editing ? route('admin.resources.edit', [$r::$slug, $record->getKey()], false) : null;
+    $sections = $r::sections();
 @endphp
 
-@section('title', $title)
+@section('title', $tab ? $tab['label'].' · '.$title : $title)
 @section('heading', \Illuminate\Support\Str::limit($title, 60))
 
 @section('content')
     <div class="mb-5 flex flex-wrap items-center gap-3">
-        <a href="{{ route('admin.resources.index', $backParams) }}" class="btn-secondary btn-sm">
-            <x-admin.icon name="back" class="size-4" /> {{ $r::$label }}
+        <a href="{{ $back['url'] }}" class="btn-secondary btn-sm">
+            <x-admin.icon name="back" class="size-4" /> {{ \Illuminate\Support\Str::limit($back['label'], 40) }}
         </a>
         @if ($editing)
             <span class="text-xs text-zinc-400">آخر تعديل: {{ $record->updated_at?->diffForHumans() ?? '—' }}</span>
         @endif
     </div>
 
-    @if ($editing && ($related = $r::related($record)))
-        <div class="mb-6 grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-3">
+    @if ($related)
+        <nav class="mb-5 flex flex-wrap gap-2" aria-label="أجزاء {{ $r::$singular }}">
+            <a href="{{ $page }}" @class(['flex shrink-0 items-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold transition', 'border-brand-600 bg-brand-600 text-white' => ! $tab, 'border-zinc-200 bg-white text-zinc-700 hover:border-brand-600/40' => $tab])>
+                <x-admin.icon :name="$r::$icon" class="size-4" /> بيانات ال{{ $r::$singular }}
+            </a>
             @foreach ($related as $rel)
-                @php $relRes = \App\Admin\Registry::find($rel['resource']); @endphp
-                <div class="card flex items-center gap-3 p-3">
-                    <a href="{{ route('admin.resources.index', ['resource' => $rel['resource'], $rel['key'] => $record->getKey()]) }}" class="flex min-w-0 flex-1 items-center gap-2 hover:text-brand-600">
-                        <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-brand-50 text-brand-600"><x-admin.icon :name="$relRes::$icon" class="size-4" /></span>
-                        <span class="min-w-0">
-                            <span class="block text-lg leading-tight font-extrabold">{{ $rel['count'] }}</span>
-                            <span class="block truncate text-xs text-zinc-500">{{ $rel['label'] }}</span>
-                        </span>
-                    </a>
-                    @if ($relRes::$creatable)
-                        <a href="{{ route('admin.resources.create', ['resource' => $rel['resource'], $rel['key'] => $record->getKey()]) }}" class="rounded-md p-1 text-zinc-400 hover:bg-zinc-100 hover:text-brand-600" title="إضافة">
-                            <x-admin.icon name="plus" class="size-4" />
-                        </a>
-                    @endif
-                </div>
+                @php $active = $tab && $tab['resource'] === $rel['resource']; @endphp
+                <a href="{{ $page }}?tab={{ $rel['resource'] }}" @class(['flex shrink-0 items-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold transition', 'border-brand-600 bg-brand-600 text-white' => $active, 'border-zinc-200 bg-white text-zinc-700 hover:border-brand-600/40' => ! $active && $rel['count'], 'border-dashed border-zinc-200 bg-white text-zinc-400 hover:border-brand-600/40' => ! $active && ! $rel['count']])>
+                    <x-admin.icon :name="\App\Admin\Registry::find($rel['resource'])::$icon" class="size-4" />
+                    {{ $rel['label'] }}
+                    <span @class(['rounded-full px-1.5 text-xs', 'bg-white/20' => $active, 'bg-zinc-100 text-zinc-500' => ! $active])>{{ $rel['count'] }}</span>
+                </a>
             @endforeach
-        </div>
+        </nav>
     @endif
 
-    <form method="POST" enctype="multipart/form-data"
-          action="{{ $editing ? route('admin.resources.update', [$r::$slug, $record->getKey()]) : route('admin.resources.store', $r::$slug) }}"
-          class="space-y-6">
-        @csrf
-        @if ($editing) @method('PUT') @endif
-
-        @foreach ($r::sections() as $section => $fields)
-            <section class="card">
-                @if ($section !== '')
-                    <h2 class="border-b border-zinc-100 px-5 py-3.5 font-bold">{{ $section }}</h2>
-                @endif
-                <div class="grid gap-5 p-5 md:grid-cols-2">
-                    @foreach ($fields as $field)
-                        @include('admin.fields.field', ['field' => $field, 'value' => $field->formValue($record, $defaults)])
-                    @endforeach
-                </div>
-            </section>
-        @endforeach
-
-        <div class="sticky bottom-0 z-10 -mx-4 flex flex-wrap items-center gap-3 border-t border-zinc-200 bg-zinc-100/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
-            <button class="btn-primary"><x-admin.icon name="check" class="size-4" /> حفظ</button>
-            <button name="_after" value="edit" class="btn-secondary">حفظ وكمّل تعديل</button>
-            <a href="{{ route('admin.resources.index', $backParams) }}" class="text-sm font-semibold text-zinc-500 hover:text-zinc-800">إلغاء</a>
+    @if ($tab)
+        {{-- One part of the record (e.g. the course's stages): its own table, with links that come back here. --}}
+        @php
+            $child = $tab['r'];
+            $here = $page.'?tab='.$tab['resource'];
+            $scope = [$tab['key'] => $record->getKey()];
+        @endphp
+        <div class="mb-4 flex flex-wrap items-center gap-3">
+            <p class="text-sm text-zinc-500">{{ $tab['count'] }} {{ $child::$singular }} في «{{ \Illuminate\Support\Str::limit($title, 40) }}»</p>
+            @if ($child::$creatable)
+                <a href="{{ route('admin.resources.create', ['resource' => $child::$slug, 'return' => $here] + $scope) }}" class="btn-primary ms-auto">
+                    <x-admin.icon name="plus" class="size-4" /> إضافة {{ $child::$singular }}
+                </a>
+            @endif
         </div>
-    </form>
+        @include('admin.resources.table', [
+            'r' => $child, 'records' => $tab['records'], 'return' => $here, 'scope' => $scope,
+            'hide' => \Illuminate\Support\Str::camel(\Illuminate\Support\Str::beforeLast($tab['key'], '_id')).'.',
+        ])
+    @else
+        @if (count($sections) > 2)
+            {{-- Long forms: jump to a section. --}}
+            <div class="mb-4 flex flex-wrap gap-2 text-sm">
+                @foreach (array_keys($sections) as $i => $section)
+                    @if ($section !== '')
+                        <a href="#section-{{ $i }}" class="rounded-full bg-white px-3 py-1 font-semibold text-zinc-600 ring-1 ring-zinc-200 hover:text-brand-600">{{ $section }}</a>
+                    @endif
+                @endforeach
+            </div>
+        @endif
 
-    @if ($editing && $r::$deletable)
-        <form method="POST" action="{{ route('admin.resources.destroy', [$r::$slug, $record->getKey()]) }}" class="mt-4 flex justify-end"
-              data-confirm="متأكد إنك عايز تمسح «{{ \Illuminate\Support\Str::limit($title, 40) }}»؟ مش هينفع ترجعه.">
-            @csrf @method('DELETE')
-            <button class="btn-danger btn-sm"><x-admin.icon name="trash" class="size-4" /> مسح {{ $r::$singular }}</button>
+        <form method="POST" enctype="multipart/form-data"
+              action="{{ $editing ? route('admin.resources.update', [$r::$slug, $record->getKey()]) : route('admin.resources.store', $r::$slug) }}"
+              class="space-y-6">
+            @csrf
+            @if ($editing) @method('PUT') @endif
+            @if (request('return')) <input type="hidden" name="_return" value="{{ request('return') }}"> @endif
+
+            @foreach ($sections as $section => $fields)
+                <section class="card scroll-mt-20" id="section-{{ $loop->index }}">
+                    @if ($section !== '')
+                        <h2 class="border-b border-zinc-100 px-5 py-3.5 font-bold">{{ $section }}</h2>
+                    @endif
+                    <div class="grid gap-5 p-5 md:grid-cols-2">
+                        @foreach ($fields as $field)
+                            @include('admin.fields.field', ['field' => $field, 'value' => $field->formValue($record, $defaults)])
+                        @endforeach
+                    </div>
+                </section>
+            @endforeach
+
+            <div class="sticky bottom-0 z-10 -mx-4 flex flex-wrap items-center gap-3 border-t border-zinc-200 bg-zinc-100/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
+                <button class="btn-primary"><x-admin.icon name="check" class="size-4" /> حفظ</button>
+                <button name="_after" value="edit" class="btn-secondary">حفظ وكمّل تعديل</button>
+                <a href="{{ $back['url'] }}" class="text-sm font-semibold text-zinc-500 hover:text-zinc-800">إلغاء</a>
+            </div>
         </form>
+
+        @if ($editing && $r::$deletable)
+            <form method="POST" action="{{ route('admin.resources.destroy', [$r::$slug, $record->getKey()]) }}" class="mt-4 flex justify-end"
+                  data-confirm="متأكد إنك عايز تمسح «{{ \Illuminate\Support\Str::limit($title, 40) }}»؟ مش هينفع ترجعه.">
+                @csrf @method('DELETE')
+                @if (request('return')) <input type="hidden" name="_return" value="{{ request('return') }}"> @endif
+                <button class="btn-danger btn-sm"><x-admin.icon name="trash" class="size-4" /> مسح {{ $r::$singular }}</button>
+            </form>
+        @endif
     @endif
 @endsection

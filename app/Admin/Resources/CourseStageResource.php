@@ -21,6 +21,9 @@ class CourseStageResource extends Resource
 
     public static string $group = 'تفاصيل الكورسات';
 
+    /** Edited from the course's page (a tab there), not from the sidebar. */
+    public static bool $inNav = false;
+
     public static string $icon = 'stairs';
 
     public static array $search = ['title'];

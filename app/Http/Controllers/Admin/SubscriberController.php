@@ -4,12 +4,12 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\NewsletterSubscriber;
-use App\Support\Csv;
+use App\Support\Xlsx;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
-use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\HttpFoundation\Response;
 
 /**
  * People who subscribed to the newsletter from the site footer or the jobs page.
@@ -43,7 +43,7 @@ class SubscriberController extends Controller
         return back()->with('status', 'اتمسح المشترك.');
     }
 
-    public function export(Request $request): StreamedResponse
+    public function export(Request $request): Response
     {
         $topics = NewsletterSubscriber::topicLabels();
         $rows = $this->query($request)->latest()->get()->map(fn (NewsletterSubscriber $s) => [
@@ -52,11 +52,12 @@ class SubscriberController extends Controller
             implode('، ', $s->job_roles ?? []),
             NewsletterSubscriber::SOURCES[$s->source] ?? $s->source,
             $s->unsubscribed_at ? 'ملغي' : 'مشترك',
-            $s->created_at->format('Y-m-d H:i'),
+            $s->created_at,
+            $s->unsubscribed_at,
         ]);
 
-        return Csv::download('senior-newsletter-'.now()->format('Y-m-d').'.csv',
-            ['الإيميل', 'المواضيع', 'مجالات الوظائف', 'اشترك من', 'الحالة', 'تاريخ الاشتراك'], $rows);
+        return Xlsx::download('senior-newsletter-'.local_time(now())->format('Y-m-d').'.xlsx',
+            ['الإيميل', 'المواضيع', 'مجالات الوظائف', 'اشترك من', 'الحالة', 'تاريخ الاشتراك', 'تاريخ الإلغاء'], $rows);
     }
 
     /** @return Builder<NewsletterSubscriber> */

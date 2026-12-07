@@ -34,6 +34,9 @@ abstract class Resource
     /** Foreign key of the parent record (e.g. course_id); keeps lists and redirects scoped to it. */
     public static ?string $parent = null;
 
+    /** False for parts edited only from their parent's page (a course's stages, projects, ...): kept out of the sidebar. */
+    public static bool $inNav = true;
+
     public static int $perPage = 25;
 
     public static bool $creatable = true;
@@ -88,6 +91,17 @@ abstract class Resource
             }
         }
 
+        foreach (static::$order as [$column, $direction]) {
+            $query->orderBy($column, $direction);
+        }
+
+        return $query;
+    }
+
+    /** The records that belong to one parent (e.g. a course's stages), for a tab on the parent's page. */
+    public static function childQuery(string $key, int $id): Builder
+    {
+        $query = static::$model::query()->with(static::with())->where($key, $id);
         foreach (static::$order as [$column, $direction]) {
             $query->orderBy($column, $direction);
         }

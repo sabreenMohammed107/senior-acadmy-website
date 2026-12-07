@@ -18,7 +18,7 @@ class FaqResource extends Resource
 
     public static string $singular = 'سؤال';
 
-    public static string $group = 'تفاصيل الكورسات';
+    public static string $group = 'الكورسات';
 
     public static string $icon = 'question';
 

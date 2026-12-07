@@ -29,10 +29,22 @@ class Registry
     {
         $groups = [];
         foreach (static::all() as $class) {
-            $groups[$class::$group][] = $class;
+            if ($class::$inNav) {
+                $groups[$class::$group][] = $class;
+            }
         }
 
         return $groups;
+    }
+
+    /**
+     * Slug of the resource a child belongs to (course_id → courses), if any.
+     *
+     * @param  class-string<resource>  $r
+     */
+    public static function parentSlug(string $r): ?string
+    {
+        return $r::$parent ? (['course_id' => 'courses', 'gallery_album_id' => 'gallery-albums', 'job_role_id' => 'job-roles'][$r::$parent] ?? null) : null;
     }
 
     /** Icon names commonly used by the site's content (see public/assets/js/app.js). */
