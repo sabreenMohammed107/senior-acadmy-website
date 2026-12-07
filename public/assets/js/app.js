@@ -79,24 +79,17 @@ const stars = n => `<span class="stars" aria-label="${n} من 5">${'★'.repeat(
 const avatar = (p, cls = '') => p.img ? `<img class="av ${cls}" src="${esc(p.img)}" alt="${esc(p.name)}">` : `<span class="av ${cls}" aria-hidden="true">${esc(initials(p.name))}</span>`;
 
 /* ---------- shell ---------- */
-const NAV = [['index.html', 'الرئيسية', 'home'], ['courses.html', 'الكورسات', 'courses'], ['about.html', 'من نحن', 'about'], ['testimonials.html', 'آراء الطلاب', 'testimonials'], ['blog.html', 'تقنية', 'blog'], ['jobs.html', 'وظائف في المجال', 'jobs']];
-/* footer social icons: an empty url hides that icon until the link is added */
-const SOCIAL = [
-  { name: 'Facebook', icon: 'fb', url: D.contact.fb },
-  { name: 'Instagram', icon: 'ig', url: '' },
-  { name: 'LinkedIn', icon: 'li', url: '' },
-  { name: 'YouTube', icon: 'yt', url: '' },
-  { name: 'TikTok', icon: 'tt', url: '' },
-  { name: 'WhatsApp', icon: 'wa', url: D.contact.wa },
-  { name: 'Website', icon: 'globe', url: D.contact.web }
-];
-/* newsletter topics: value, icon, label */
-const NL_TOPICS = [['news', 'globe', 'أخبار تقنية'], ['jobs', 'briefcase', 'إعلانات وظايف في المجال'], ['courses', 'calendar', 'جدول الكورسات التدريبية']];
+/* header, footer and shared labels come from the admin settings (window.SITE, set by the Blade layout) */
+const SITE = window.SITE, F = SITE.footer;
+const NAV = SITE.nav.map(n => [n.url, n.label, n.key]);
+const SOCIAL = SITE.social;
+const NL_TOPICS = F.nlTopics.map(t => [t.value, t.icon, t.label]);
+const LOGOS = `<img class="lg-d" src="${esc(SITE.logoWhite)}" alt="${esc(SITE.name)}"><img class="lg-l" src="${esc(SITE.logoDark)}" alt="${esc(SITE.name)}">`;
 function shell() {
   const page = document.body.dataset.page;
   const loader = document.createElement('div');
   loader.className = 'loader';
-  loader.innerHTML = `<div class="loader-in">${infinity('big')}<img class="lg-d" src="assets/senior-logo-white.png" alt="Senior Academy"><img class="lg-l" src="assets/senior-logo-transparent.png" alt="Senior Academy"><span>Your DevOps and Cloud Senior Partner</span></div>`;
+  loader.innerHTML = `<div class="loader-in">${infinity('big')}${LOGOS}<span>${esc(SITE.tagline)}</span></div>`;
   document.body.prepend(loader);
   const t0 = performance.now();
   const hide = () => setTimeout(() => { loader.classList.add('gone'); setTimeout(() => loader.remove(), 600); }, Math.max(0, 1100 - (performance.now() - t0)));
@@ -106,11 +99,11 @@ function shell() {
   const h = document.createElement('header');
   h.className = 'top';
   h.innerHTML = `<div class="top-in">
-   <a class="brand" href="index.html"><img class="lg-d" src="assets/senior-logo-white.png" alt="Senior Academy"><img class="lg-l" src="assets/senior-logo-transparent.png" alt="Senior Academy"></a>
-   <nav class="nav" id="nav">${NAV.map(([u, t, k]) => `<a href="${u}"${k === page ? ' aria-current="page"' : ''}>${t}</a>`).join('')}
-    <span class="nav-more"><a href="instructor.html"${page === 'instructor' ? ' aria-current="page"' : ''}>سجّل كمحاضر</a><a href="job-seeker.html"${page === 'seeker' ? ' aria-current="page"' : ''}>بدوّر على شغل</a></span></nav>
+   <a class="brand" href="${esc(SITE.home)}">${LOGOS}</a>
+   <nav class="nav" id="nav">${NAV.map(([u, t, k]) => `<a href="${esc(u)}"${k === page ? ' aria-current="page"' : ''}>${esc(t)}</a>`).join('')}
+    <span class="nav-more">${SITE.more.map(n => `<a href="${esc(n.url)}"${n.key === page ? ' aria-current="page"' : ''}>${esc(n.label)}</a>`).join('')}</span></nav>
    <button class="mode" id="mode" type="button"></button>
-   <a class="btn btn-red sm login" href="login.html">${ic('lock')}دخول الطلاب</a>
+   <a class="btn btn-red sm login" href="${esc(SITE.login.url)}">${ic('lock')}${esc(SITE.login.label)}</a>
    <button class="burger" id="burger" aria-label="القائمة" aria-expanded="false">${ic('menu')}</button></div>`;
   document.body.insertBefore(h, loader.nextSibling);
   const mb = h.querySelector('#mode');
@@ -128,19 +121,19 @@ function shell() {
   const f = document.createElement('footer');
   f.className = 'foot band';
   f.innerHTML = `<div class="wrap foot-grid">
-   <div><span class="foot-logo"><img class="lg-d" src="assets/senior-logo-white.png" alt="Senior Academy"><img class="lg-l" src="assets/senior-logo-transparent.png" alt="Senior Academy"></span><p>أكاديمية متخصصة في DevOps و Cloud. بندرّب أفراد وفرق شركات بـ labs حقيقية ومدربين شغالين في المجال.</p>
-    <div class="inf-row">${infinity('sm')}<b>Your DevOps and Cloud Senior Partner</b></div>
+   <div><span class="foot-logo">${LOGOS}</span><p>${esc(F.description)}</p>
+    <div class="inf-row">${infinity('sm')}<b>${esc(SITE.tagline)}</b></div>
     <div class="soc-row">${SOCIAL.filter(s => s.url).map(s => `<a class="soc" href="${esc(s.url)}" target="_blank" rel="noopener" aria-label="${s.name}" title="${s.name}">${ic(s.icon)}</a>`).join('')}</div></div>
-   <div><h4>الأكاديمية</h4><a href="about.html">من نحن</a><a href="about.html#trainers">فريق التدريب</a><a href="index.html#stories">نجاحات طلابنا</a><a href="testimonials.html">آراء طلابنا</a><a href="index.html#gallery">جاليرى سينيور</a><a href="jobs.html">وظائف في المجال</a><a href="blog.html">المقالات التقنية</a></div>
-   <div><h4>المسارات</h4><a href="index.html#schedule">${ic('calendar')}مواعيد الدفعات القادمة</a><a href="courses.html#devops-diploma">${ic('infinity')}دبلومة الديف أوبس إنجنير</a><a href="courses.html#aws-pro">${ic('cloud')}دبلومة الكلاود</a><a href="courses.html#devops-workshop">${ic('rocket')}دبلومة مشاريع الديف أوبس</a><a href="courses.html#rhcsa">${ic('terminal')}دبلومة اللينكس</a><a href="courses.html#openshift">${ic('wheel')}دبلومة ال أوبن شيفت</a><a href="courses.html">${ic('layers')}كل الدبلومات</a></div>
-   <div><h4>تواصل معنا</h4><a href="${D.contact.map}" target="_blank" rel="noopener">${ic('pin')}<span style="display:block;padding:0"><b style="display:block;color:inherit">${esc(D.contact.branch)}:</b>عباس العقاد – مدينة نصر - القاهرة</span></a>
-    <a href="${D.contact.wa}" target="_blank" rel="noopener">${ic('phone')}مكالمات + واتساب <span dir="ltr" style="display:inline;padding:0">${D.contact.mobile}</span></a>
-    <a href="instructor.html">انضم كمحاضر</a><a href="jobs.html">وظائف في المجال</a></div></div>
-   <div class="wrap foot-social"><form class="nl" novalidate><div class="nl-tx">${ic('mail')}<span><b>اشترك في نشرة Senior</b><small>اختار اللي يهمك ويوصلك على إيميلك</small></span></div>
+   <div><h4>الأكاديمية</h4>${F.academy.map(l => `<a href="${esc(l.url)}">${esc(l.label)}</a>`).join('')}</div>
+   <div><h4>المسارات</h4>${F.tracks.map(l => `<a href="${esc(l.url)}">${l.icon ? ic(l.icon) : ''}${esc(l.label)}</a>`).join('')}</div>
+   <div><h4>تواصل معنا</h4><a href="${esc(D.contact.map)}" target="_blank" rel="noopener">${ic('pin')}<span style="display:block;padding:0"><b style="display:block;color:inherit">${esc(D.contact.branch)}:</b>${esc(F.addressShort)}</span></a>
+    <a href="${esc(D.contact.wa)}" target="_blank" rel="noopener">${ic('phone')}مكالمات + واتساب <span dir="ltr" style="display:inline;padding:0">${esc(D.contact.mobile)}</span></a>
+    ${SITE.more[0] ? `<a href="${esc(SITE.more[0].url)}">انضم كمحاضر</a>` : ''}<a href="/jobs">وظائف في المجال</a></div></div>
+   <div class="wrap foot-social"><form class="nl" novalidate><div class="nl-tx">${ic('mail')}<span><b>${esc(F.nlTitle)}</b><small>${esc(F.nlSubtitle)}</small></span></div>
      <div class="nl-row"><label class="sr" for="nl-mail">الإيميل</label><input id="nl-mail" name="email" type="email" dir="ltr" required placeholder="you@example.com" autocomplete="email"><button class="btn btn-red" type="submit">اشترك</button></div>
-     <div class="nl-pick" role="group" aria-labelledby="nl-q"><span class="nl-q" id="nl-q">عايز يوصلك إيه؟ <em>(اختار واحدة على الأقل)</em></span>${NL_TOPICS.map(([v, i, t]) => `<label class="nl-op"><input type="checkbox" name="topics" value="${v}">${ic(i)}${t}</label>`).join('')}</div></form>
-    <a class="fsoc wa" href="${D.contact.wa}" target="_blank" rel="noopener">${ic('wa')}<span><b dir="ltr">${D.contact.mobileIntl}</b><small>احجز واستفسر على واتساب</small></span></a></div>
-   <div class="wrap foot-bot"><span>© 2026 Senior Academy — Services &amp; Solutions · Your DevOps and Cloud Senior Partner</span><span>محتوى المسارات وقصص النجاح من الكتيبات الرسمية لدبلومات 2026</span></div>`;
+     <div class="nl-pick" role="group" aria-labelledby="nl-q"><span class="nl-q" id="nl-q">${esc(F.nlQuestion)} <em>(اختار واحدة على الأقل)</em></span>${NL_TOPICS.map(([v, i, t]) => `<label class="nl-op"><input type="checkbox" name="topics" value="${v}">${ic(i)}${t}</label>`).join('')}</div></form>
+    <a class="fsoc wa" href="${D.contact.wa}" target="_blank" rel="noopener">${ic('wa')}<span><b dir="ltr">${esc(D.contact.mobileIntl)}</b><small>${esc(F.waCta)}</small></span></a></div>
+   <div class="wrap foot-bot"><span>${esc(F.copyright)}</span><span>${esc(F.copyrightNote)}</span></div>`;
   document.body.appendChild(f);
   const nf = f.querySelector('.nl');
   nf.noValidate = false;
@@ -176,7 +169,7 @@ const courseLen = c => [c.weeks ? `${c.weeks} أسبوع` : '', c.lectures ? `${
 const courseRow = c => {
   const d = c.starts[0];
   const filled = Math.round((1 - c.seats / 25) * 100);
-  return `<a class="crow" href="courses.html#${c.id}" data-cat="${c.cat}">
+  return `<a class="crow" href="/courses#${c.id}" data-cat="${c.cat}">
    <span class="crow-date"><b>${fmtDate(d, { day: 'numeric' })}</b><span>${fmtDate(d, { month: 'long' })}</span><small>${fmtDate(d, { weekday: 'long' })}</small></span>
    <span class="crow-ic">${ic(c.icon)}</span>
    <span class="crow-main"><b>${esc(c.title)}</b><span class="en">${esc(c.en)}</span>
@@ -300,16 +293,16 @@ function schedule() {
     return `<article class="skd-c skd-${c.t}">
      <div class="skd-date"><small>${esc(c.day.split(' ')[0])}</small><b>${+d}</b><span>${MONTHS[m - 1]} ${y}</span></div>
      <div class="skd-main">
-      <div class="skd-tt"><span class="skd-st ${c.live ? 'started' : 'open'}">${c.live ? 'بدأت · الاشتراك متاح' : 'متاح للحجز'}</span><span class="skd-cy" dir="ltr">Cycle ${esc(c.cyc)}</span>${c.off ? '<span class="skd-dis">خصم 20% لطلاب سينيور السابقين</span>' : ''}</div>
+      <div class="skd-tt"><span class="skd-st ${c.live ? 'started' : 'open'}">${c.live ? 'بدأت · الاشتراك متاح' : 'متاح للحجز'}</span><span class="skd-cy" dir="ltr">Cycle ${esc(c.cyc)}</span>${c.off ? `<span class="skd-dis">خصم ${SITE.discount.returning}% لطلاب سينيور السابقين</span>` : ''}</div>
       <h3 dir="ltr">${esc(c.name)}</h3><p class="skd-ar">${esc(c.ar)}</p>
       <ul class="skd-meta"><li>${ic('clock')}${esc(c.day)} · ${esc(c.time)}</li><li>${ic('pin')}${esc(c.mode)}</li><li>${ic('users')}${esc(c.by)}</li>${c.seats ? `<li>${ic('group')}العدد محدود: ${esc(c.seats)}</li>` : ''}</ul>
       <p class="skd-req"><b>المتطلبات:</b> ${esc(c.req)}</p>
       <div class="skd-perks">${c.perks.map(p => `<span>${ic('check')}${esc(p)}</span>`).join('')}</div>
      </div>
-     <div class="skd-pay"><small>التكلفة</small><b>${egp(c.price)}</b><span>${esc(c.pay)}</span><a class="btn btn-red" href="${WA}" target="_blank" rel="noopener">${ic('wa')}احجز مكانك</a><a class="skd-more" href="courses.html#${esc(c.id)}">تفاصيل الكورس</a></div>
+     <div class="skd-pay"><small>التكلفة</small><b>${egp(c.price)}</b><span>${esc(c.pay)}</span><a class="btn btn-red" href="${WA}" target="_blank" rel="noopener">${ic('wa')}احجز مكانك</a><a class="skd-more" href="/courses#${esc(c.id)}">تفاصيل الكورس</a></div>
     </article>`; }).join('');
   $('#skdSoon').innerHTML = `<h3>جاري تجهيز مواعيدها</h3><div>${S.soon.map(c => `<div class="skd-s skd-${c.t}"><span class="skd-cy" dir="ltr">Cycle ${esc(c.cyc)}</span><b dir="ltr">${esc(c.name)}</b><p>${esc(c.req)} · ${esc(c.mode)}${c.seats ? ' · ' + esc(c.seats) : ''}</p><div><em>${egp(c.price)}</em><a href="${WA}" target="_blank" rel="noopener">احجز مكانك في الدفعة ←</a><a href="#skdRecA">أو اشتري التسجيلات</a></div></div>`).join('')}</div>`;
-  $('#skdRec').innerHTML = S.recorded.map(c => `<a class="skd-r skd-${c.t}" href="${WA}" target="_blank" rel="noopener"><span class="skd-rp">${ic('play')}</span><b dir="ltr">${esc(c.name)}</b><small>${esc(c.ar)}</small><div class="skd-pr"><s>${egp(c.price)}</s><strong>${egp(c.price * .8)}</strong></div><em>اطلب التسجيلات ${ic('arrow')}</em></a>`).join('');
+  $('#skdRec').innerHTML = S.recorded.map(c => `<a class="skd-r skd-${c.t}" href="${WA}" target="_blank" rel="noopener"><span class="skd-rp">${ic('play')}</span><b dir="ltr">${esc(c.name)}</b><small>${esc(c.ar)}</small><div class="skd-pr"><s>${egp(c.price)}</s><strong>${egp(c.price * (100 - SITE.discount.recorded) / 100)}</strong></div><em>اطلب التسجيلات ${ic('arrow')}</em></a>`).join('');
   $('.skd-rec').id = 'skdRecA';
   $('#skdForm').href = S.form; $('#skdWa').href = WA;
 }
@@ -320,7 +313,7 @@ const ytId = u => (u.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/) || 
 function coursePlayer() {
   const VIDEO = (D.promoVideo || '').trim(), yt = VIDEO && ytId(VIDEO);
   const slides = [['grad-1', 'devops-diploma'], ['efe-6', 'kubernetes'], ['efe-8', 'aws-pro'], ['grad-5', 'rhcsa'], ['mentor-1', 'linux']]
-    .map(([p, id]) => ({ img: `assets/photos/${p}.jpg`, c: D.courses.find(c => c.id === id) })).filter(x => x.c);
+    .map(([p, id]) => ({ img: `/assets/photos/${p}.jpg`, c: D.courses.find(c => c.id === id) })).filter(x => x.c);
   if (yt) return `<div class="cv real"><iframe src="https://www.youtube-nocookie.com/embed/${esc(yt)}?rel=0" title="فيديو كورسات Senior" allow="encrypted-media; picture-in-picture; fullscreen" loading="lazy"></iframe></div>`;
   if (VIDEO) return `<div class="cv real"><video src="${esc(VIDEO)}" poster="${esc(slides[0] ? slides[0].img : '')}" controls playsinline preload="metadata"></video></div>`;
   return `<div class="cv" role="region" aria-roledescription="فيديو" aria-label="فيديو كورسات Senior">

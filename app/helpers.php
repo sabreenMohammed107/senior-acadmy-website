@@ -1,7 +1,8 @@
 <?php
 
 use App\Models\Setting;
-use Illuminate\Support\Facades\Storage;
+use App\Models\Stat;
+use Illuminate\Support\Collection;
 
 if (! function_exists('setting')) {
     /**
@@ -28,6 +29,19 @@ if (! function_exists('media_url')) {
             return $path;
         }
 
-        return Storage::disk('media')->url(ltrim($path, '/'));
+        // asset() follows the current request's host, so links work on any domain the site is served from.
+        return asset(ltrim($path, '/'));
+    }
+}
+
+if (! function_exists('stats')) {
+    /**
+     * The numbers of one stats group (e.g. "home_band"), in display order.
+     *
+     * @return Collection<int, Stat>
+     */
+    function stats(string $group): Collection
+    {
+        return Stat::where('group', $group)->orderBy('sort_order')->get();
     }
 }
