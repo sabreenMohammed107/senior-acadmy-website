@@ -4,7 +4,9 @@
     $ogImage = $page?->og_image ? media_url($page->og_image) : null;
 @endphp
 <!doctype html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="csrf-token" content="{{ csrf_token() }}">
+<html lang="ar" dir="rtl" data-mode="light"><head><meta charset="utf-8"><meta name="csrf-token" content="{{ csrf_token() }}">
+{{-- Light is the default; a visitor's own choice (the header button) is applied here, before anything is drawn, so pages do not flash dark. --}}
+<script>try { var m = localStorage.getItem('senior-theme'); if (m === 'dark' || m === 'light') document.documentElement.dataset.mode = m; } catch (e) {}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{{ $title }}</title>
 @if ($page?->meta_description)

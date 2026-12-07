@@ -408,7 +408,6 @@ class SiteData
         return [
             'updated' => setting('schedule.updated'),
             'season' => setting('schedule.season'),
-            'form' => setting('schedule.form_url'),
             'running' => setting('schedule.running', []),
             'cohorts' => $cohorts->where('status', '!=', 'soon')->map(fn (Cohort $c) => array_filter([
                 't' => $c->theme, 'id' => $c->course?->slug, 'name' => $c->name, 'ar' => $c->name_ar, 'cyc' => $c->cycle,

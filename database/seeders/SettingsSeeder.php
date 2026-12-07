@@ -182,7 +182,6 @@ class SettingsSeeder extends Seeder
             'schedule' => [
                 ['updated', $schedule['updated'], 'text', 'آخر تحديث'],
                 ['season', $schedule['season'], 'text', 'الموسم'],
-                ['form_url', $schedule['form'], 'url', 'فورم "سجل بياناتك"'],
                 ['running', $schedule['running'], 'json', 'الدفعات الشغالة دلوقتي'],
                 ['title', 'مواعيد الدفعات الجاية', 'text', 'عنوان القسم'],
                 ['intro', 'جدولنا بيتحدث باستمرار. من 2013 وإحنا شاركنا في نجاح أكتر من 15 ألف متدرب في سوق العمل، والحجز على الدفعة الجاية مفتوح دلوقتي.', 'textarea', 'وصف القسم'],

@@ -142,6 +142,15 @@ class FormController extends Controller
                 'photo' => ['nullable', 'image', 'max:4096'],
                 'consent' => ['accepted'],
             ],
+            // "مش لاقي الميعاد المناسب؟" in the schedule section: people waiting for a new cohort.
+            'waitlist' => [
+                'name' => self::NAME, 'phone' => self::PHONE,
+                'study' => ['required', 'string', 'max:160'],
+                'current_job' => ['nullable', 'string', 'max:160'],
+                'experience' => ['nullable', 'string', 'max:500'],
+                'interests' => ['nullable', 'array'], 'interests.*' => ['string', 'max:120'],
+                'message' => ['nullable', 'string', 'max:2000'],
+            ],
         };
     }
 
@@ -167,6 +176,8 @@ class FormController extends Controller
             'cv' => 'الـ CV', 'photo' => 'الصورة', 'text' => 'رأيك', 'consent' => 'الموافقة على النشر',
             'video' => 'لينك الفيديو', 'link' => 'اللينك', 'linkedin' => 'لينك LinkedIn',
             'old_name' => 'الاسم اللي سجلت بيه', 'old_phone' => 'الموبايل اللي سجلت بيه',
+            'study' => 'الدراسة الحالية', 'current_job' => 'الوظيفة الحالية', 'experience' => 'المعرفة السابقة بالمجال',
+            'interests' => 'الكورسات', 'message' => 'الملاحظات',
         ];
     }
 }

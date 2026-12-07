@@ -72,24 +72,37 @@
     <div class="card overflow-hidden">
         <div class="overflow-x-auto">
             <table class="min-w-full divide-y divide-zinc-200 text-sm">
-                <thead class="bg-zinc-50 text-xs font-bold text-zinc-500">
+                <thead class="bg-zinc-50 text-xs font-bold whitespace-nowrap text-zinc-500">
                     <tr>
                         <th class="px-4 py-3 text-start">الاسم</th>
                         <th class="px-4 py-3 text-start">الموبايل</th>
-                        @unless ($type)
+                        @if ($type)
+                            @if ($withEmail)
+                                <th class="px-4 py-3 text-start">الإيميل</th>
+                            @endif
+                            @if ($withCourse)
+                                <th class="px-4 py-3 text-start">الكورس</th>
+                            @endif
+                            @foreach ($fields as $label)
+                                <th class="px-4 py-3 text-start">{{ $label }}</th>
+                            @endforeach
+                        @else
                             <th class="px-4 py-3 text-start">النوع</th>
-                        @endunless
-                        <th class="px-4 py-3 text-start">الكورس / التفاصيل</th>
+                            <th class="px-4 py-3 text-start">الكورس / التفاصيل</th>
+                        @endif
                         <th class="px-4 py-3 text-start">الحالة</th>
                         <th class="px-4 py-3 text-start">التاريخ</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-zinc-100">
                     @forelse ($submissions as $s)
-                        @php $url = route('admin.inbox.show', $s); @endphp
+                        @php
+                            $url = route('admin.inbox.show', $s);
+                            $details = $s->details();
+                        @endphp
                         <tr @class(['hover:bg-zinc-50/70', 'bg-brand-50/30' => $s->status === 'new'])>
                             <td class="px-4 py-3">
-                                <a href="{{ $url }}" class="flex items-center gap-2 font-semibold hover:text-brand-600">
+                                <a href="{{ $url }}" class="flex items-center gap-2 font-semibold whitespace-nowrap hover:text-brand-600">
                                     @if ($s->status === 'new')
                                         <span class="size-2 shrink-0 rounded-full bg-brand-600" title="جديد"></span>
                                     @endif
@@ -98,17 +111,30 @@
                                         <x-admin.icon name="paperclip" class="size-4 text-zinc-400" />
                                     @endif
                                 </a>
-                                @if ($s->email)
+                                @if ($s->email && ! $type)
                                     <span class="block text-xs text-zinc-500" dir="ltr" style="text-align:right">{{ $s->email }}</span>
                                 @endif
                             </td>
                             <td class="px-4 py-3 whitespace-nowrap text-zinc-600" dir="ltr" style="text-align:right">{{ $s->phone }}</td>
-                            @unless ($type)
+                            @if ($type)
+                                @if ($withEmail)
+                                    <td class="px-4 py-3 text-zinc-600" dir="ltr" style="text-align:right">{{ $s->email }}</td>
+                                @endif
+                                @if ($withCourse)
+                                    <td class="px-4 py-3 whitespace-nowrap text-zinc-600">{{ $s->course?->title ?? ($details['الكورس'] ?? '—') }}</td>
+                                @endif
+                                @foreach ($fields as $label)
+                                    @php $value = $details[$label] ?? ''; @endphp
+                                    <td class="min-w-40 max-w-72 px-4 py-3 text-zinc-600" @if (mb_strlen($value) > 60) title="{{ $value }}" @endif>
+                                        {{ $value === '' ? '—' : \Illuminate\Support\Str::limit($value, 60) }}
+                                    </td>
+                                @endforeach
+                            @else
                                 <td class="px-4 py-3"><span class="inline-block rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap text-zinc-700">{{ $s->typeLabel() }}</span></td>
-                            @endunless
-                            <td class="px-4 py-3 text-zinc-600">
-                                {{ $s->course?->title ?? \Illuminate\Support\Str::limit(collect($s->details())->first() ?? '', 50) }}
-                            </td>
+                                <td class="px-4 py-3 text-zinc-600">
+                                    {{ $s->course?->title ?? \Illuminate\Support\Str::limit(collect($details)->first() ?? '', 50) }}
+                                </td>
+                            @endif
                             <td class="px-4 py-3">
                                 <span @class(['inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap', $statusClasses[$s->status] ?? 'bg-zinc-100'])>{{ $s->statusLabel() }}</span>
                             </td>
@@ -116,7 +142,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="px-4 py-12 text-center text-zinc-500">
+                            <td colspan="{{ 4 + ($type ? (int) $withEmail + (int) $withCourse + count($fields) : 2) }}" class="px-4 py-12 text-center text-zinc-500">
                                 {{ $filtered ? 'مفيش طلبات بالفلاتر دي.' : 'مفيش طلبات لسه. أول ما حد يبعت فورم من الموقع هيظهر هنا.' }}
                             </td>
                         </tr>

@@ -26,8 +26,17 @@ class InboxController extends Controller
         // New requests per form type, for the tabs.
         $newByType = FormSubmission::where('status', 'new')->selectRaw('type, count(*) as n')->groupBy('type')->pluck('n', 'type');
 
+        // With one form type picked, the table gets a column for each of its fields.
+        $rows = $submissions->getCollection();
+        $fields = filled($request->query('type'))
+            ? array_values(array_filter(FormSubmission::FIELDS, fn ($label) => $rows->contains(fn ($s) => isset($s->details()[$label]))))
+            : [];
+
         return view('admin.inbox.index', [
             'submissions' => $submissions,
+            'fields' => $fields,
+            'withEmail' => $rows->contains(fn ($s) => filled($s->email)),
+            'withCourse' => $rows->contains(fn ($s) => $s->course_id),
             'newByType' => $newByType,
             'courses' => Course::whereIn('id', FormSubmission::whereNotNull('course_id')->select('course_id'))->orderBy('title')->pluck('title', 'id'),
         ]);

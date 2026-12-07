@@ -2,7 +2,7 @@
 const D = window.SD;
 document.documentElement.lang = 'ar';
 document.documentElement.dir = 'rtl';
-try { const m = localStorage.getItem('senior-mode'); if (m) document.documentElement.dataset.mode = m; } catch (e) {}
+try { localStorage.removeItem('senior-mode'); } catch (e) {} // old key: every visit used to save "dark" here
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const P = {
@@ -107,14 +107,15 @@ function shell() {
    <button class="burger" id="burger" aria-label="القائمة" aria-expanded="false">${ic('menu')}</button></div>`;
   document.body.insertBefore(h, loader.nextSibling);
   const mb = h.querySelector('#mode');
-  const setMode = m => {
+  // The mode is set in the layout's <head> (light unless the visitor picked dark); only a click here saves a choice.
+  const setMode = (m, save) => {
     document.documentElement.dataset.mode = m;
     mb.innerHTML = ic(m === 'light' ? 'moon' : 'sun') + `<span>${m === 'light' ? 'Dark' : 'Light'}</span>`;
     mb.setAttribute('aria-label', m === 'light' ? 'الوضع الداكن' : 'الوضع الفاتح');
-    try { localStorage.setItem('senior-mode', m); } catch (e) {}
+    if (save) try { localStorage.setItem('senior-theme', m); } catch (e) {}
   };
-  setMode(document.documentElement.dataset.mode || 'dark');
-  mb.onclick = () => setMode(document.documentElement.dataset.mode === 'light' ? 'dark' : 'light');
+  setMode(document.documentElement.dataset.mode || 'light');
+  mb.onclick = () => setMode(document.documentElement.dataset.mode === 'light' ? 'dark' : 'light', true);
   const b = h.querySelector('#burger');
   b.onclick = () => { const o = h.classList.toggle('open'); b.setAttribute('aria-expanded', o); b.innerHTML = ic(o ? 'x' : 'menu'); };
 
@@ -345,7 +346,31 @@ function schedule() {
   $('#skdSoon').innerHTML = `<h3>جاري تجهيز مواعيدها</h3><div>${S.soon.map(c => `<div class="skd-s skd-${c.t}"><span class="skd-cy" dir="ltr">Cycle ${esc(c.cyc)}</span><b dir="ltr">${esc(c.name)}</b><p>${esc(c.req)} · ${esc(c.mode)}${c.seats ? ' · ' + esc(c.seats) : ''}</p><div><em>${egp(c.price)}</em><a href="${WA}" target="_blank" rel="noopener">احجز مكانك في الدفعة ←</a><a href="#skdRecA">أو اشتري التسجيلات</a></div></div>`).join('')}</div>`;
   $('#skdRec').innerHTML = S.recorded.map(c => `<a class="skd-r skd-${c.t}" href="${WA}" target="_blank" rel="noopener"><span class="skd-rp">${ic('play')}</span><b dir="ltr">${esc(c.name)}</b><small>${esc(c.ar)}</small><div class="skd-pr"><s>${egp(c.price)}</s><strong>${egp(c.price * (100 - SITE.discount.recorded) / 100)}</strong></div><em>اطلب التسجيلات ${ic('arrow')}</em></a>`).join('');
   $('.skd-rec').id = 'skdRecA';
-  $('#skdForm').href = S.form; $('#skdWa').href = WA;
+  $('#skdForm').onclick = waitlistForm; $('#skdWa').href = WA;
+}
+
+/* "مش لاقي الميعاد المناسب؟ سجل بياناتك": saved as a "waitlist" request in the admin inbox */
+function waitlistForm() {
+  const cta = document.querySelector('.skd-cta');
+  const title = cta.querySelector('b').textContent, text = cta.querySelector('p').textContent;
+  const courses = [...new Set(D.courses.map(c => c.en || c.title).filter(Boolean))];
+  const m = modal(`<form class="form wl-form">
+   <div><h3 style="padding-inline-end:40px">${esc(title)}</h3><p class="formnote" style="font-size:15px">${esc(text)}</p></div>
+   <div class="row2"><div class="field"><label for="wl-n">الاسم <i>*</i></label><input id="wl-n" name="name" required autocomplete="name"></div>
+    <div class="field"><label for="wl-p">رقم الموبايل / واتساب <i>*</i></label><input id="wl-p" name="phone" type="tel" dir="ltr" required autocomplete="tel"></div></div>
+   <div class="field"><label for="wl-s">الدراسة الحالية <i>*</i></label><input id="wl-s" name="study" required placeholder="كلية / جامعة / مدرسة"></div>
+   <div class="row2"><div class="field"><label for="wl-j">الوظيفة الحالية</label><input id="wl-j" name="current_job"></div>
+    <div class="field"><label for="wl-e">المعرفة السابقة بالمجال</label><input id="wl-e" name="experience" placeholder="مثلًا: Linux أساسيات"></div></div>
+   <fieldset class="field"><legend>مهتم بأنهي كورسات؟</legend><div class="checks">${courses.map(c => `<label dir="ltr"><input type="checkbox" name="interests[]" value="${esc(c)}">${esc(c)}</label>`).join('')}</div></fieldset>
+   <div class="field"><label for="wl-m">ملاحظات</label><textarea id="wl-m" name="message" rows="3"></textarea></div>
+   <button class="btn btn-red" type="submit" style="justify-content:center">سجل بياناتي</button>
+  </form>`);
+  const f = m.querySelector('form');
+  sendForm(f, 'waitlist', d => {
+    track('waitlist_submit');
+    f.innerHTML = `<div class="done"><span class="ok">${ic('check')}</span><h3>تم تسجيل بياناتك يا ${esc(d.name.split(' ')[0])}</h3><p>هنكلمك على <b dir="ltr">${esc(d.phone)}</b> أول ما دفعة جديدة تنزل.</p></div>`;
+  });
+  m.querySelector('#wl-n').focus();
 }
 
 /* ---------- Senior courses "story" player (side box on blog.html and jobs.html) ----------

@@ -8,7 +8,6 @@
 return [
     'updated' => '28 أكتوبر 2026',
     'season' => 'دورات الخريف',
-    'form' => 'https://forms.gle/kjwMm7uiCo3PnLcY6',
     'running' => [
         'DevOps Engineer · Cycle 26',
         'DevOps Engineer · Cycle 27',

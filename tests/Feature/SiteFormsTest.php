@@ -140,6 +140,33 @@ class SiteFormsTest extends TestCase
         $this->assertStringContainsString('omar@example.com', $this->get(route('admin.subscribers.export'))->streamedContent());
     }
 
+    public function test_waitlist_is_saved_and_listed_with_a_column_per_field(): void
+    {
+        $this->postJson('/forms/waitlist', ['name' => 'Hana', 'phone' => '01012345678'])
+            ->assertStatus(422)->assertJsonValidationErrors('study');
+
+        $this->postJson('/forms/waitlist', [
+            'name' => 'Hana Adel', 'phone' => '01012345678', 'study' => 'هندسة القاهرة', 'current_job' => 'Support',
+            'experience' => 'Linux أساسيات', 'interests' => ['DevOps Engineer Diploma', 'AWS Cloud Professional'], 'message' => 'يفضل الجمعة',
+        ])->assertOk();
+
+        $s = FormSubmission::sole();
+        $this->assertSame('waitlist', $s->type);
+        $this->assertSame(['DevOps Engineer Diploma', 'AWS Cloud Professional'], $s->data['interests']);
+
+        $this->actingAs($this->admin())->get(route('admin.inbox.index', ['type' => 'waitlist']))->assertOk()
+            ->assertSeeInOrder(['الدراسة الحالية', 'الوظيفة الحالية', 'المعرفة السابقة بالمجال', 'مهتم بكورسات', 'ملاحظات'])
+            ->assertSeeInOrder(['Hana Adel', 'هندسة القاهرة', 'Support', 'Linux أساسيات', 'DevOps Engineer Diploma، AWS Cloud Professional', 'يفضل الجمعة']);
+    }
+
+    public function test_site_starts_in_light_mode_and_the_schedule_form_is_on_the_site(): void
+    {
+        $this->get('/')->assertOk()
+            ->assertSee('<html lang="ar" dir="rtl" data-mode="light">', false)
+            ->assertSee('id="skdForm" type="button"', false)
+            ->assertDontSee('forms.gle');
+    }
+
     public function test_csv_cells_cannot_run_as_formulas(): void
     {
         $this->postJson('/forms/call', ['name' => '=HYPERLINK("http://evil.example")', 'phone' => '01012345678'])->assertOk();

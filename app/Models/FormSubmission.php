@@ -16,6 +16,7 @@ class FormSubmission extends Model
         'instructor' => ['طلب محاضر', 'users'],
         'job_seeker' => ['CV باحث عن شغل', 'briefcase'],
         'testimonial' => ['رأي طالب', 'trophy'],
+        'waitlist' => ['مستني ميعاد جديد', 'calendar'],
     ];
 
     public const STATUSES = [
@@ -50,6 +51,11 @@ class FormSubmission extends Model
         'linkedin' => 'LinkedIn',
         'text' => 'الرأي',
         'about' => 'عن نفسه',
+        'study' => 'الدراسة الحالية',
+        'current_job' => 'الوظيفة الحالية',
+        'experience' => 'المعرفة السابقة بالمجال',
+        'interests' => 'مهتم بكورسات',
+        'message' => 'ملاحظات',
     ];
 
     protected $fillable = ['type', 'name', 'email', 'phone', 'course_id', 'data', 'attachment', 'status', 'notes', 'page', 'ip'];
