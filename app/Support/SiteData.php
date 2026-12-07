@@ -280,6 +280,7 @@ class SiteData
             'phases' => $c->phases->map(fn ($p) => ['t' => $p->title, 'sub' => $p->subtitle, 'goal' => $p->goal, 'from' => $p->from_index])->all(),
             'levels' => $c->levels->map(fn ($l) => ['code' => $l->code, 't' => $l->title, 'd' => $l->description])->all(),
             'page' => $this->coursePage($c),
+            'pipeline' => $this->pipeline($c),
         ];
         foreach ($optional as $key => $value) {
             if ($value !== null && $value !== [] && $value !== '') {
@@ -288,6 +289,25 @@ class SiteData
         }
 
         return array_filter($out, fn ($v) => $v !== null);
+    }
+
+    /** The diploma's "Pipeline" section on the home page (only courses that have one). */
+    protected function pipeline(Course $c): ?array
+    {
+        if (! $c->pipeline_title && ! $c->pipeline_parts) {
+            return null;
+        }
+
+        return [
+            'title' => (string) $c->pipeline_title,
+            'branch' => (string) $c->pipeline_branch,
+            'hint' => (string) $c->pipeline_hint,
+            'parts' => array_map(fn ($p) => [(string) ($p[0] ?? ''), (string) ($p[1] ?? ''), (int) ($p[2] ?? 0)], $c->pipeline_parts ?? []),
+            'goal' => (string) $c->pipeline_goal,
+            'env' => (string) $c->pipeline_goal_env,
+            'projectsStage' => (int) $c->pipeline_projects_stage,
+            'perks' => array_map(fn ($p) => [(string) ($p[0] ?? ''), (string) ($p[1] ?? '')], $c->pipeline_perks ?? []),
+        ];
     }
 
     /** Data for the full course page (only courses that have one). */

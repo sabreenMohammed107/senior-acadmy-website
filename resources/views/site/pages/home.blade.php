@@ -329,14 +329,18 @@ $('#incl').innerHTML = [[19, 'مرحلة تعليمية'], [20, 'محاضرة ع
     <span class="lp-core"><img src="${UI.esc(SITE.mark)}" alt="Senior Academy"></span>`;
   /* journey: 19 stages grouped in 4 legs; hovering a stage lights its place on the loop */
   const map = { 1: ['plan'], 2: ['code', 'operate'], 3: ['code'], 4: ['code'], 5: ['build'], 6: ['deploy'], 8: ['deploy'], 9: ['operate'], 10: ['operate', 'deploy'], 11: ['monitor'], 12: ['code'], 13: ['deploy'], 14: ['release'], 15: ['test'], 16: ['release', 'deploy'] };
-  const legs = [['Foundations', 'الأساسيات', 0, 4], ['Build & Run', 'Containers و Orchestration', 4, 8], ['Ship & Operate', 'Automation و Cloud و CI/CD', 8, 15], ['Prove it', 'المشاريع والتخرج', 15, 19]];
+  /* the parts, titles, goal card and gifts are edited on the course's page in the admin ("قسم الـ Pipeline") */
+  const PL = dv.pipeline || {}, N = dv.stages.length, PS = PL.projectsStage || 0;
+  let from = 0;
+  const legs = (PL.parts && PL.parts.length ? PL.parts : [['Stages', '', N]]).map(([e, a, n]) => { const l = [e, a, from, Math.min(N, from + (+n || 0))]; from = l[3]; return l; });
+  legs[legs.length - 1][3] = N; // stages the counts leave out go in the last part
   const short = t => t.replace('Orchestration: ', '').replace(' · GitOps with ArgoCD', ' · ArgoCD').replace('Platform Engineering: ', '').replace('Receiving Your ', '').replace('Final Mentor Labs & ', '');
   let seq = 0;
-  const job = (st, i) => { const k = st.exam ? 'exam' : st.self ? 'self' : i === 18 ? 'crt' : 'ok';
-    return `<a class="pjob ${k}" href="/courses#devops-diploma" data-i="${i + 1}" title="${pad2(i + 1)} · ${esc(st.t)} · ${esc(st.w)}" style="--s:${seq++}"><span class="pst">${k === 'exam' ? ic('award') : k === 'self' ? ic('play') : k === 'crt' ? ic('verified') : ic('check')}</span><b dir="ltr">${esc(short(st.t))}</b><small dir="ltr">${st.exam ? 'exam' : st.self ? 'rec' : pad2(i + 1)}</small>${i === 15 ? `<em dir="ltr">P1–P6</em>` : ''}</a>`; };
-  $('#dvJourney').innerHTML = `<div class="pipe-bar" dir="ltr"><span class="pb-ok">${ic('check')}passed</span><b>Pipeline #2026</b><span class="pb-m">${ic('branch')}devops-diploma / main</span><span class="pb-m">4 Parts - 19 Stages</span><span class="pb-hint" dir="rtl">عدّي على أي job وشوف مكانها في الـ ∞</span></div>
-    <div class="pipe" dir="ltr">${legs.map(([e, a, f, t], k) => `<div class="pcol" style="--k:${k}"><div class="pch"><small>Part ${k + 1}</small><b>${e}</b><span dir="rtl">${a}</span></div><div class="pjobs">${dv.stages.slice(f, t).map((st, j) => job(st, f + j)).join('')}</div></div><span class="parr" aria-hidden="true"></span>`).join('')}
-     <div class="pcol pdeploy"><div class="pch"><small>Deploy</small><b>Production</b></div><div class="pdep"><span>${ic('rocket')}</span><b>أول وظيفة DevOps</b><small dir="ltr">env: junior-devops-engineer</small><i dir="ltr">✓ deployed</i></div></div>
+  const job = (st, i) => { const k = st.exam ? 'exam' : st.self ? 'self' : i === N - 1 ? 'crt' : 'ok';
+    return `<a class="pjob ${k}" href="/courses#devops-diploma" data-i="${i + 1}" title="${pad2(i + 1)} · ${esc(st.t)} · ${esc(st.w)}" style="--s:${seq++}"><span class="pst">${k === 'exam' ? ic('award') : k === 'self' ? ic('play') : k === 'crt' ? ic('verified') : ic('check')}</span><b dir="ltr">${esc(short(st.t))}</b><small dir="ltr">${st.exam ? 'exam' : st.self ? 'rec' : pad2(i + 1)}</small>${i + 1 === PS && dv.projects.length ? `<em dir="ltr">P1–P${dv.projects.length}</em>` : ''}</a>`; };
+  $('#dvJourney').innerHTML = `<div class="pipe-bar" dir="ltr"><span class="pb-ok">${ic('check')}passed</span><b>${esc(PL.title || 'Pipeline')}</b>${PL.branch ? `<span class="pb-m">${ic('branch')}${esc(PL.branch)}</span>` : ''}<span class="pb-m">${legs.length} Parts - ${N} Stages</span>${PL.hint ? `<span class="pb-hint" dir="rtl">${esc(PL.hint)}</span>` : ''}</div>
+    <div class="pipe" dir="ltr">${legs.map(([e, a, f, t], k) => `<div class="pcol" style="--k:${k}"><div class="pch"><small>Part ${k + 1}</small><b>${esc(e)}</b><span dir="rtl">${esc(a)}</span></div><div class="pjobs">${dv.stages.slice(f, t).map((st, j) => job(st, f + j)).join('')}</div></div><span class="parr" aria-hidden="true"></span>`).join('')}
+     <div class="pcol pdeploy"><div class="pch"><small>Deploy</small><b>Production</b></div><div class="pdep"><span>${ic('rocket')}</span><b>${esc(PL.goal || '')}</b>${PL.env ? `<small dir="ltr">env: ${esc(PL.env)}</small>` : ''}<i dir="ltr">✓ deployed</i></div></div>
     </div>`;
   { const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { io.disconnect(); $('#dvJourney').classList.add('run'); } }, { rootMargin: '0px 0px -15% 0px' }); io.observe($('#dvJourney')); }
   const loop = $('#dvLoop');
@@ -345,9 +349,8 @@ $('#incl').innerHTML = [[19, 'مرحلة تعليمية'], [20, 'محاضرة ع
   $('#dvJourney').addEventListener('focusin', e => { const c = e.target.closest('.pjob[data-i]'); lit(c ? +c.dataset.i : 0); });
   $('#dvJourney').addEventListener('mouseleave', () => lit(0));
   /* projects + graduation + bonuses */
-  const B = dv.bonuses;
-  $('#dvExtra').innerHTML = `<div class="dvx-proj"><small>6 مشاريع فاينال<br><em>في المرحلة 16</em></small>${dv.projects.map((p, k) => `<a href="/courses#devops-diploma" class="${k === 5 ? 'sp' : ''}"><span>${ic(p.ic)}</span><b dir="ltr">${esc(p.t)}</b><i dir="ltr">P${k + 1}</i></a>`).join('')}</div>
-    <div class="dvx-bon">${[['award', 'هدية الحجز: كورس Linux Administration 1 المسجل'], ['infinity', 'Lifetime Access للمحاضرات والـ Labs المسجلة'], ['users', 'Lifetime Membership في الـ DevOps Community']].map(([i, t]) => `<span>${ic(i)}${esc(t)}</span>`).join('')}</div>`;
+  $('#dvExtra').innerHTML = `<div class="dvx-proj"><small>${dv.projects.length} مشاريع فاينال${PS ? `<br><em>في المرحلة ${PS}</em>` : ''}</small>${dv.projects.map((p, k) => `<a href="/courses#devops-diploma" class="${k === 5 ? 'sp' : ''}"><span>${ic(p.ic)}</span><b dir="ltr">${esc(p.t)}</b><i dir="ltr">P${k + 1}</i></a>`).join('')}</div>
+    <div class="dvx-bon">${(PL.perks || []).map(([i, t]) => `<span>${ic(i)}${esc(t)}</span>`).join('')}</div>`;
 }
 {
   const pad = n => String(n).padStart(2, '0');

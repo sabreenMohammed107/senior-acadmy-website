@@ -83,6 +83,21 @@ class CourseResource extends Resource
                 Field::text('name', 'الاسم'), Field::text('t', 'المشروع'), Field::url('url', 'GitHub'), Field::text('img', 'الصورة')->ltr(),
             ]),
 
+            Field::text('pipeline_title', 'العنوان')->ltr()->section('قسم الـ Pipeline في الصفحة الرئيسية')
+                ->placeholder('Pipeline #2026')->help('بيظهر للدبلومة بس (devops-diploma). المراحل والمشاريع نفسها من تابات "مراحل الدبلومة" و"المشاريع".'),
+            Field::text('pipeline_branch', 'السطر اللي جنب العنوان')->ltr()->placeholder('devops-diploma / main'),
+            Field::text('pipeline_hint', 'الجملة اللي على الشمال')->wide()->placeholder('عدّي على أي job وشوف مكانها في الـ ∞'),
+            Field::tuple('pipeline_parts', 'الأجزاء (بالترتيب)', [
+                Field::text('0', 'العنوان بالإنجليزي')->ltr(), Field::text('1', 'الوصف بالعربي'), Field::number('2', 'عدد المراحل'),
+            ])->help('كل جزء بياخد المراحل اللي بعد الجزء اللي قبله بالعدد ده، بترتيب تاب "مراحل الدبلومة". عدد الأجزاء والمراحل اللي فوق بيتحسب لوحده.'),
+            Field::text('pipeline_goal', 'كارت الوظيفة: العنوان')->placeholder('أول وظيفة DevOps'),
+            Field::text('pipeline_goal_env', 'كارت الوظيفة: الـ env')->ltr()->placeholder('junior-devops-engineer'),
+            Field::number('pipeline_projects_stage', 'رقم مرحلة المشاريع الفاينال')
+                ->help('عليها علامة P1–P6، وبيظهر تحت: "6 مشاريع فاينال في المرحلة 16". عدد المشاريع من تاب "المشاريع".'),
+            Field::tuple('pipeline_perks', 'الهدايا اللي تحت', [
+                Field::text('0', 'الأيقونة')->ltr()->suggestions(Registry::siteIcons()), Field::text('1', 'الكلام'),
+            ]),
+
             Field::text('program_key', 'كود البرنامج')->ltr()->section('كارت البرنامج (صفحة الكورسات)')->help('dv، aw، ws، k8، os، lx'),
             Field::text('card_number', 'الرقم')->ltr(),
             Field::text('card_tag', 'التاج'),

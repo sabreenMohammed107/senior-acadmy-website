@@ -30,6 +30,8 @@ class Course extends Model
             'next_steps' => 'array',
             'grad_projects' => 'array',
             'card_stats' => 'array',
+            'pipeline_parts' => 'array',
+            'pipeline_perks' => 'array',
         ];
     }
 

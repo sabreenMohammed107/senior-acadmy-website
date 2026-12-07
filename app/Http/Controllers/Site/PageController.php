@@ -21,23 +21,37 @@ use Illuminate\View\View;
  */
 class PageController extends Controller
 {
-    public function __construct(protected SiteData $data, protected SiteCache $cache) {}
+    /**
+     * Resolved per page, not in a constructor: the router keeps a controller between requests
+     * in one process (tests, workers), and SiteData remembers the courses it loaded.
+     */
+    protected ?SiteData $siteData = null;
+
+    protected function data(): SiteData
+    {
+        return $this->siteData ??= app(SiteData::class);
+    }
+
+    protected function cache(): SiteCache
+    {
+        return app(SiteCache::class);
+    }
 
     public function home(): View
     {
-        return $this->page('home', 'home', 'home', fn () => $this->data->homePage());
+        return $this->page('home', 'home', 'home', fn () => $this->data()->homePage());
     }
 
     public function courses(): View
     {
-        return $this->page('courses', 'courses', 'courses', fn () => $this->data->coursesPage());
+        return $this->page('courses', 'courses', 'courses', fn () => $this->data()->coursesPage());
     }
 
     public function about(): View
     {
-        $c = $this->cache;
+        $c = $this->cache();
 
-        return $this->page('about', 'about', 'about', fn () => $this->data->aboutPage(), [
+        return $this->page('about', 'about', 'about', fn () => $this->data()->aboutPage(), [
             'timeline' => $c->models(TimelineEvent::class, 'about.timeline', fn () => TimelineEvent::orderBy('sort_order')->get()),
             'trainers' => $c->models(Trainer::class, 'about.trainers', fn () => Trainer::where('is_active', true)->orderBy('sort_order')->get()),
             'partners' => $c->models(Partner::class, 'about.partners', fn () => Partner::where('is_active', true)->orderBy('sort_order')->get()),
@@ -48,7 +62,7 @@ class PageController extends Controller
 
     public function testimonials(): View
     {
-        return $this->page('testimonials', 'testimonials', 'testimonials', fn () => $this->data->testimonialsPage());
+        return $this->page('testimonials', 'testimonials', 'testimonials', fn () => $this->data()->testimonialsPage());
     }
 
     public function blog(): View
@@ -63,12 +77,12 @@ class PageController extends Controller
 
     public function instructor(): View
     {
-        return $this->page('instructor', 'instructor', 'instructor', fn () => $this->data->instructorPage());
+        return $this->page('instructor', 'instructor', 'instructor', fn () => $this->data()->instructorPage());
     }
 
     public function jobSeeker(): View
     {
-        return $this->page('job-seeker', 'job-seeker', 'seeker', fn () => $this->data->jobSeekerPage());
+        return $this->page('job-seeker', 'job-seeker', 'seeker', fn () => $this->data()->jobSeekerPage());
     }
 
     public function login(): View
@@ -85,15 +99,16 @@ class PageController extends Controller
     /** @param  (Closure(): array)|null  $pageData  window.PAGE, built only when it is not cached */
     protected function page(string $key, string $view, string $bodyPage, ?Closure $pageData = null, array $extra = []): View
     {
-        $c = $this->cache;
+        $this->siteData = null;
+        $c = $this->cache();
 
         return view('site.pages.'.$view, $extra + [
             'page' => $this->pageRecord($key),
             'bodyPage' => $bodyPage,
             // The scripts' data, as the JSON the layout prints (see SiteCache::json).
-            'site' => $c->json('site', fn () => $this->data->site()),
-            'sd' => $c->json('sd', fn () => $this->data->sd()),
-            'proof' => $c->json('proof', fn () => $this->data->proof()),
+            'site' => $c->json('site', fn () => $this->data()->site()),
+            'sd' => $c->json('sd', fn () => $this->data()->sd()),
+            'proof' => $c->json('proof', fn () => $this->data()->proof()),
             'pageData' => $pageData ? $c->json('page-data.'.$key, $pageData) : null,
             // Plain course rows (no relations) for the markup; the scripts get the full data in window.SD.
             'courses' => $c->models(Course::class, 'courses', fn () => Course::where('is_active', true)->orderBy('sort_order')->get()),
@@ -102,6 +117,6 @@ class PageController extends Controller
 
     protected function pageRecord(string $key): ?Page
     {
-        return $this->cache->model(Page::class, 'page.'.$key, fn () => Page::firstWhere('key', $key));
+        return $this->cache()->model(Page::class, 'page.'.$key, fn () => Page::firstWhere('key', $key));
     }
 }

@@ -52,6 +52,22 @@ class SiteCacheTest extends TestCase
         $this->get('/')->assertDontSee('Stat Cached Check', false);
     }
 
+    public function test_the_home_pipeline_section_comes_from_the_diploma(): void
+    {
+        $this->get('/')->assertOk()->assertSee('Pipeline #2026', false)->assertSee('"projectsStage":16', false);
+
+        Course::where('slug', 'devops-diploma')->first()->update([
+            'pipeline_title' => 'Pipeline #2027',
+            'pipeline_parts' => [['Start', 'البداية', 10], ['Finish', 'النهاية', 9]],
+            'pipeline_perks' => [['award', 'Perk Cached Check']],
+        ]);
+
+        $this->get('/')->assertOk()
+            ->assertSee('Pipeline #2027', false)
+            ->assertSee('"parts":[["Start",', false)
+            ->assertSee('Perk Cached Check', false);
+    }
+
     public function test_database_text_cannot_end_the_data_script(): void
     {
         Setting::where('group', 'general')->where('key', 'tagline')->first()
