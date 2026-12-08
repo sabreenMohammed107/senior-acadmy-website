@@ -4,7 +4,7 @@ document.documentElement.lang = 'ar';
 document.documentElement.dir = 'rtl';
 try { localStorage.removeItem('senior-mode'); } catch (e) {} // old key: every visit used to save "dark" here
 
-const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const P = {
   terminal: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7 9l3 3-3 3M12 15h5"/>',
   container: '<path d="M3 8l9-4 9 4v8l-9 4-9-4z"/><path d="M3 8l9 4 9-4M12 12v8"/>',
@@ -338,22 +338,22 @@ function schedule() {
   const S = D.schedule, WA = D.contact.wa, $ = s => document.querySelector(s);
   if (!S || !$('#sched')) return;
   $('#skdUpd').textContent = `آخر تحديث: ${S.updated} · ${S.season}`;
-  $('#skdRun').innerHTML = S.running.map(r => `<li dir="ltr">${esc(r)}</li>`).join('');
-  const list = S.cohorts.map(c => Object.assign({}, c, { live: cohortLive(c) })).sort((a, b) => (b.live - a.live) || (a.d < b.d ? -1 : 1));
-  $('#sched').innerHTML = list.map(c => { const [y, m, d] = c.d.split('-');
+  $('#skdRun').innerHTML = (S.running || []).map(r => `<li dir="ltr">${esc(r)}</li>`).join('');
+  const list = (S.cohorts || []).map(c => Object.assign({}, c, { live: cohortLive(c) })).sort((a, b) => (b.live - a.live) || (a.d < b.d ? -1 : 1));
+  $('#sched').innerHTML = list.map(c => { const [y, m, d] = (c.d || '').split('-');
     return `<article class="skd-c skd-${c.t}">
-     <div class="skd-date"><small>${esc(c.day.split(' ')[0])}</small><b>${+d}</b><span>${MONTHS[m - 1]} ${y}</span></div>
+     <div class="skd-date"><small>${esc((c.day || '').split(' ')[0])}</small><b>${c.d ? +d : '—'}</b><span>${c.d ? `${MONTHS[m - 1]} ${y}` : 'قريبًا'}</span></div>
      <div class="skd-main">
       <div class="skd-tt"><span class="skd-st ${c.live ? 'started' : 'open'}">${c.live ? 'بدأت · الاشتراك متاح' : 'متاح للحجز'}</span><span class="skd-cy" dir="ltr">Cycle ${esc(c.cyc)}</span>${c.off ? `<span class="skd-dis">خصم ${SITE.discount.returning}% لطلاب سينيور السابقين</span>` : ''}</div>
       <h3 dir="ltr">${esc(c.name)}</h3><p class="skd-ar">${esc(c.ar)}</p>
       <ul class="skd-meta"><li>${ic('clock')}${esc(c.day)} · ${esc(c.time)}</li><li>${ic('pin')}${esc(c.mode)}</li><li>${ic('users')}${esc(c.by)}</li>${c.seats ? `<li>${ic('group')}العدد محدود: ${esc(c.seats)}</li>` : ''}</ul>
-      <p class="skd-req"><b>المتطلبات:</b> ${esc(c.req)}</p>
-      <div class="skd-perks">${c.perks.map(p => `<span>${ic('check')}${esc(p)}</span>`).join('')}</div>
+      ${c.req ? `<p class="skd-req"><b>المتطلبات:</b> ${esc(c.req)}</p>` : ''}
+      ${c.perks && c.perks.length ? `<div class="skd-perks">${c.perks.map(p => `<span>${ic('check')}${esc(p)}</span>`).join('')}</div>` : ''}
      </div>
      <div class="skd-pay"><small>التكلفة</small><b>${egp(c.price)}</b><span>${esc(c.pay)}</span><a class="btn btn-red" href="${WA}" target="_blank" rel="noopener">${ic('wa')}احجز مكانك</a><a class="skd-more" href="/courses#${esc(c.id)}">تفاصيل الكورس</a></div>
     </article>`; }).join('');
-  $('#skdSoon').innerHTML = `<h3>جاري تجهيز مواعيدها</h3><div>${S.soon.map(c => `<div class="skd-s skd-${c.t}"><span class="skd-cy" dir="ltr">Cycle ${esc(c.cyc)}</span><b dir="ltr">${esc(c.name)}</b><p>${esc(c.req)} · ${esc(c.mode)}${c.seats ? ' · ' + esc(c.seats) : ''}</p><div><em>${egp(c.price)}</em><a href="${WA}" target="_blank" rel="noopener">احجز مكانك في الدفعة ←</a><a href="#skdRecA">أو اشتري التسجيلات</a></div></div>`).join('')}</div>`;
-  $('#skdRec').innerHTML = S.recorded.map(c => `<a class="skd-r skd-${c.t}" href="${WA}" target="_blank" rel="noopener"><span class="skd-rp">${ic('play')}</span><b dir="ltr">${esc(c.name)}</b><small>${esc(c.ar)}</small><div class="skd-pr"><s>${egp(c.price)}</s><strong>${egp(c.price * (100 - SITE.discount.recorded) / 100)}</strong></div><em>اطلب التسجيلات ${ic('arrow')}</em></a>`).join('');
+  $('#skdSoon').innerHTML = `<h3>جاري تجهيز مواعيدها</h3><div>${(S.soon || []).map(c => `<div class="skd-s skd-${c.t}"><span class="skd-cy" dir="ltr">Cycle ${esc(c.cyc)}</span><b dir="ltr">${esc(c.name)}</b><p>${esc(c.req)} · ${esc(c.mode)}${c.seats ? ' · ' + esc(c.seats) : ''}</p><div><em>${egp(c.price)}</em><a href="${WA}" target="_blank" rel="noopener">احجز مكانك في الدفعة ←</a><a href="#skdRecA">أو اشتري التسجيلات</a></div></div>`).join('')}</div>`;
+  $('#skdRec').innerHTML = (S.recorded || []).map(c => `<a class="skd-r skd-${c.t}" href="${WA}" target="_blank" rel="noopener"><span class="skd-rp">${ic('play')}</span><b dir="ltr">${esc(c.name)}</b><small>${esc(c.ar)}</small><div class="skd-pr"><s>${egp(c.price)}</s><strong>${egp(c.price * (100 - SITE.discount.recorded) / 100)}</strong></div><em>اطلب التسجيلات ${ic('arrow')}</em></a>`).join('');
   $('.skd-rec').id = 'skdRecA';
   $('#skdForm').onclick = waitlistForm; $('#skdWa').href = WA;
 }

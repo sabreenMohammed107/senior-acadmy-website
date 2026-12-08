@@ -357,6 +357,7 @@ $('#incl').innerHTML = [[19, 'مرحلة تعليمية'], [20, 'محاضرة ع
   const incl = arr => arr.map(([n, a, e]) => `<div><b data-n="${n}">${n}</b><span>${esc(a)}</span><small dir="ltr">${esc(e)}</small></div>`).join('');
   /* cloud: AWS spot focus */
   const aws = D.courses.find(c => c.id === 'aws-pro');
+  const rm = (aws && aws.roadmap) || []; /* the roadmap can be left empty in the admin */
   {
     /* self-drawn certification badges (hexagon, colored by level) */
     const badge = (lvl, code, c1, c2, sz = '', uid = code) => `<svg class="awx-badge ${sz}" viewBox="0 0 120 132" aria-hidden="true"><defs><linearGradient id="bg-${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs>
@@ -381,8 +382,8 @@ $('#incl').innerHTML = [[19, 'مرحلة تعليمية'], [20, 'محاضرة ع
     const svc = ['#8c4fff', '#ed7100', '#dd344c', '#ed7100', '#c925d1', '#e7157b', '#dd344c', '#8c4fff', '#01a88d', '#dd344c'];
     const chip = (r, i) => `<a class="awx-chip" href="/courses#aws-pro" style="--sc:${svc[i]}"><i>${pad(i + 1)}</i><span dir="ltr">${esc(r)}</span></a>`;
     const gate = ks => ks.map(k => `<span class="awx-gb">${badge(certs[k].lvl, certs[k].code, certs[k].c[0], certs[k].c[1], 'mini', certs[k].code + '-g')}<bdi dir="ltr">${certs[k].code}</bdi></span>`).join('');
-    $('#awsRoute').innerHTML = `<div class="awx-lane p1"><div class="awx-lh"><small dir="ltr">PHASE 1 · L1–12</small><b>الأساسيات و Associate</b></div><div class="awx-chips">${aws.roadmap.slice(0, 7).map((r, i) => chip(r, i)).join('')}</div><div class="awx-gate"><small>جاهز لامتحان</small>${gate([0, 1])}</div></div>
-      <div class="awx-lane p2"><div class="awx-lh"><small dir="ltr">PHASE 2 · L13–20</small><b>Professional + Capstone</b></div><div class="awx-chips">${aws.roadmap.slice(7).map((r, j) => chip(r, j + 7)).join('')}<a class="awx-chip cap" href="/courses#aws-pro"><i>${ic('rocket')}</i><span dir="ltr">Capstone: Global Enterprise Transformation</span></a></div><div class="awx-gate"><small>جاهز لامتحان</small>${gate([2])}</div></div>
+    $('#awsRoute').innerHTML = `<div class="awx-lane p1"><div class="awx-lh"><small dir="ltr">PHASE 1 · L1–12</small><b>الأساسيات و Associate</b></div><div class="awx-chips">${rm.slice(0, 7).map((r, i) => chip(r, i)).join('')}</div><div class="awx-gate"><small>جاهز لامتحان</small>${gate([0, 1])}</div></div>
+      <div class="awx-lane p2"><div class="awx-lh"><small dir="ltr">PHASE 2 · L13–20</small><b>Professional + Capstone</b></div><div class="awx-chips">${rm.slice(7).map((r, j) => chip(r, j + 7)).join('')}<a class="awx-chip cap" href="/courses#aws-pro"><i>${ic('rocket')}</i><span dir="ltr">Capstone: Global Enterprise Transformation</span></a></div><div class="awx-gate"><small>جاهز لامتحان</small>${gate([2])}</div></div>
       <div class="awx-prep">${[['award', 'Certification Workshop · محاضرة 12'], ['chart', 'Training Day لـ SAP · محاضرة 19'], ['refresh', 'إعادة حضور مجموعة لاحقة مجانًا للمراجعة'], ['users', 'Mentor ودعم فني من البداية للنهاية']].map(([i, t]) => `<span>${ic(i)}${esc(t)}</span>`).join('')}</div>`;
     /* live architecture console (light) */
     const S = (t, col, cls = '') => `<span class="awx-svc ${cls}" style="--sc:${col}"><i>${t}</i></span>`;
