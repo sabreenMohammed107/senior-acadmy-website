@@ -47,8 +47,44 @@
         @endphp
         <div class="mb-4 flex flex-wrap items-center gap-3">
             <p class="text-sm text-zinc-500">{{ $tab['count'] }} {{ $child::$singular }} في «{{ \Illuminate\Support\Str::limit($title, 40) }}»</p>
+            @if ($child::$copyable && $child::$creatable)
+                {{-- Take another course's FAQs / blocks instead of writing them again. --}}
+                <details class="group relative ms-auto" @if ($errors->has('from')) open @endif>
+                    <summary class="btn-secondary cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+                        <x-admin.icon name="copy" class="size-4" /> نسخ من {{ $r::$singular }} تاني
+                    </summary>
+                    <div class="card absolute end-0 z-20 mt-2 w-80 p-4 shadow-lg">
+                        @if ($tab['sources'])
+                            <form method="POST" action="{{ route('admin.resources.copy', $child::$slug) }}" class="space-y-3"
+                                  data-confirm="هيتنسخ {{ $child::$label }} من ال{{ $r::$singular }} اللي اخترته لـ «{{ \Illuminate\Support\Str::limit($title, 40) }}». تكمّل؟">
+                                @csrf
+                                <input type="hidden" name="to" value="{{ $record->getKey() }}">
+                                <input type="hidden" name="_return" value="{{ $here }}">
+                                <div>
+                                    <label for="copy-from" class="form-label">انسخ {{ $child::$label }} من</label>
+                                    <select id="copy-from" name="from" class="form-input" required>
+                                        @foreach ($tab['sources'] as $id => $name)
+                                            <option value="{{ $id }}" @selected(old('from') == $id)>{{ $name }}</option>
+                                        @endforeach
+                                    </select>
+                                    @error('from') <p class="form-error">{{ $message }}</p> @enderror
+                                </div>
+                                @if ($tab['count'])
+                                    <label class="flex items-start gap-2 text-sm text-zinc-700">
+                                        <input type="checkbox" name="replace" value="1" class="mt-0.5 rounded border-zinc-300 text-brand-600">
+                                        <span>امسح الـ {{ $tab['count'] }} اللي هنا الأول <span class="block text-xs text-zinc-500">من غيرها الجديد بيتضاف بعد الموجود.</span></span>
+                                    </label>
+                                @endif
+                                <button class="btn-primary w-full"><x-admin.icon name="copy" class="size-4" /> انسخ</button>
+                            </form>
+                        @else
+                            <p class="text-sm text-zinc-500">مفيش {{ $r::$singular }} تاني فيه {{ $child::$label }} تتنسخ.</p>
+                        @endif
+                    </div>
+                </details>
+            @endif
             @if ($child::$creatable)
-                <a href="{{ route('admin.resources.create', ['resource' => $child::$slug, 'return' => $here] + $scope) }}" class="btn-primary ms-auto">
+                <a href="{{ route('admin.resources.create', ['resource' => $child::$slug, 'return' => $here] + $scope) }}" @class(['btn-primary', 'ms-auto' => ! $child::$copyable])>
                     <x-admin.icon name="plus" class="size-4" /> إضافة {{ $child::$singular }}
                 </a>
             @endif

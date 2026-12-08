@@ -80,6 +80,40 @@ class AdminCourseTabsTest extends TestCase
         $this->assertNull(CourseStage::find($stage->id));
     }
 
+    public function test_faqs_and_blocks_can_be_copied_from_another_course(): void
+    {
+        $other = Course::where('id', '!=', $this->course->id)->orderBy('id')->firstOrFail();
+        $other->faqs()->delete();
+        $other->highlights()->delete();
+        $this->course->highlights()->delete();
+        $this->course->highlights()->create(['section' => 'week', 'title' => 'Block A', 'sort_order' => 1]);
+        $this->course->highlights()->create(['section' => 'after', 'title' => 'Block B', 'sort_order' => 2]);
+        $other->highlights()->create(['section' => 'week', 'title' => 'Old block', 'sort_order' => 5]);
+        $faqs = $this->course->faqs()->count();
+        $this->course->faqs()->create(['question' => 'Q?', 'answer' => 'A.', 'sort_order' => 1, 'is_active' => true]);
+
+        // The tab offers the courses that have some to copy.
+        $page = '/admin/courses/'.$other->id.'/edit?tab=course-highlights';
+        $this->get($page)->assertOk()
+            ->assertSee(route('admin.resources.copy', 'course-highlights'), false)
+            ->assertSee(e($this->course->title).' (2)', false);
+
+        // Added after what the course has, in the copied order.
+        $this->post(route('admin.resources.copy', 'course-highlights'), ['from' => $this->course->id, 'to' => $other->id, '_return' => $page])
+            ->assertRedirect($page);
+        $this->assertSame(['Old block', 'Block A', 'Block B'], $other->highlights()->orderBy('sort_order')->pluck('title')->all());
+        $this->assertSame(2, $this->course->highlights()->count()); // the source is untouched
+
+        // "replace" removes the target's own first.
+        $this->post(route('admin.resources.copy', 'faqs'), ['from' => $this->course->id, 'to' => $other->id, 'replace' => 1])
+            ->assertRedirect(url('/admin/courses/'.$other->id.'/edit?tab=faqs'));
+        $this->assertSame($faqs + 1, $other->faqs()->count());
+
+        // Not from itself, and only copyable parts.
+        $this->post(route('admin.resources.copy', 'faqs'), ['from' => $other->id, 'to' => $other->id])->assertSessionHasErrors('from');
+        $this->post(route('admin.resources.copy', 'course-stages'), ['from' => $this->course->id, 'to' => $other->id])->assertNotFound();
+    }
+
     public function test_cohorts_keep_their_own_list(): void
     {
         $cohort = $this->course->cohorts()->first();

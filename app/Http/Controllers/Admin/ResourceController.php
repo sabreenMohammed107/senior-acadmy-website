@@ -65,7 +65,11 @@ class ResourceController extends Controller
         $tab = collect($r::related($record))->firstWhere('resource', $request->query('tab'));
         if ($tab) {
             $child = Registry::find($tab['resource']);
-            $tab += ['r' => $child, 'records' => $child::childQuery($tab['key'], $record->getKey())->limit(500)->get()];
+            $tab += [
+                'r' => $child,
+                'records' => $child::childQuery($tab['key'], $record->getKey())->limit(500)->get(),
+                'sources' => $child::$copyable ? $this->copySources($r, $child, $tab['key'], $record) : [],
+            ];
         }
 
         return view('admin.resources.form', [
@@ -101,6 +105,71 @@ class ResourceController extends Controller
         $record->delete();
 
         return redirect($this->back($request, $r, $record)['url'])->with('status', 'اتمسح.');
+    }
+
+    /** Copies every record of one parent (e.g. another course's FAQs) to another; with "replace", the target's own go first. */
+    public function copy(Request $request, string $resource): RedirectResponse
+    {
+        $r = Registry::find($resource);
+        $parentSlug = Registry::parentSlug($r);
+        abort_unless($r::$copyable && $r::$creatable && $parentSlug, 404);
+
+        $parents = Registry::find($parentSlug)::$model;
+        $data = $request->validate([
+            'from' => ['required', 'integer', 'different:to'],
+            'to' => ['required', 'integer'],
+            'replace' => ['nullable', 'boolean'],
+        ], ['from.different' => 'اختار كورس غير الكورس ده.'], ['from' => 'الكورس اللي هتنسخ منه']);
+        $to = $parents::findOrFail($data['to']);
+        $parents::findOrFail($data['from']);
+
+        $sources = $r::childQuery($r::$parent, $data['from'])->get();
+        if ($sources->isEmpty()) {
+            return back()->with('error', 'الكورس ده مفيهوش '.$r::$label.' تتنسخ.');
+        }
+
+        $replace = (bool) ($data['replace'] ?? false);
+        DB::transaction(function () use ($r, $to, $sources, $replace) {
+            $offset = 0;
+            if ($replace) {
+                // One by one, so model events (the site cache) see every delete.
+                $r::$model::where($r::$parent, $to->getKey())->get()->each->delete();
+            } elseif (array_key_exists('sort_order', $sources->first()->getAttributes())) {
+                // After what the course already has, keeping the copied order.
+                $offset = (int) $r::$model::where($r::$parent, $to->getKey())->max('sort_order');
+            }
+            foreach ($sources as $source) {
+                $copy = $source->replicate()->forceFill([$r::$parent => $to->getKey()]);
+                if ($offset && $copy->sort_order !== null) {
+                    $copy->sort_order += $offset;
+                }
+                $copy->save();
+            }
+        });
+
+        $url = $this->returnUrl($request) ?? route('admin.resources.edit', [$parentSlug, $to->getKey(), 'tab' => $r::$slug]);
+
+        return redirect($url)->with('status', 'اتنسخ '.$sources->count().' '.$r::$singular.($replace ? ' مكان القديم.' : '.'));
+    }
+
+    /**
+     * The other parents that have records of this kind, for the copy menu: [id => "title (count)"].
+     *
+     * @param  class-string<resource>  $parent
+     * @param  class-string<resource>  $child
+     */
+    protected function copySources(string $parent, string $child, string $key, Model $record): array
+    {
+        $counts = $child::$model::query()->whereNotNull($key)->where($key, '!=', $record->getKey())
+            ->groupBy($key)->selectRaw($key.' as parent_id, count(*) as n')->pluck('n', 'parent_id');
+
+        $query = $parent::$model::query()->whereKey($counts->keys());
+        foreach ($parent::$order as [$column, $direction]) {
+            $query->orderBy($column, $direction);
+        }
+
+        return $query->get()
+            ->mapWithKeys(fn ($p) => [$p->getKey() => $parent::title($p).' ('.$counts[$p->getKey()].')'])->all();
     }
 
     /** @param class-string<resource> $r */

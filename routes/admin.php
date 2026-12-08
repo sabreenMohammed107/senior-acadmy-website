@@ -41,6 +41,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::get('{resource}', 'index')->name('resources.index');
             Route::get('{resource}/create', 'create')->name('resources.create');
             Route::post('{resource}', 'store')->name('resources.store');
+            Route::post('{resource}/copy', 'copy')->name('resources.copy');
             Route::get('{resource}/{id}/edit', 'edit')->name('resources.edit');
             Route::put('{resource}/{id}', 'update')->name('resources.update');
             Route::delete('{resource}/{id}', 'destroy')->name('resources.destroy');

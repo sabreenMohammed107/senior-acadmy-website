@@ -26,6 +26,8 @@ class FaqResource extends Resource
 
     public static ?string $parent = 'course_id';
 
+    public static bool $copyable = true;
+
     public static array $order = [['course_id', 'asc'], ['sort_order', 'asc'], ['id', 'asc']];
 
     public static function with(): array

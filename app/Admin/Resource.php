@@ -43,6 +43,12 @@ abstract class Resource
 
     public static bool $deletable = true;
 
+    /**
+     * True for parts that can be copied from another parent (a course's FAQs from another course).
+     * Only for resources without uploads: a copy would share the file, and deleting one would remove it.
+     */
+    public static bool $copyable = false;
+
     /** @return Field[] */
     abstract public static function fields(): array;
 
