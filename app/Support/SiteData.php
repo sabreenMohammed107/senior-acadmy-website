@@ -330,7 +330,7 @@ class SiteData
             ])->all(),
             'mentorship' => $section('mentorship'),
             'week' => $section('week'),
-            'recorded' => $c->recorded_info ?? (object) [],
+            'recorded' => $c->recorded_info ?: null,
             'gift' => (string) $c->gift_text,
             'company' => (string) $c->company_text,
             'after' => $section('after'),
