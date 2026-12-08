@@ -97,3 +97,14 @@ and the screenshots that run down a competitor. Use public Facebook/LinkedIn scr
 - Files: `public/assets/proof/` (15 screenshots), `public/assets/photos/about-*.jpg` (8 photos).
 - Still open: the 3 testimonials with copied text, the owner's numbers (+15,600, 8/10, 24 countries), and the poll
   screenshots show other trainers' and centres' names: say if you'd rather crop them.
+
+## 7. More feedback (16 December 2026)
+- 29 more public reviews added to `about.quotes` (36 in all), each with its screenshot in `public/assets/proof/fb-*.jpg`
+  or `li-amr-adel.jpg`. Applied by migration `2026_12_16_000002_add_more_about_feedback.php`, which appends only reviews
+  whose screenshot is not in the list yet, so dashboard edits survive.
+- Kept honest ones on purpose: Momo Scra (the course is long), Mina Sameh and an anonymous member (you have to study a lot
+  on your own), Mohamed Fathallah (commit to the tasks).
+- Left out: Oday Sameh's LinkedIn comment (a joke title, not a review), Yahia Momtaz's own comments, anything with phone
+  numbers or payments, and the head-to-head polls that name another trainer.
+- The section is light now (`sa-soft`) and folds after 12 reviews.
+- The About page calls Eng. Gamal "خبير تطوير قسم الـ DevOps والـ Cloud" (migration `2026_12_15_000003`).

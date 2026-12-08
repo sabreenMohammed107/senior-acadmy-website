@@ -198,28 +198,29 @@
 
 /* VERIFIED FEEDBACK */
 .sa-qs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:20px}
-.sa-q{background:#1a1a1a;border:1px solid #2a2a2a;border-radius:18px;padding:28px;display:flex;flex-direction:column;gap:18px}
-.sa-q blockquote{margin:0;font-size:18px;line-height:1.9;font-weight:600;color:#ededed;unicode-bidi:plaintext}
-.sa-q footer{margin-top:auto;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding-top:16px;border-top:1px solid #2a2a2a}
+.sa-q{background:#fff;border:1px solid #ececec;border-radius:18px;padding:28px;display:flex;flex-direction:column;gap:18px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.sa-qs.folded .sa-q:nth-child(n+13){display:none}
+.sa-q blockquote{margin:0;font-size:18px;line-height:1.9;font-weight:600;color:#1e1e1e;unicode-bidi:plaintext}
+.sa-q footer{margin-top:auto;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding-top:16px;border-top:1px solid #efefef}
 .sa-q footer b{display:block;font-weight:800}
-.sa-q footer small{display:block;color:#9a9a9a;font-size:13px;margin-top:2px}
+.sa-q footer small{display:block;color:#777;font-size:13px;margin-top:2px}
 .sa-src{display:inline-flex;gap:8px;align-items:center}
-.sa-src span{padding:4px 10px;border-radius:99px;background:#2a2a2a;font-size:12px;font-weight:700;color:#d6d6d6}
-.sa-proof{color:#ff8a8a;font-weight:800;font-size:14px;white-space:nowrap}
-.sa-proof:hover{color:#fff;text-decoration:underline}
+.sa-src span{padding:4px 10px;border-radius:99px;background:#f1f1f1;font-size:12px;font-weight:700;color:#444}
+.sa-proof{color:#a50000;font-weight:800;font-size:14px;white-space:nowrap}
+.sa-proof:hover{color:#e3262d;text-decoration:underline}
 .sa-polls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:20px}
-.sa-poll{background:#1a1a1a;border:1px solid #2a2a2a;border-radius:18px;padding:26px;display:flex;flex-direction:column;gap:14px}
-.sa-poll p{color:#b5b5b5;font-size:15px;line-height:1.7}
+.sa-poll{background:#fff;border:1px solid #ececec;border-radius:18px;padding:26px;display:flex;flex-direction:column;gap:14px}
+.sa-poll p{color:#555;font-size:15px;line-height:1.7}
 .sa-poll .v{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-.sa-poll .v b{font-size:46px;font-weight:900;line-height:1;color:#ff4d4d}
+.sa-poll .v b{font-size:46px;font-weight:900;line-height:1;color:#a50000}
 .sa-poll .v span{font-weight:800}
-.sa-poll i{display:block;height:12px;border-radius:99px;background:#2a2a2a;overflow:hidden}
+.sa-poll i{display:block;height:12px;border-radius:99px;background:#f0f0f0;overflow:hidden}
 .sa-poll i s{display:block;height:100%;background:#d11a1a;border-radius:99px}
-.sa-poll footer{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:#9a9a9a}
+.sa-poll footer{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:#777}
 .sa-sub-h{margin:clamp(48px,6vw,64px) 0 22px;display:flex;flex-direction:column;gap:8px}
 .sa-sub-h h3{font-size:clamp(24px,2.6vw,32px);font-weight:900}
-.sa-sub-h p{max-width:720px;color:#b5b5b5;font-size:16px;line-height:1.9}
-.sa-how{margin-top:24px;display:flex;gap:18px;align-items:flex-start;background:#a50000;border-radius:18px;padding:28px}
+.sa-sub-h p{max-width:720px;color:#555;font-size:16px;line-height:1.9}
+.sa-how{margin-top:24px;display:flex;gap:18px;align-items:flex-start;background:#a50000;color:#fff;border-radius:18px;padding:28px}
 .sa-how .sa-dia{flex:0 0 auto;width:14px;height:14px;margin-top:12px;background:#fff}
 .sa-how h3{font-size:22px;font-weight:900;margin-bottom:6px}
 .sa-how p{font-size:17px;line-height:1.9;color:#ffe3e3}
@@ -486,9 +487,9 @@
 
 @if ($quotes || $polls)
 <!-- VERIFIED FEEDBACK -->
-<section class="sa-dark" id="feedback"><div class="sa-w">
- <div class="sa-head"><p class="sa-eb">{{ setting('about.proof_eyebrow') }}</p><h2 class="sa-h2">{{ setting('about.proof_title') }}</h2><p style="color:#b5b5b5;font-size:17px;line-height:1.9">{{ setting('about.proof_text') }}</p></div>
- <div class="sa-qs">
+<section class="sa-soft" id="feedback"><div class="sa-w">
+ <div class="sa-head"><p class="sa-eb">{{ setting('about.proof_eyebrow') }}</p><h2 class="sa-h2">{{ setting('about.proof_title') }}</h2><p style="color:#555;font-size:17px;line-height:1.9">{{ setting('about.proof_text') }}</p></div>
+ <div @class(['sa-qs', 'folded' => count($quotes) > 12]) id="qs">
 @foreach ($quotes as $q)
   <article class="sa-q">
    <blockquote dir="auto">{{ $q['text'] ?? '' }}</blockquote>
@@ -499,6 +500,9 @@
   </article>
 @endforeach
  </div>
+@if (count($quotes) > 12)
+ <div class="sa-more"><button type="button" id="qs-more" aria-controls="qs" aria-expanded="false">اعرض كل الآراء ({{ count($quotes) }})</button></div>
+@endif
 
 @if ($polls)
  <div class="sa-sub-h"><h3>{{ setting('about.polls_title') }}</h3><p>{{ setting('about.polls_text') }}</p></div>
@@ -569,12 +573,14 @@ if (more) more.addEventListener('click', () => {
 @push('scripts')
 <script>
 {
-/* success stories: the first 12 show, the button opens the rest */
-const more = document.getElementById('sts-more');
-if (more) more.addEventListener('click', () => {
-  document.getElementById('sts').classList.remove('folded');
-  more.parentElement.remove();
-});
+/* success stories and reviews: the first 12 show, the button opens the rest */
+for (const id of ['sts', 'qs']) {
+  const more = document.getElementById(id + '-more');
+  if (more) more.addEventListener('click', () => {
+    document.getElementById(id).classList.remove('folded');
+    more.parentElement.remove();
+  });
+}
 }
 </script>
 @endpush
