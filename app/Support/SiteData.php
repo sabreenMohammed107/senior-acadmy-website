@@ -159,7 +159,7 @@ class SiteData
 
     public function aboutPage(): array
     {
-        return ['pastTracks' => setting('about.past_trainer_tracks', [])];
+        return [];
     }
 
     public function testimonialsPage(): array

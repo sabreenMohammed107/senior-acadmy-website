@@ -127,11 +127,26 @@
 .sa-tr .t{padding:18px 20px}
 .sa-tr .t b{display:block;font-size:19px;font-weight:800}
 .sa-tr .t span{display:block;margin-top:4px;color:#a50000;font-weight:700;font-size:15px}
-.sa-mq-h{max-width:1200px;margin:0 auto 20px;padding:0 24px;font-size:20px;font-weight:800}
-.sa-mq{overflow:hidden;border-top:1px solid #eceae6;border-bottom:1px solid #eceae6;padding:18px 0;margin-bottom:clamp(64px,8vw,110px)}
-.sa-mq>div{display:flex;gap:12px;width:max-content;animation:samq 45s linear infinite}
-.sa-mq span{padding:10px 18px;border-radius:99px;background:#f4f2ee;font-weight:700;font-size:15px;white-space:nowrap}
-@keyframes samq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* PAST TRAINERS */
+.sa-past{padding-top:0}
+.sa-past-h{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between;margin-bottom:24px;padding-top:40px;border-top:1px solid #e2dfd8}
+.sa-past-h h3{font-size:clamp(22px,2.4vw,28px);font-weight:900}
+.sa-past-h p{color:#5c5c5c;font-size:16px;font-weight:600}
+.sa-pts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(170px,100%),1fr));gap:16px}
+.sa-pts.folded .sa-pt:nth-child(n+19){display:none}
+.sa-pt{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;border:1px solid #e2dfd8;border-radius:16px;padding:14px 14px 18px;background:#fff;transition:border-color .2s,box-shadow .2s}
+.sa-pt:hover{border-color:#d9c9c5;box-shadow:0 12px 30px rgba(18,18,18,.07)}
+.sa-pt .pic{width:100%;aspect-ratio:1/1;margin-bottom:10px;border-radius:12px;overflow:hidden;background:#f4ecea;display:grid;place-items:center;color:#a50000;font-size:52px;font-weight:900}
+.sa-pt .pic img{width:100%;height:100%;object-fit:cover;display:block}
+.sa-pt b{font-size:16px;font-weight:800;line-height:1.5}
+.sa-pt .trk{color:#a50000;font-weight:700;font-size:14px;line-height:1.6;unicode-bidi:plaintext}
+.sa-pt .li{position:absolute;top:22px;left:22px;width:34px;height:34px;border-radius:9px;background:#fff;color:#0a66c2;display:grid;place-items:center;box-shadow:0 4px 12px rgba(18,18,18,.18);transition:transform .15s}
+.sa-pt .li:hover{transform:scale(1.08);color:#0a66c2}
+.sa-pt .li svg{width:20px;height:20px}
+.sa-more{display:flex;justify-content:center;margin-top:28px}
+.sa-more button{font:inherit;cursor:pointer;background:#fff;color:#1e1e1e;border:1.5px solid #1e1e1e;border-radius:12px;padding:13px 28px;font-weight:800;font-size:16px}
+.sa-more button:hover{background:#1e1e1e;color:#fff}
 
 /* PARTNERS */
 .sa-hti{display:flex;flex-wrap:wrap;gap:32px;align-items:center;background:#fff;border:1px solid #e2dfd8;border-radius:20px;padding:36px}
@@ -228,7 +243,7 @@
 .sa-end .sa-w{padding-top:80px;padding-bottom:80px;display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:space-between}
 .sa-end h2{font-size:clamp(30px,3.6vw,46px);font-weight:900}
 
-@media(prefers-reduced-motion:reduce){.sa-mq>div{animation:none}.sa-tr,.sa-btn,.sa-cert{transition:none}}
+@media(prefers-reduced-motion:reduce){.sa-tr,.sa-pt,.sa-btn,.sa-cert{transition:none}}
 </style>
 @endverbatim
 @endpush
@@ -386,8 +401,26 @@
   </div>
 @endif
  </div>
- <p class="sa-mq-h">{{ setting('about.past_trainers_title') }}</p>
- <div class="sa-mq"><div dir="ltr" id="mq"></div></div>
+@if ($pastTrainers->isNotEmpty())
+ <div class="sa-w sa-past" id="past-trainers">
+  <div class="sa-past-h"><h3>{{ setting('about.past_trainers_title') }}</h3><p>{{ $pastTrainers->count() }} مدرب درّبوا في سينيور على مر السنين</p></div>
+  <div @class(['sa-pts', 'folded' => $pastTrainers->count() > 18]) id="pts">
+@foreach ($pastTrainers as $p)
+   <article class="sa-pt">
+    <div class="pic">@if ($p->image)<img src="{{ media_url($p->image) }}" alt="{{ $p->name }}" loading="lazy">@else<span aria-hidden="true">{{ mb_substr(trim(\Illuminate\Support\Str::after($p->name, '.')), 0, 1) }}</span>@endif</div>
+    <b>{{ $p->name }}</b>
+    @if ($p->track)<span class="trk">{{ $p->track }}</span>@endif
+@if ($p->linkedin)
+    <a class="li" href="{{ $p->linkedin }}" target="_blank" rel="noopener" aria-label="LinkedIn: {{ $p->name }}" title="LinkedIn"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg></a>
+@endif
+   </article>
+@endforeach
+  </div>
+@if ($pastTrainers->count() > 18)
+  <div class="sa-more"><button type="button" id="pts-more" aria-controls="pts" aria-expanded="false">اعرض كل المدربين ({{ $pastTrainers->count() }})</button></div>
+@endif
+ </div>
+@endif
 </section>
 
 <!-- PARTNERS -->
@@ -512,10 +545,12 @@
 @verbatim
 <script>
 {
-/* marquee: the list twice so the loop is seamless */
-const past = PAGE.pastTracks;
-const one = past.map(t => `<span dir="rtl">[اسم] · ${UI.esc(t)}</span>`).join('');
-document.getElementById('mq').innerHTML = one + one;
+/* past trainers: the first 18 show, the button opens the rest */
+const more = document.getElementById('pts-more');
+if (more) more.addEventListener('click', () => {
+  document.getElementById('pts').classList.remove('folded');
+  more.parentElement.remove();
+});
 }
 </script>
 @endverbatim

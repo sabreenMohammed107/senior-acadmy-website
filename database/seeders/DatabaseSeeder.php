@@ -32,6 +32,7 @@ class DatabaseSeeder extends Seeder
             RecordedCourseSeeder::class,
             FeatureItemSeeder::class,
             TrainerSeeder::class,
+            PastTrainerSeeder::class,
             TimelineSeeder::class,
             ArticleSeeder::class,
             VideoSeeder::class,

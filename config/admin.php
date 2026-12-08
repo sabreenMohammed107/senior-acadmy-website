@@ -27,6 +27,7 @@ return [
         Resources\FeatureItemResource::class,
         Resources\TimelineEventResource::class,
         Resources\TrainerResource::class,
+        Resources\PastTrainerResource::class,
         Resources\ClientResource::class,
         Resources\PartnerResource::class,
 

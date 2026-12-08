@@ -7,6 +7,7 @@ use App\Models\Course;
 use App\Models\GalleryItem;
 use App\Models\Page;
 use App\Models\Partner;
+use App\Models\PastTrainer;
 use App\Models\TimelineEvent;
 use App\Models\Trainer;
 use App\Support\SiteCache;
@@ -54,6 +55,7 @@ class PageController extends Controller
         return $this->page('about', 'about', 'about', fn () => $this->data()->aboutPage(), [
             'timeline' => $c->models(TimelineEvent::class, 'about.timeline', fn () => TimelineEvent::orderBy('sort_order')->get()),
             'trainers' => $c->models(Trainer::class, 'about.trainers', fn () => Trainer::where('is_active', true)->orderBy('sort_order')->get()),
+            'pastTrainers' => $c->models(PastTrainer::class, 'about.past_trainers', fn () => PastTrainer::where('is_active', true)->orderBy('sort_order')->get()),
             'partners' => $c->models(Partner::class, 'about.partners', fn () => Partner::where('is_active', true)->orderBy('sort_order')->get()),
             'gallery' => $c->models(GalleryItem::class, 'about.gallery', fn () => GalleryItem::where('is_active', true)
                 ->whereHas('album', fn ($q) => $q->where('collection', 'about'))->orderBy('sort_order')->get()),
