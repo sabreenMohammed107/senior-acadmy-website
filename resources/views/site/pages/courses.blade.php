@@ -606,7 +606,8 @@ function detail(c) {
   const week = P.week ? `<h3 class="blockh">شكل أسبوعك في الدبلومة</h3><div class="cweek">${P.week.map(([i, t, d], k) => `<div><span class="cw-n">${k + 1}</span>${ic(i)}<b>${esc(t)}</b><p>${bidi(d)}</p></div>`).join('')}</div>` : '';
   const pdfBox = P.pdf ? `<div class="cpdf"><span class="cpdf-i">${ic('file')}</span><div class="cpdf-t"><b>المنهج كامل <bdi>PDF</bdi></b><p>كل أسبوع بالتفصيل: المحاضرة واللاب والـ <bdi>Case Study</bdi>، وتفاصيل الـ 6 مشاريع النهائية.</p>${P.pdfSize ? `<div class="cpdf-m">${P.pdfSize.split('·').map(x => `<span>${bidi(x.trim())}</span>`).join('')}</div>` : ''}</div><div class="cpdf-a">${pdfA('btn btn-red sm', 'افتح المنهج')}${pdfA('btn btn-ghost sm', 'حمّله', true)}</div></div>` : '';
   const currT = c.stages ? `الـ ${c.stages.length} مرحلة بالتفصيل` : c.id === 'devops-workshop' ? 'الـ 25 مشروع بالتفصيل' : 'المنهج';
-  const curr = `${head('h-curr', c.stages ? 'المنهج: 21 أسبوع من الصفر للإنترفيو' : currT)}
+  const currH = !c.stages ? currT : c.weeks ? `المنهج: ${weeksT(c.weeks)} من الصفر للإنترفيو` : `المنهج: ${c.stages.length} مراحل${c.lectures ? ` و ${c.lectures} محاضرة` : ''}`;
+  const curr = `${head('h-curr', currH)}
     ${sum ? `<div class="csum">${sum.map(([n, t]) => `<span><b>${n}</b>${t}</span>`).join('')}</div>` : ''}
     ${pdfBox}${week}
     ${c.stages ? `<div class="cmods-h"><h3 class="blockh" style="margin:0">${currT}</h3><div class="cmods-a">${pdfA('btn btn-ghost sm', 'المنهج PDF')}<button type="button" class="btn btn-ghost sm" id="modsAll">${ic('layers')}افتح كل المراحل</button></div></div>` : ''}
