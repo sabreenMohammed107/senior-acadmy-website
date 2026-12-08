@@ -106,6 +106,18 @@ html[data-mode=light] #cdSub button{color:var(--gray)}html[data-mode=light] #cdS
 .cpdf-a{display:flex;gap:8px;flex-wrap:wrap}
 .projs.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:620px){.projs.c2{grid-template-columns:minmax(0,1fr)}}
+.pjx{position:relative;overflow:hidden;border-radius:18px;background:var(--black);color:#fff;padding:26px 28px;display:flex;flex-direction:column;gap:18px}
+.pjx::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,var(--red),#ff8c8f)}
+.pjx-h{display:flex;align-items:center;gap:14px}.pjx-h .pji{flex:none;background:var(--red)}
+.pjx-h small{display:block;color:#ff8c8f;font-weight:800;font-size:13px;text-align:right}
+.pjx-h h4{font-size:21px;font-weight:900;line-height:1.35;text-align:right}
+.pjx-b p{color:#d6d2d2;font-size:15.5px;line-height:1.95;margin-bottom:14px}
+.pjx .pjt span{background:#202026;color:#eee}
+.pjx-s{display:flex;gap:14px;align-items:flex-start;padding:18px 20px;border-radius:14px;background:#17171b;border:1px solid #26262d}
+.pjx-s>.ic{flex:none;width:26px;height:26px;color:#ff6b70;margin-top:4px}
+.pjx-s p{color:#c9c5c5;font-size:15px;line-height:1.95}
+.pjx-s small{display:block;margin-top:10px;color:#8f8a8a;font-size:13.5px}
+@media(max-width:620px){.pjx{padding:20px}.pjx-h h4{font-size:18px}.pjx-s{flex-direction:column;padding:16px}}
 .cgp{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
 .cgp a{display:flex;flex-direction:column;gap:4px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff}
 .cgp img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px}.cgp small{display:flex;gap:4px;align-items:center;color:var(--mut)}.cgp .ic{width:14px;height:14px}
@@ -618,7 +630,16 @@ function detail(c) {
     <h3 class="blockh">الأدوات اللي هتشتغل عليها</h3><div class="tools">${c.tools.map(t => `<span>${esc(t)}</span>`).join('')}</div>`;
 
   /* --- projects --- */
-  const proj = (c.projects ? `${head('h-proj', nProj === 1 ? 'المشروع النهائي' : `الـ ${nProj} مشاريع الكبرى`, nProj === 1 ? 'بتسلّمه على GitHub، وبيبقى جزء من الـ Portfolio بتاعك.' : 'كل مشروع بتسلّمه على GitHub، وبيبقى جزء من الـ Portfolio بتاعك.')}<div class="projs in c2">${c.projects.map((p, i) => `<article class="pj${i === c.projects.length - 1 ? ' special' : ''}"><span class="pjn">${String(i + 1).padStart(2, '0')}</span><span class="pji">${ic(p.ic)}</span><small>${esc(p.type)}</small><h4 dir="ltr">${esc(p.t)}</h4><p>${bidi(p.d)}</p><div class="pjt">${p.tools.map(t => `<span>${esc(t)}</span>`).join('')}</div></article>`).join('')}</div>` : head('h-proj', 'مشروع التخرج'))
+  /* one project (e.g. the AWS capstone): a full-width feature card that also carries the capstone write-up;
+     several projects (DevOps) keep the grid + the summary box below it */
+  const solo = nProj === 1 ? c.projects[0] : null;
+  const proj = solo ? `${head('h-proj', 'المشروع النهائي', 'بتسلّمه على GitHub، وبيبقى جزء من الـ Portfolio بتاعك.')}<article class="pjx">
+      <div class="pjx-h"><span class="pji">${ic(solo.ic || 'rocket')}</span><div><small dir="ltr">${esc(solo.type || 'Final Project')}</small><h4 dir="ltr">${esc(solo.t)}</h4></div></div>
+      <div class="pjx-b"><p>${bidi(solo.d)}</p><div class="pjt">${solo.tools.map(t => `<span>${esc(t)}</span>`).join('')}</div></div>
+      ${c.project ? `<div class="pjx-s">${ic('rocket')}<div><p>${bidi(c.project)}</p><small>بتسلّمه على GitHub وبتعرضه قدام لجنة، وده اللي بتتكلم عنه في الإنترفيو.</small></div></div>` : ''}
+    </article>`
+    + (P.gradProjects && P.gradProjects.length ? `<h3 class="blockh">مشاريع من خريجينا</h3><div class="cgp">${P.gradProjects.map(g => `<a href="${esc(g.url)}" target="_blank" rel="noopener">${g.img ? `<img src="${esc(g.img)}" alt="" loading="lazy">` : ''}<b dir="ltr">${esc(g.t)}</b><small>${esc(g.name)} · GitHub ${ic('arrow')}</small></a>`).join('')}</div>` : '')
+  : (c.projects ? `${head('h-proj', nProj === 1 ? 'المشروع النهائي' : `الـ ${nProj} مشاريع الكبرى`, nProj === 1 ? 'بتسلّمه على GitHub، وبيبقى جزء من الـ Portfolio بتاعك.' : 'كل مشروع بتسلّمه على GitHub، وبيبقى جزء من الـ Portfolio بتاعك.')}<div class="projs in c2">${c.projects.map((p, i) => `<article class="pj${i === c.projects.length - 1 ? ' special' : ''}"><span class="pjn">${String(i + 1).padStart(2, '0')}</span><span class="pji">${ic(p.ic)}</span><small>${esc(p.type)}</small><h4 dir="ltr">${esc(p.t)}</h4><p>${bidi(p.d)}</p><div class="pjt">${p.tools.map(t => `<span>${esc(t)}</span>`).join('')}</div></article>`).join('')}</div>` : head('h-proj', 'مشروع التخرج'))
     + (P.gradProjects && P.gradProjects.length ? `<h3 class="blockh">مشاريع من خريجينا</h3><div class="cgp">${P.gradProjects.map(g => `<a href="${esc(g.url)}" target="_blank" rel="noopener">${g.img ? `<img src="${esc(g.img)}" alt="" loading="lazy">` : ''}<b dir="ltr">${esc(g.t)}</b><small>${esc(g.name)} · GitHub ${ic('arrow')}</small></a>`).join('')}</div>` : '')
     + `<div class="proj" style="margin-top:18px">${ic('rocket')}<div><b style="font-size:18px">${bidi(c.project)}</b><p style="color:#bbb;margin-top:6px">بتسلّمه على GitHub وبتعرضه قدام لجنة، وده اللي بتتكلم عنه في الإنترفيو.</p></div></div>`;
 
