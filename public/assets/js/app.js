@@ -338,7 +338,10 @@ function schedule() {
   const S = D.schedule, WA = D.contact.wa, $ = s => document.querySelector(s);
   if (!S || !$('#sched')) return;
   $('#skdUpd').textContent = `آخر تحديث: ${S.updated} · ${S.season}`;
-  $('#skdRun').innerHTML = (S.running || []).map(r => `<li dir="ltr">${esc(r)}</li>`).join('');
+  /* running now: the list from the settings + cohorts marked "بدأت" (once, if the list already names that cycle) */
+  const listed = c => (S.running || []).some(r => r.endsWith(`Cycle ${c.cyc}`) && c.name.startsWith(r.split(' · ')[0]));
+  const run = [...(S.running || []), ...(S.run || []).filter(c => !listed(c)).map(c => `${c.name.split(' · ')[0]} · Cycle ${c.cyc}`)];
+  $('#skdRun').innerHTML = run.map(r => `<li dir="ltr">${esc(r)}</li>`).join('');
   const list = (S.cohorts || []).map(c => Object.assign({}, c, { live: cohortLive(c) })).sort((a, b) => (b.live - a.live) || (a.d < b.d ? -1 : 1));
   $('#sched').innerHTML = list.map(c => { const [y, m, d] = (c.d || '').split('-');
     return `<article class="skd-c skd-${c.t}">

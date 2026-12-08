@@ -688,7 +688,8 @@ function detail(c) {
     ${c.id === 'devops-diploma' && D.hireCos ? `<div class="chire"><small>شركات اشتغل فيها خريجينا</small><div>${D.hireCos.map(n => `<span dir="ltr">${esc(n)}</span>`).join('')}</div></div>` : ''}` : '';
 
   /* --- groups: running now + upcoming open for booking --- */
-  const runN = RUN[c.id] ? S.running.filter(r => r.startsWith(RUN[c.id])) : [];
+  const runN = [...new Set([...(RUN[c.id] ? S.running.filter(r => r.startsWith(RUN[c.id])).map(r => r.replace(/^.*·\s*/, '')) : []),
+    ...(S.run || []).filter(r => r.id === c.id).map(r => `Cycle ${r.cyc}`)])];
   const gCard = co => { const [y, m, d] = co.d.split('-'); return `<div class="dco"><div class="d"><b>${+d}</b><small>${MO[m - 1]} ${y}</small></div><div><div class="t"><span class="cy" dir="ltr">Cycle ${esc(co.cyc)}</span><span class="st${co.live ? ' go' : ''}">${co.live ? 'بدأت · الاشتراك متاح' : 'متاح للحجز'}</span>${!co.live && daysTo(co.d) > 0 ? `<span class="cdays">باقي ${daysTo(co.d)} يوم</span>` : ''}</div><p><b>${esc(co.day)} · ${esc(co.time)}</b></p><p>${esc(co.mode)} · ${esc(co.by)}${co.seats ? ' · ' + esc(co.seats) : ''}</p></div><button type="button" class="btn btn-red sm" data-cyc="${esc(co.cyc)}" data-track="book_click" data-label="Cycle ${esc(co.cyc)}">احجز في الدفعة دي</button></div>`; };
   const groups = `${head('h-groups', 'الجروبات اللى شغالة دلوقتي واللى جاية', 'اختار الدفعة اللي مواعيدها تناسبك، أو ابدأ فورًا بالتسجيلات.')}
     ${runN.length || started.length ? `<div class="crun"><h4><i></i>شغالة دلوقتي</h4><div>${runN.map(r => `<span dir="ltr">${esc(r.replace(/^.*·\s*/, ''))}</span>`).join('')}</div>${started.length ? `<p>الاشتراك لسه متاح في ${started.map(x => `<bdi>Cycle ${esc(x.cyc)}</bdi>`).join(' و ')}، والمحاضرات اللي فاتت متسجلة.</p>` : ''}</div>` : ''}

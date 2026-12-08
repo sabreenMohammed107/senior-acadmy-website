@@ -24,7 +24,7 @@ class CohortResource extends Resource
 
     public static array $search = ['name', 'name_ar', 'cycle', 'instructor'];
 
-    public const STATUSES = ['open' => 'متاح للحجز', 'started' => 'بدأت · الاشتراك متاح', 'soon' => 'جاري التجهيز'];
+    public const STATUSES = ['open' => 'متاح للحجز', 'started' => 'بدأت · الاشتراك متاح', 'running' => 'بدأت', 'soon' => 'جاري التجهيز'];
 
     public const THEMES = ['dv' => 'DevOps (أحمر)', 'aws' => 'AWS (برتقالي)', 'k8s' => 'Kubernetes (أزرق)', 'ws' => 'Workshop (أخضر)', 'os' => 'OpenShift (بنفسجي)', 'lx' => 'Linux (أصفر)'];
 
@@ -47,7 +47,7 @@ class CohortResource extends Resource
     {
         return [
             Field::belongsTo('course_id', 'الكورس', Course::class)->section('الدفعة'),
-            Field::select('status', 'الحالة', self::STATUSES)->required()->default('open')->help('"بدأت" بتتحسب كمان لوحدها لما التاريخ يعدّي.'),
+            Field::select('status', 'الحالة', self::STATUSES)->required()->default('open')->help('"بدأت · الاشتراك متاح" بتتحسب كمان لوحدها لما التاريخ يعدّي. "بدأت" بتشيلها من الحجز وتظهر في "شغالة دلوقتي".'),
             Field::text('name', 'الاسم بالإنجليزي')->required()->ltr(),
             Field::text('name_ar', 'الاسم بالعربي'),
             Field::text('cycle', 'رقم الـ Cycle')->ltr(),

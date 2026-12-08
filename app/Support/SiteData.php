@@ -432,7 +432,11 @@ class SiteData
             'updated' => setting('schedule.updated'),
             'season' => setting('schedule.season'),
             'running' => setting('schedule.running', []),
-            'cohorts' => $cohorts->where('status', '!=', 'soon')->map(fn (Cohort $c) => array_filter([
+            /* cohorts marked "بدأت": no booking, listed under "شغالة دلوقتي" */
+            'run' => $cohorts->where('status', 'running')->map(fn (Cohort $c) => [
+                'id' => $c->course?->slug, 'name' => $c->name, 'cyc' => $c->cycle,
+            ])->values()->all(),
+            'cohorts' => $cohorts->whereNotIn('status', ['soon', 'running'])->map(fn (Cohort $c) => array_filter([
                 't' => $c->theme, 'id' => $c->course?->slug, 'name' => $c->name, 'ar' => $c->name_ar, 'cyc' => $c->cycle,
                 'd' => $c->start_date?->format('Y-m-d'), 'day' => $c->day, 'time' => $c->time, 'mode' => $c->mode,
                 'by' => $c->instructor, 'req' => $c->requirements, 'price' => $c->price, 'pay' => $c->payment_plan,
