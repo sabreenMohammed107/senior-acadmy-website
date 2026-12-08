@@ -154,6 +154,68 @@
 .sa-cos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:1px;background:#e2dfd8;border:1px solid #e2dfd8;border-radius:18px;overflow:hidden}
 .sa-cos div{height:110px;background:#fff;display:flex;align-items:center;justify-content:center;color:#3e3e3e;font-weight:800;font-size:20px;text-align:center;padding:0 12px}
 
+/* HONOR ROLL */
+.sa-roll-w{margin-top:clamp(48px,6vw,72px)}
+.sa-roll-h{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:flex-end;justify-content:space-between;margin-bottom:24px}
+.sa-roll-h h3{font-size:clamp(26px,3vw,36px);font-weight:900;margin-top:10px}
+.sa-roll-h p{max-width:520px;font-size:16px;line-height:1.9;color:#5c5c5c}
+.sa-roll{border:1px solid #e2dfd8;border-radius:18px;overflow:hidden;background:#fff}
+.sa-roll table{width:100%;border-collapse:collapse;font-size:15px}
+.sa-roll th{background:#121212;color:#fff;font-weight:800;text-align:right;padding:14px 18px}
+.sa-roll td{padding:14px 18px;border-top:1px solid #eceae6;vertical-align:top}
+.sa-roll td:first-child{color:#9a9a9a;font-weight:800;width:48px}
+.sa-roll td b{font-weight:800}
+.sa-roll tr.top{background:#fbf1f0}
+.sa-roll tr.top .co{color:#a50000;font-weight:900}
+.sa-roll .co{font-weight:800}
+.sa-roll s{display:block;margin-top:4px;color:#9a9a9a;font-size:13px}
+.sa-roll .moved{display:inline-block;margin-top:6px;padding:2px 10px;border-radius:99px;background:#121212;color:#fff;font-size:12px;font-weight:700}
+.sa-roll-f{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-between;margin-top:14px;font-size:14px;color:#5c5c5c}
+.sa-roll-f i{display:inline-block;width:14px;height:14px;border-radius:4px;background:#fbf1f0;border:1px solid #e9cfcc;vertical-align:-2px;margin-left:6px}
+@media(max-width:700px){
+ .sa-roll thead{display:none}
+ .sa-roll tr{display:grid;grid-template-columns:36px 1fr;padding:14px 16px;border-top:1px solid #eceae6}
+ .sa-roll td{border:0;padding:2px 0}
+ .sa-roll td:first-child{grid-row:span 3}
+}
+
+/* VERIFIED FEEDBACK */
+.sa-qs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:20px}
+.sa-q{background:#1a1a1a;border:1px solid #2a2a2a;border-radius:18px;padding:28px;display:flex;flex-direction:column;gap:18px}
+.sa-q blockquote{margin:0;font-size:18px;line-height:1.9;font-weight:600;color:#ededed;unicode-bidi:plaintext}
+.sa-q footer{margin-top:auto;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding-top:16px;border-top:1px solid #2a2a2a}
+.sa-q footer b{display:block;font-weight:800}
+.sa-q footer small{display:block;color:#9a9a9a;font-size:13px;margin-top:2px}
+.sa-src{display:inline-flex;gap:8px;align-items:center}
+.sa-src span{padding:4px 10px;border-radius:99px;background:#2a2a2a;font-size:12px;font-weight:700;color:#d6d6d6}
+.sa-proof{color:#ff8a8a;font-weight:800;font-size:14px;white-space:nowrap}
+.sa-proof:hover{color:#fff;text-decoration:underline}
+.sa-polls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:20px}
+.sa-poll{background:#1a1a1a;border:1px solid #2a2a2a;border-radius:18px;padding:26px;display:flex;flex-direction:column;gap:14px}
+.sa-poll p{color:#b5b5b5;font-size:15px;line-height:1.7}
+.sa-poll .v{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.sa-poll .v b{font-size:46px;font-weight:900;line-height:1;color:#ff4d4d}
+.sa-poll .v span{font-weight:800}
+.sa-poll i{display:block;height:12px;border-radius:99px;background:#2a2a2a;overflow:hidden}
+.sa-poll i s{display:block;height:100%;background:#d11a1a;border-radius:99px}
+.sa-poll footer{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:#9a9a9a}
+.sa-sub-h{margin:clamp(48px,6vw,64px) 0 22px;display:flex;flex-direction:column;gap:8px}
+.sa-sub-h h3{font-size:clamp(24px,2.6vw,32px);font-weight:900}
+.sa-sub-h p{max-width:720px;color:#b5b5b5;font-size:16px;line-height:1.9}
+.sa-how{margin-top:24px;display:flex;gap:18px;align-items:flex-start;background:#a50000;border-radius:18px;padding:28px}
+.sa-how .sa-dia{flex:0 0 auto;width:14px;height:14px;margin-top:12px;background:#fff}
+.sa-how h3{font-size:22px;font-weight:900;margin-bottom:6px}
+.sa-how p{font-size:17px;line-height:1.9;color:#ffe3e3}
+
+/* CERTIFICATES */
+.sa-certs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:18px}
+.sa-cert{display:flex;flex-direction:column;border:1px solid #e2dfd8;border-radius:16px;overflow:hidden;background:#fff;color:#1e1e1e;transition:transform .2s,box-shadow .2s}
+.sa-cert:hover{transform:translateY(-3px);box-shadow:0 14px 32px rgba(18,18,18,.1);color:#1e1e1e}
+.sa-cert img{width:100%;aspect-ratio:4/3;object-fit:cover;object-position:top;background:#f4f2ee;display:block}
+.sa-cert div{padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.sa-cert b{font-size:15px;font-weight:800;direction:ltr;text-align:right}
+.sa-cert span{color:#5c5c5c;font-size:14px;direction:ltr;text-align:right}
+
 /* GALLERY */
 .sa-gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));grid-auto-rows:230px;gap:16px}
 .sa-gal figure{margin:0;position:relative;border-radius:18px;overflow:hidden;background:#e9e6e0}
@@ -166,7 +228,7 @@
 .sa-end .sa-w{padding-top:80px;padding-bottom:80px;display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:space-between}
 .sa-end h2{font-size:clamp(30px,3.6vw,46px);font-weight:900}
 
-@media(prefers-reduced-motion:reduce){.sa-mq>div{animation:none}.sa-tr,.sa-btn{transition:none}}
+@media(prefers-reduced-motion:reduce){.sa-mq>div{animation:none}.sa-tr,.sa-btn,.sa-cert{transition:none}}
 </style>
 @endverbatim
 @endpush
@@ -181,7 +243,13 @@
         'CI/CD' => '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="#a50000" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 14-5.3"/><path d="M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4"/><path d="M6 21v-4h4"/></svg>',
     ];
     $lead = $trainers->firstWhere('is_lead', true);
+    // Only trainers with a name and a photo get a card; rows still waiting for their data stay hidden.
+    $team = $trainers->where('is_lead', false)->filter(fn ($t) => $t->image && $t->name);
     $hti = $partners->first();
+    $hires = setting('about.hires', []);
+    $quotes = setting('about.quotes', []);
+    $polls = setting('about.polls', []);
+    $certs = setting('about.certs', []);
 @endphp
 <div class="sa" dir="rtl">
 
@@ -310,12 +378,13 @@
 <section id="trainers">
  <div class="sa-w" style="padding-bottom:40px">
   <div class="sa-head"><p class="sa-eb">{{ setting('about.trainers_eyebrow') }}</p><h2 class="sa-h2">{{ setting('about.trainers_title') }}</h2></div>
+@if ($team->isNotEmpty())
   <div class="sa-trs">
-   <div class="sa-tr"><div class="ph">[صورة]</div><div class="t"><b>[اسم المدرب]</b><span>DevOps و Cloud</span></div></div>
-   <div class="sa-tr"><div class="ph">[صورة]</div><div class="t"><b>[اسم المدرب]</b><span>OpenShift و Kubernetes</span></div></div>
-   <div class="sa-tr"><div class="ph">[صورة]</div><div class="t"><b>[اسم المدرب]</b><span>Linux و Red Hat</span></div></div>
-   <div class="sa-tr"><div class="ph">[صورة]</div><div class="t"><b>[اسم المدرب]</b><span>AWS Cloud</span></div></div>
+@foreach ($team as $t)
+   <div class="sa-tr"><div class="ph"><img src="{{ media_url($t->image) }}" alt="{{ $t->name }}" loading="lazy"></div><div class="t"><b>{{ $t->name }}</b><span>{{ \Illuminate\Support\Str::before((string) $t->title, ' · ') }}</span></div></div>
+@endforeach
   </div>
+@endif
  </div>
  <p class="sa-mq-h">{{ setting('about.past_trainers_title') }}</p>
  <div class="sa-mq"><div dir="ltr" id="mq"></div></div>
@@ -344,8 +413,81 @@
   <div><p class="sa-eb">{{ setting('about.alumni_eyebrow') }}</p><h2 class="sa-h2">{{ setting('about.alumni_title') }}</h2></div>
   <p>{{ setting('about.alumni_text') }}</p>
  </div>
- <div class="sa-cos">@foreach (setting('about.alumni_companies', []) as $co)<div>{{ $co }}</div>@endforeach</div>
+ <div class="sa-cos">@foreach (setting('about.alumni_companies', []) as $co)<div dir="ltr">{{ $co }}</div>@endforeach</div>
+
+@if ($hires)
+ <div class="sa-roll-w" id="honor-roll">
+  <div class="sa-roll-h">
+   <div><p class="sa-eb">{{ setting('about.hires_eyebrow') }}</p><h3>{{ setting('about.hires_title') }}</h3></div>
+   <p>{{ setting('about.hires_text') }}</p>
+  </div>
+  <div class="sa-roll">
+   <table>
+    <thead><tr><th>#</th><th>الاسم</th><th>الوظيفة</th><th>الشركة</th></tr></thead>
+    <tbody>
+@foreach ($hires as $h)
+     <tr @class(['top' => ! empty($h['top'])])>
+      <td>{{ $loop->iteration }}</td>
+      <td><b>{{ $h['name'] ?? '' }}</b></td>
+      <td dir="ltr" style="text-align:right">{{ $h['role'] ?? '' }}</td>
+      <td><span class="co" dir="ltr">{{ $h['company'] ?? '' }}</span>@if (! empty($h['before']))<s dir="ltr" style="text-align:right">{{ $h['before'] }}</s><span class="moved">اتنقل لشغل جديد</span>@endif</td>
+     </tr>
+@endforeach
+    </tbody>
+   </table>
+  </div>
+  <div class="sa-roll-f"><span><i aria-hidden="true"></i>أبرز جهات التوظيف · والمشطوب هو الشغل اللي كان فيه قبل ما يتنقل</span><span>{{ setting('about.hires_updated') }}</span></div>
+ </div>
+@endif
 </div></section>
+
+@if ($quotes || $polls)
+<!-- VERIFIED FEEDBACK -->
+<section class="sa-dark" id="feedback"><div class="sa-w">
+ <div class="sa-head"><p class="sa-eb">{{ setting('about.proof_eyebrow') }}</p><h2 class="sa-h2">{{ setting('about.proof_title') }}</h2><p style="color:#b5b5b5;font-size:17px;line-height:1.9">{{ setting('about.proof_text') }}</p></div>
+ <div class="sa-qs">
+@foreach ($quotes as $q)
+  <article class="sa-q">
+   <blockquote dir="auto">{{ $q['text'] ?? '' }}</blockquote>
+   <footer>
+    <div><b dir="ltr">{{ $q['name'] ?? '' }}</b><small>{{ $q['meta'] ?? '' }}</small></div>
+    <div class="sa-src"><span>{{ $q['source'] ?? '' }}</span>@if (! empty($q['proof']))<a class="sa-proof" href="{{ media_url($q['proof']) }}" target="_blank" rel="noopener">شوف الأصل ↗</a>@endif</div>
+   </footer>
+  </article>
+@endforeach
+ </div>
+
+@if ($polls)
+ <div class="sa-sub-h"><h3>{{ setting('about.polls_title') }}</h3><p>{{ setting('about.polls_text') }}</p></div>
+ <div class="sa-polls">
+@foreach ($polls as $p)
+  <div class="sa-poll">
+   <p>{{ $p['question'] ?? '' }}</p>
+   <div class="v"><span>{{ $p['label'] ?? '' }}</span><b>{{ $p['value'] ?? '' }}%</b></div>
+   <i><s style="width:{{ min(100, (int) ($p['value'] ?? 0)) }}%"></s></i>
+   <footer><span>{{ $p['votes'] ?? '' }} صوت</span>@if (! empty($p['proof']))<a class="sa-proof" href="{{ media_url($p['proof']) }}" target="_blank" rel="noopener">شوف التصويت ↗</a>@endif</footer>
+  </div>
+@endforeach
+ </div>
+@endif
+
+@if (setting('about.how_text'))
+ <div class="sa-how"><span aria-hidden="true" class="sa-dia"></span><div><h3>{{ setting('about.how_title') }}</h3><p>{{ setting('about.how_text') }}</p></div></div>
+@endif
+</div></section>
+@endif
+
+@if ($certs)
+<!-- CERTIFICATES -->
+<section><div class="sa-w">
+ <div class="sa-head" style="margin-bottom:36px"><p class="sa-eb">من الكورس للشهادة</p><h2 class="sa-h2">{{ setting('about.certs_title') }}</h2></div>
+ <div class="sa-certs">
+@foreach ($certs as $c)
+  <a class="sa-cert" href="{{ media_url($c['proof'] ?? '') }}" target="_blank" rel="noopener"><img src="{{ media_url($c['proof'] ?? '') }}" alt="{{ $c['cert'] ?? '' }}" loading="lazy"><div><b>{{ $c['cert'] ?? '' }}</b><span>{{ $c['name'] ?? '' }}</span></div></a>
+@endforeach
+ </div>
+</div></section>
+@endif
 
 <!-- GALLERY -->
 <section class="sa-soft"><div class="sa-w">

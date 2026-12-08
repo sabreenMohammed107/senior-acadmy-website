@@ -12,7 +12,7 @@ use Illuminate\Support\Arr;
  * Three photo collections:
  *  home  - gallery tabs on index.html (SD.gallery, some cards are icon-only)
  *  proof - "من جوه سينيور" on testimonials.html (content/gallery.csv, WebP thumbs)
- *  about - the five photos of "من جوه القاعة" on about.html
+ *  about - "من جوه القاعة" on the About page: five hall photos, then the event photos in about_proof.php
  */
 class GallerySeeder extends Seeder
 {
@@ -29,6 +29,7 @@ class GallerySeeder extends Seeder
             ['assets/photos/mentor-5.jpg', 'مع الطلاب بعد المحاضرة'],
             ['assets/photos/efe-8.jpg', 'ورشة عملية'],
             ['assets/photos/grad-1.jpg', 'تسليم شهادات'],
+            ...$this->data('about_proof')['gallery'],
         ];
         foreach ($about as $i => [$image, $title]) {
             $data['items'][] = ['collection' => 'about', 'album' => 'hall', 'image' => $image, 'title' => $title, 'sort_order' => $i + 1];

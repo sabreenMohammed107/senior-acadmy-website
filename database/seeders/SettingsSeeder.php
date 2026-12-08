@@ -20,6 +20,7 @@ class SettingsSeeder extends Seeder
         $c = $this->data('contact');
         $schedule = $this->data('schedule');
         $labels = $this->data('testimonial_labels');
+        $proof = $this->data('about_proof');
 
         $settings = [
             'general' => [
@@ -222,8 +223,8 @@ class SettingsSeeder extends Seeder
                 ['partners_title', 'ناس وثقوا فينا', 'text', 'عنوان الشركاء'],
                 ['alumni_eyebrow', 'من القاعة للشركات', 'text', 'عنوان الخريجين الصغير'],
                 ['alumni_title', 'خريجينا بيشتغلوا في', 'text', 'عنوان الخريجين'],
-                ['alumni_text', '8 من كل 10 متدربين عندنا النهارده شغالين فعلًا: في شركات اتصالات وبنوك وتكنولوجيا وبترول، جوه مصر وبراها.', 'textarea', 'وصف الخريجين'],
-                ['alumni_companies', ['Vodafone', 'Orange', 'Etisalat', 'WE', 'Huawei', 'Microsoft', 'IBM', 'Ericsson', 'Nokia', 'Valeo', 'Raya', 'البنك الأهلي المصري'], 'json', 'شركات الخريجين'],
+                ['alumni_text', $proof['replace']['alumni_text'][1], 'textarea', 'وصف الخريجين'],
+                ['alumni_companies', $proof['replace']['alumni_companies'][1], 'json', 'شركات الخريجين (اللي عندنا إثبات إن خريج اشتغل فيها)'],
                 ['gallery_eyebrow', 'من جوه القاعة', 'text', 'عنوان الجاليري الصغير'],
                 ['gallery_title', '13 سنة من المحاضرات والمعامل', 'text', 'عنوان الجاليري'],
                 ['closing_title', 'الخطوة الجاية بتاعتك؟', 'text', 'عنوان الختام'],
@@ -236,6 +237,11 @@ class SettingsSeeder extends Seeder
                 ['cta_text', 'كلمنا على واتساب ونساعدك تختار المسار المناسب لخبرتك.', 'text', 'نص CTA'],
             ],
         ];
+
+        // "من نحن" content with proof (honor roll, feedback, polls, certificates), numbered after the about rows.
+        foreach ($proof['settings'] as $row) {
+            $settings['about'][] = $row;
+        }
 
         foreach ($settings as $group => $rows) {
             foreach ($rows as $i => [$key, $value, $type, $label]) {
