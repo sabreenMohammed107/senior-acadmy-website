@@ -49,6 +49,15 @@ abstract class Resource
      */
     public static bool $copyable = false;
 
+    /** True when each form section can be filled from another record of the same kind (a course's basics from another course). */
+    public static bool $copyFields = false;
+
+    /** Whether a field's value can be taken from another record: not unique values (the slug) and not uploads, which would share one file. */
+    public static function canCopyField(Field $field): bool
+    {
+        return ! $field->unique && ! in_array($field->type, ['image', 'file', 'password']);
+    }
+
     /** @return Field[] */
     abstract public static function fields(): array;
 

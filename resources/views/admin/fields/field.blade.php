@@ -1,28 +1,36 @@
-{{-- One form field. Expects $field (App\Admin\Field) and $value (already in form shape). --}}
+{{-- One form field. Expects $field (App\Admin\Field) and $value (already in form shape); with $r and $copyFrom, a "copy from" menu. --}}
 @php
     $name = $field->name;
     $input = $field->inputName();
     $id = 'f-'.preg_replace('/[^a-z0-9_-]/i', '-', $name);
     $hasError = $errors->has($input) || $errors->has($name.'.*');
-    $old = old($name, $value);
+    // $fresh: rendered for another record's values (copied into the form), never the last request's input.
+    $old = ($fresh ?? false) ? $value : old($name, $value);
     $dir = $field->ltr ? 'ltr' : null;
+    $copyOne = ! empty($copyFrom) && isset($r) && $r::canCopyField($field);
 @endphp
 
-<div @class(['md:col-span-2' => $field->wide || in_array($field->type, ['repeater', 'keyValue', 'image', 'file'])])>
+<div data-field="{{ $name }}" @class(['md:col-span-2' => $field->wide || in_array($field->type, ['repeater', 'keyValue', 'image', 'file'])])>
     @if ($field->type === 'boolean')
         <input type="hidden" name="{{ $name }}" value="0">
-        <label class="flex cursor-pointer items-start gap-3 rounded-lg border border-zinc-200 px-3 py-2.5 hover:bg-zinc-50">
-            <input type="checkbox" id="{{ $id }}" name="{{ $name }}" value="1" @checked((bool) $old) class="mt-0.5 size-4 rounded border-zinc-300 accent-brand-600">
-            <span>
-                <span class="block text-sm font-semibold text-zinc-800">{{ $field->label }}</span>
-                @if ($field->help) <span class="form-help block">{{ $field->help }}</span> @endif
-            </span>
-        </label>
+        <div class="flex items-start gap-2">
+            <label class="flex flex-1 cursor-pointer items-start gap-3 rounded-lg border border-zinc-200 px-3 py-2.5 hover:bg-zinc-50">
+                <input type="checkbox" id="{{ $id }}" name="{{ $name }}" value="1" @checked((bool) $old) class="mt-0.5 size-4 rounded border-zinc-300 accent-brand-600">
+                <span>
+                    <span class="block text-sm font-semibold text-zinc-800">{{ $field->label }}</span>
+                    @if ($field->help) <span class="form-help block">{{ $field->help }}</span> @endif
+                </span>
+            </label>
+            @if ($copyOne) <div class="pt-2.5">@include('admin.fields.copy-one')</div> @endif
+        </div>
     @else
-        <label for="{{ $id }}" class="form-label">
-            {{ $field->label }}
-            @if ($field->required) <span class="text-brand-600">*</span> @endif
-        </label>
+        <div class="mb-1.5 flex items-center justify-between gap-2">
+            <label for="{{ $id }}" class="form-label mb-0">
+                {{ $field->label }}
+                @if ($field->required) <span class="text-brand-600">*</span> @endif
+            </label>
+            @if ($copyOne) @include('admin.fields.copy-one') @endif
+        </div>
 
         @switch($field->type)
             @case('textarea')

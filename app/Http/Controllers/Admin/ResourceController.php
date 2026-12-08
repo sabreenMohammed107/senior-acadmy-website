@@ -7,6 +7,7 @@ use App\Admin\Registry;
 use App\Admin\Resource;
 use App\Http\Controllers\Controller;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -42,6 +43,7 @@ class ResourceController extends Controller
         return view('admin.resources.form', [
             'r' => $r, 'record' => null, 'defaults' => $defaults, 'tab' => null,
             'back' => $this->back($request, $r, (new $r::$model)->forceFill($defaults)),
+            'copyFrom' => $this->copyFromOptions($r),
         ]);
     }
 
@@ -75,6 +77,7 @@ class ResourceController extends Controller
         return view('admin.resources.form', [
             'r' => $r, 'record' => $record, 'defaults' => [], 'tab' => $tab,
             'back' => $this->back($request, $r, $record),
+            'copyFrom' => $tab ? [] : $this->copyFromOptions($r, $record->getKey()),
         ]);
     }
 
@@ -150,6 +153,59 @@ class ResourceController extends Controller
         $url = $this->returnUrl($request) ?? route('admin.resources.edit', [$parentSlug, $to->getKey(), 'tab' => $r::$slug]);
 
         return redirect($url)->with('status', 'اتنسخ '.$sources->count().' '.$r::$singular.($replace ? ' مكان القديم.' : '.'));
+    }
+
+    /**
+     * Another record's values for some fields of the form (one section's), rendered as the form's own
+     * inputs, so the page can put them in place of its own. Nothing is saved until the form is.
+     */
+    public function copyFields(Request $request, string $resource): JsonResponse
+    {
+        $r = Registry::find($resource);
+        abort_unless($r::$copyFields, 404);
+
+        $data = $request->validate([
+            'from' => ['required', 'integer'],
+            'fields' => ['required', 'array'],
+            'fields.*' => ['string'],
+            'except' => ['nullable', 'integer'], // the record being edited, left out of the copied fields' own menus
+        ]);
+        $source = $r::$model::findOrFail($data['from']);
+
+        $copyFrom = $this->copyFromOptions($r, $data['except'] ?? null);
+        $html = [];
+        foreach ($r::fields() as $field) {
+            if (in_array($field->name, $data['fields'], true) && $r::canCopyField($field)) {
+                $html[$field->name] = view('admin.fields.field', [
+                    'field' => $field, 'value' => $field->formValue($source), 'fresh' => true,
+                    'r' => $r, 'copyFrom' => $copyFrom,
+                ])->render();
+            }
+        }
+
+        return response()->json(['title' => $r::title($source), 'fields' => $html]);
+    }
+
+    /**
+     * The records a form's sections can be filled from: [id => title], the record being edited left out.
+     *
+     * @param  class-string<resource>  $r
+     */
+    protected function copyFromOptions(string $r, ?int $except = null): array
+    {
+        if (! $r::$copyFields) {
+            return [];
+        }
+
+        $query = $r::$model::query();
+        if ($except) {
+            $query->whereKeyNot($except);
+        }
+        foreach ($r::$order as [$column, $direction]) {
+            $query->orderBy($column, $direction);
+        }
+
+        return $query->get()->mapWithKeys(fn ($m) => [$m->getKey() => $r::title($m)])->all();
     }
 
     /**

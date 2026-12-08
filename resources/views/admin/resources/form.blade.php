@@ -107,15 +107,65 @@
 
         <form method="POST" enctype="multipart/form-data"
               action="{{ $editing ? route('admin.resources.update', [$r::$slug, $record->getKey()]) : route('admin.resources.store', $r::$slug) }}"
+              @if ($editing) data-copy-except="{{ $record->getKey() }}" @endif
               class="space-y-6">
             @csrf
             @if ($editing) @method('PUT') @endif
             @if (request('return')) <input type="hidden" name="_return" value="{{ request('return') }}"> @endif
 
             @foreach ($sections as $section => $fields)
+                @php
+                    $copyable = $copyFrom ? array_values(array_filter($fields, fn ($f) => $r::canCopyField($f))) : [];
+                    $skipped = $copyable ? array_values(array_filter($fields, fn ($f) => ! $r::canCopyField($f))) : [];
+                @endphp
                 <section class="card scroll-mt-20" id="section-{{ $loop->index }}">
-                    @if ($section !== '')
-                        <h2 class="border-b border-zinc-100 px-5 py-3.5 font-bold">{{ $section }}</h2>
+                    @if ($section !== '' || $copyable)
+                        <div class="flex flex-wrap items-center gap-3 border-b border-zinc-100 px-5 py-2.5">
+                            <h2 class="py-1 font-bold">{{ $section }}</h2>
+                            @if ($copyable)
+                                {{-- Take this section's values from another course; they land in the form and are saved with it. --}}
+                                <span data-copy-status class="text-xs font-semibold text-emerald-700" role="status"></span>
+                                <details data-copy-box class="relative ms-auto">
+                                    <summary class="btn-secondary btn-sm cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+                                        <x-admin.icon name="copy" class="size-4" /> نسخ من {{ $r::$singular }} تاني
+                                    </summary>
+                                    {{-- No name attributes: nothing in here is sent with the form. --}}
+                                    <div class="card absolute end-0 z-30 mt-2 w-80 space-y-3 p-4 shadow-lg">
+                                        <div>
+                                            <label for="copy-from-{{ $loop->index }}" class="form-label">انسخ «{{ $section }}» من</label>
+                                            <select id="copy-from-{{ $loop->index }}" data-copy-from class="form-input">
+                                                @foreach ($copyFrom as $id => $name)
+                                                    <option value="{{ $id }}">{{ $name }}</option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+                                        <fieldset>
+                                            <legend class="form-label flex w-full items-center justify-between">
+                                                الحقول
+                                                <label class="flex items-center gap-1.5 text-xs font-normal text-zinc-500">
+                                                    <input type="checkbox" data-copy-all checked class="size-3.5 accent-brand-600"> الكل
+                                                </label>
+                                            </legend>
+                                            <div class="max-h-56 space-y-1 overflow-y-auto rounded-lg border border-zinc-200 p-2">
+                                                @foreach ($copyable as $f)
+                                                    <label class="flex items-center gap-2 rounded px-1.5 py-1 text-sm text-zinc-700 hover:bg-zinc-50">
+                                                        <input type="checkbox" data-copy-field value="{{ $f->name }}" checked class="size-3.5 accent-brand-600"> {{ $f->label }}
+                                                    </label>
+                                                @endforeach
+                                            </div>
+                                            @if ($skipped)
+                                                <p class="form-help">مش بيتنسخ: {{ collect($skipped)->pluck('label')->join('، ') }}.</p>
+                                            @endif
+                                        </fieldset>
+                                        <p class="text-xs text-zinc-500">الحقول اللي هتختارها هتتملى هنا مكان اللي فيها، ومش هتتسجل غير لما تضغط حفظ.</p>
+                                        <p data-copy-error class="form-error hidden"></p>
+                                        <button type="button" data-copy-apply data-url="{{ route('admin.resources.copy-fields', $r::$slug) }}" class="btn-primary w-full">
+                                            <x-admin.icon name="copy" class="size-4" /> انسخ
+                                        </button>
+                                    </div>
+                                </details>
+                            @endif
+                        </div>
                     @endif
                     <div class="grid gap-5 p-5 md:grid-cols-2">
                         @foreach ($fields as $field)

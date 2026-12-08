@@ -26,6 +26,8 @@ class CourseResource extends Resource
 
     public static array $search = ['title', 'title_en', 'slug'];
 
+    public static bool $copyFields = true;
+
     public static function fields(): array
     {
         $courses = Course::orderBy('sort_order')->pluck('title', 'slug')->all();
