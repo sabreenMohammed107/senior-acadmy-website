@@ -14,7 +14,8 @@
 .mods summary{display:flex;gap:14px;align-items:center;padding:16px 18px;cursor:pointer;font-weight:700;font-size:17px;list-style:none}
 .mods summary::-webkit-details-marker{display:none}
 .mods summary .n{width:34px;height:34px;border-radius:50%;background:var(--soft);color:var(--red);display:grid;place-items:center;font-weight:800;flex:none}
-.mods summary .en{direction:ltr}
+.mods summary .en{direction:ltr;min-width:0}
+.mods summary .wk{white-space:normal;text-align:left;max-width:45%}
 .mods details[open] summary .n{background:var(--red);color:#fff}
 .mods details p{padding:0 66px 18px 18px;color:var(--gray)}
 .tools{display:flex;flex-wrap:wrap;gap:8px}
