@@ -32,6 +32,7 @@ class SuccessStoryResource extends Resource
             Field::text('company', 'الشركة')->required()->ltr(),
             Field::belongsTo('course_id', 'الكورس', Course::class),
             Field::url('linkedin', 'LinkedIn'),
+            Field::image('proof', 'الإثبات (screenshot من LinkedIn)', 'proof')->help('القصة بتظهر في "من نحن" بس لما يبقى ليها إثبات.'),
             Field::image('photo', 'الصورة', 'people'),
             Field::image('logo', 'لوجو الشركة', 'logos'),
             Field::text('before', 'كان شغال إيه قبل كده'),

@@ -169,6 +169,24 @@
 .sa-cos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:1px;background:#e2dfd8;border:1px solid #e2dfd8;border-radius:18px;overflow:hidden}
 .sa-cos div{height:110px;background:#fff;display:flex;align-items:center;justify-content:center;color:#3e3e3e;font-weight:800;font-size:20px;text-align:center;padding:0 12px}
 
+/* SUCCESS STORIES WITH PROOF */
+.sa-sts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:18px}
+.sa-st{display:flex;flex-direction:column;border:1px solid #e2dfd8;border-radius:18px;background:#fff;overflow:hidden;color:#1e1e1e;transition:transform .2s,box-shadow .2s}
+.sa-st:hover{transform:translateY(-3px);box-shadow:0 14px 32px rgba(18,18,18,.1);color:#1e1e1e}
+.sa-st .hd{display:flex;gap:14px;align-items:flex-start;padding:18px 20px}
+.sa-st .n{flex:0 0 40px;height:40px;border-radius:50%;background:#a50000;color:#fff;display:grid;place-items:center;font-weight:900;font-size:15px}
+.sa-st .who{flex:1 1 auto;min-width:0;direction:ltr;text-align:right}
+.sa-st .who b{display:block;font-size:18px;font-weight:900;line-height:1.4}
+.sa-st .who span{display:block;color:#5c5c5c;font-size:14px;font-weight:600;line-height:1.5}
+.sa-st .co{flex:0 0 auto;max-width:45%;padding:6px 12px;border-radius:10px;background:#121212;color:#fff;font-size:13px;font-weight:800;text-align:center;direction:ltr}
+.sa-st .shot{margin:0 20px;height:190px;border:1px solid #eceae6;border-radius:12px;overflow:hidden;background:#fafaf8;display:grid;place-items:center}
+.sa-st .shot img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.sa-st .ft{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;font-size:13px;color:#5c5c5c}
+.sa-st .ft b{color:#a50000;font-weight:800}
+.sa-sts-h{margin:clamp(48px,6vw,72px) 0 24px;display:flex;flex-wrap:wrap;gap:12px 32px;align-items:flex-end;justify-content:space-between}
+.sa-sts-h h3{font-size:clamp(26px,3vw,36px);font-weight:900;margin-top:10px}
+.sa-sts-h p{max-width:520px;font-size:16px;line-height:1.9;color:#5c5c5c}
+
 /* HONOR ROLL */
 .sa-roll-w{margin-top:clamp(48px,6vw,72px)}
 .sa-roll-h{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:flex-end;justify-content:space-between;margin-bottom:24px}
@@ -243,7 +261,7 @@
 .sa-end .sa-w{padding-top:80px;padding-bottom:80px;display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:space-between}
 .sa-end h2{font-size:clamp(30px,3.6vw,46px);font-weight:900}
 
-@media(prefers-reduced-motion:reduce){.sa-tr,.sa-pt,.sa-btn,.sa-cert{transition:none}}
+@media(prefers-reduced-motion:reduce){.sa-tr,.sa-pt,.sa-btn,.sa-cert,.sa-st{transition:none}}
 </style>
 @endverbatim
 @endpush
@@ -447,6 +465,28 @@
   <p>{{ setting('about.alumni_text') }}</p>
  </div>
  <div class="sa-cos">@foreach (setting('about.alumni_companies', []) as $co)<div dir="ltr">{{ $co }}</div>@endforeach</div>
+
+@if ($stories->isNotEmpty())
+ <div id="stories">
+  <div class="sa-sts-h">
+   <div><p class="sa-eb">من LinkedIn مباشرة</p><h3>{{ $stories->count() }} قصة نجاح، وجنب كل واحدة الإثبات</h3></div>
+   <p>كل قصة معاها الـ screenshot بتاع LinkedIn اللي فيه الوظيفة والشركة. دوس على أي كارت وهيفتحلك الصورة كاملة.</p>
+  </div>
+  <div class="sa-sts">
+@foreach ($stories as $s)
+   <a class="sa-st" href="{{ media_url($s->proof) }}" target="_blank" rel="noopener">
+    <div class="hd">
+     <span class="n" aria-hidden="true">{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
+     <div class="who"><b>{{ $s->name ?: 'خريج من سينيور' }}</b><span>{{ $s->title }}</span></div>
+     <span class="co">{{ $s->company }}</span>
+    </div>
+    <div class="shot"><img src="{{ media_url($s->proof) }}" alt="إثبات: {{ $s->name }} · {{ $s->title }} في {{ $s->company }}" loading="lazy"></div>
+    <div class="ft"><span>LinkedIn</span><b>شوف الإثبات ↗</b></div>
+   </a>
+@endforeach
+  </div>
+ </div>
+@endif
 
 @if ($hires)
  <div class="sa-roll-w" id="honor-roll">
