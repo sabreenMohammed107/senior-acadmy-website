@@ -85,6 +85,12 @@ html[data-mode=light] #cdSub button{color:var(--gray)}html[data-mode=light] #cdS
 .cvid-i em{position:absolute;top:8px;inset-inline-start:8px;font:800 11.5px Cairo;font-style:normal;padding:2px 10px;border-radius:99px;background:rgba(0,0,0,.65);color:#fff}
 .cvid b{font-size:16px}.cvid small{color:var(--gray);font-size:13.5px}
 .cvid-m{width:min(900px,90vw);aspect-ratio:16/9}.cvid-m iframe,.cvid-m video{width:100%;height:100%;border:0;border-radius:10px;background:#000}
+.cment{position:relative;margin-top:36px;padding:22px;border:1.5px solid var(--line);border-top:4px solid var(--red);border-radius:18px;background:#fff;box-shadow:0 10px 28px -18px rgba(20,20,30,.25)}
+.cment-h{display:flex;gap:12px;align-items:center;margin-bottom:16px;padding-bottom:14px;border-bottom:1px dashed var(--line)}
+.cment-h>span{display:inline-grid;place-items:center;flex:none;width:42px;height:42px;border-radius:12px;background:#f8e7e6;color:var(--red)}.cment-h>span .ic{width:22px;height:22px}
+.cment-h h2{font-size:22px;font-weight:800;line-height:1.3;scroll-margin-top:140px}.cment-h p{color:var(--gray);font-size:14px;margin-top:2px}
+.cment .proj{margin:0}.cmain>.csec:first-child>.cment{margin-top:0}
+@media(max-width:700px){.cment{padding:16px}}
 .ctr{display:flex;gap:18px;align-items:center;padding:20px;border-radius:16px;background:var(--black);color:#fff}
 .ctr img{width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid var(--red)}
 .ctr b{font-size:21px}.ctr p{color:#c9c5c5;font-size:14.5px}.ctr span{display:block;color:#ff8c8f;font-weight:700;font-size:14px;margin-top:4px}
@@ -610,9 +616,10 @@ function detail(c) {
 
   /* --- instructor + Dual Mentorship --- */
   const G = D.gamal || {};
-  const mentor = (other ? `<div class="proj" style="background:var(--soft);color:var(--ink);align-items:center"><span class="av">${esc(s.by.replace('م. ', '').charAt(0))}</span><div><b style="font-size:18px">${esc(s.by)}</b><p style="color:var(--mut)">محاضر ${esc(c.title)}</p></div></div>`
+  const mentorHead = `<div class="cment-h"><span>${ic('award')}</span><div><h2 id="h-mentor">المحاضر</h2><p>مين هيشرحلك ${c.weeks ? 'الدبلومة' : 'الكورس'} ويتابعك من أول محاضرة لآخرها</p></div></div>`;
+  const mentor = `<div class="cment">${mentorHead}` + (other ? `<div class="proj" style="background:var(--soft);color:var(--ink);align-items:center"><span class="av">${esc(s.by.replace('م. ', '').charAt(0))}</span><div><b style="font-size:18px">${esc(s.by)}</b><p style="color:var(--mut)">محاضر ${esc(c.title)}</p></div></div>`
     : `<div class="ctr"><img src="${lead.img}" alt="${esc(lead.name)}" loading="lazy"><div><b>${esc(lead.name)}</b><p dir="ltr">${esc(G.title || lead.role)}</p><span>${esc(G.years || '+14')} سنة خبرة · أول مصري يحقق 100% في RHCSA</span></div></div>
-      ${G.creds ? `<div class="ccred">${G.creds.map(([i, t, d]) => `<div>${ic(i)}<b>${esc(t)}</b><small>${esc(d)}</small></div>`).join('')}</div>` : ''}`)
+      ${G.creds ? `<div class="ccred">${G.creds.map(([i, t, d]) => `<div>${ic(i)}<b>${esc(t)}</b><small>${esc(d)}</small></div>`).join('')}</div>` : ''}`) + `</div>`
     + (P.mentorship ? `<div class="cdual"><h4>${ic('group')}<span>نظام الـ <bdi>Dual Mentorship</bdi>: مش لوحدك في أي خطوة</span></h4><div>${P.mentorship.map(([i, t, d]) => `<div><span>${ic(i)}</span><b>${esc(t)}</b><p>${bidi(d)}</p></div>`).join('')}</div></div>` : '');
 
   /* --- curriculum: summary, timeline, a typical week, stages --- */
