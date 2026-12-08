@@ -63,7 +63,8 @@ class CourseResource extends Resource
             Field::lines('audience', 'مين يحضر'),
             Field::lines('outcomes', 'هتطلع قادر على (صندوق جنب المتطلبات)')
                 ->help('بيظهر في صندوق صغير جنب "المتطلبات المسبقة" و"مين يحضر". القايمة الكبيرة اللي في أول صفحة الكورس في قسم "صفحة الكورس" تحت.'),
-            Field::lines('positions', 'الوظائف المستهدفة'),
+            Field::lines('positions', 'الوظائف المستهدفة (صندوق جنب المتطلبات)')
+                ->help('بيظهر في صندوق صغير جنب "المتطلبات المسبقة" و"مين يحضر". الوظايف اللي بتظهر كـ tags في أول صفحة الكورس في قسم "صفحة الكورس" تحت.'),
             Field::lines('roadmap', 'مراحل الـ Roadmap'),
             Field::lines('bonuses', 'المميزات'),
             Field::tuple('included', 'ده متضمن', [
@@ -78,7 +79,8 @@ class CourseResource extends Resource
             Field::textarea('company_text', 'ملاحظة الشركات', 2),
             Field::lines('page_outcomes', 'هتطلع قادر على إيه (القايمة الكبيرة في أول صفحة الكورس)')
                 ->help('كل نقطة في سطر. بتظهر تحت عنوان "هتطلع قادر تعمل على إيه؟" في أول صفحة الكورس.'),
-            Field::lines('page_positions', 'الوظايف المستهدفة (صفحة الكورس)')->ltr(),
+            Field::lines('page_positions', 'الوظايف المستهدفة (الـ tags اللي في أول صفحة الكورس)')->ltr()
+                ->help('كل وظيفة في سطر. بتظهر كـ tags تحت "الوظايف اللي الدبلومة بتأهلك ليها" في أول صفحة الكورس، ومعاها رينج المرتبات لو متسجل.'),
             Field::json('recorded_info', 'التسجيلات', 4)->help('{"inc": [...], "upgrade": "..."}'),
             Field::tuple('next_steps', 'الخطوة الجاية', [
                 Field::select('0', 'الكورس', $courses), Field::text('1', 'السبب'),
