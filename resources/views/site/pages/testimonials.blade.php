@@ -339,7 +339,7 @@ $('#cases').onclick = e => {
 };
 
 const hCard = h => `<article class="hcard${h.linkedin ? ' ok' : ''}">
-  <header>${avatar({ name: hname(h), img: h.photo })}<div><b>${esc(hname(h))}</b><div class="ttl">${esc(h.title)}</div></div></header>
+  <header><meta charset="utf-8">${avatar({ name: hname(h), img: h.photo })}<div><b>${esc(hname(h))}</b><div class="ttl">${esc(h.title)}</div></div></header>
   <div class="co">${h.logo ? img(h.logo, h.company) : ''}<span>${esc(h.company)}</span></div>
   ${h.before || h.months ? `<div class="jr">${h.before ? `<s>${esc(h.before)}</s>${ic('arrow')}<span dir="ltr">${esc(h.title)}</span>` : ''}${h.months ? `<span>· اتوظف بعد ${h.months} شهور</span>` : ''}</div>` : ''}
   <footer><span>${esc(cn(h.course))}${h.date ? ' · ' + dlabel(h.date) : ''}</span>${verify(h.linkedin, 'linkedin')}</footer></article>`;

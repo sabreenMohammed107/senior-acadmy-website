@@ -1,5 +1,5 @@
 {{-- Drawn with the page (not by app.js) so the half-built page never shows while the rest of the HTML and app.js load.
-     First visit in a browser session: the branded loader. Later pages: html.boot-fast (set in the layout's <head>) shows only a plain cover.
+     First visit in a browser session: the branded loader. Later pages: html.boot-fast (set in the layout's <head><meta charset="utf-8">) shows only a plain cover.
      app.js (shell) fades it out once the header and page widgets are built. --}}
 @php $lem = 'M100,50 C125,16 178,16 178,50 C178,84 125,84 100,50 C75,16 22,16 22,50 C22,84 75,84 100,50 Z'; @endphp
 <div class="loader" id="loader"><div class="loader-in">

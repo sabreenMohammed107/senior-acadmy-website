@@ -41,10 +41,10 @@ class CourseStageResource extends Resource
             Field::text('icon', 'الأيقونة')->ltr()->suggestions(Registry::siteIcons()),
             Field::boolean('is_exam', 'امتحان'),
             Field::boolean('is_self_paced', 'مسجل (Self-paced)'),
-            Field::lines('lectures', 'أجندة المحاضرة')->ltr(),
+            Field::lines('lectures', 'أجندة المحاضرة')->ltr()->help('في الـ DevOps Workshop: اسم مشروع الـ Live (سطر لكل مشروع)، زي ما هو مكتوب في المنهج (Modules) عشان يظهر وصفه.'),
             Field::lines('hands_on', 'Hands-on Practice')->ltr(),
-            Field::textarea('lab', 'Mentor Lab', 2)->ltr(),
-            Field::textarea('case_study', 'Case Study', 2)->ltr(),
+            Field::textarea('lab', 'Mentor Lab', 2)->ltr()->help('في الـ DevOps Workshop: اسم المشروع المسجل (Recorded).'),
+            Field::textarea('case_study', 'Case Study', 2)->ltr()->help('في الـ DevOps Workshop: اسم مشروع الـ Case Study.'),
             Field::number('sort_order', 'الترتيب')->default(0),
         ];
     }

@@ -116,7 +116,7 @@ function shell() {
    <button class="burger" id="burger" aria-label="القائمة" aria-expanded="false">${ic('menu')}</button></div>`;
   document.body.insertBefore(h, loader.nextSibling);
   const mb = h.querySelector('#mode');
-  // The mode is set in the layout's <head> (light unless the visitor picked dark); only a click here saves a choice.
+  // The mode is set in the layout's <head><meta charset="utf-8"> (light unless the visitor picked dark); only a click here saves a choice.
   const setMode = (m, save) => {
     document.documentElement.dataset.mode = m;
     mb.innerHTML = ic(m === 'light' ? 'moon' : 'sun') + `<span>${m === 'light' ? 'Dark' : 'Light'}</span>`;
@@ -348,7 +348,7 @@ function schedule() {
       <h3 dir="ltr">${esc(c.name)}</h3><p class="skd-ar">${esc(c.ar)}</p>
       <ul class="skd-meta"><li>${ic('clock')}${esc(c.day)} · ${esc(c.time)}</li><li>${ic('pin')}${esc(c.mode)}</li><li>${ic('users')}${esc(c.by)}</li>${c.seats ? `<li>${ic('group')}العدد محدود: ${esc(c.seats)}</li>` : ''}</ul>
       <p class="skd-req"><b>المتطلبات:</b> ${esc(c.req)}</p>
-      <div class="skd-perks">${c.perks.map(p => `<span>${ic('check')}${esc(p)}</span>`).join('')}</div>
+      <div class="skd-perks">${(c.perks || []).map(p =>`<span>${ic('check')}${esc(p)}</span>`).join('')}</div>
      </div>
      <div class="skd-pay"><small>التكلفة</small><b>${egp(c.price)}</b><span>${esc(c.pay)}</span><a class="btn btn-red" href="${WA}" target="_blank" rel="noopener">${ic('wa')}احجز مكانك</a><a class="skd-more" href="/courses#${esc(c.id)}">تفاصيل الكورس</a></div>
     </article>`; }).join('');

@@ -277,6 +277,8 @@ class SiteData
             'projects' => $c->projects->map(fn ($p) => [
                 't' => $p->title, 'type' => $p->type, 'ic' => $p->icon, 'd' => $p->description, 'tools' => $p->tools ?? [],
             ])->all(),
+            // kind of each module (lecture, recorded, case_study), when the course's modules are typed projects
+            'kinds' => $c->modules->contains(fn ($m) => $m->kind) ? $c->modules->map(fn ($m) => (string) $m->kind)->all() : null,
             'phases' => $c->phases->map(fn ($p) => ['t' => $p->title, 'sub' => $p->subtitle, 'goal' => $p->goal, 'from' => $p->from_index])->all(),
             'levels' => $c->levels->map(fn ($l) => ['code' => $l->code, 't' => $l->title, 'd' => $l->description])->all(),
             'page' => $this->coursePage($c),
