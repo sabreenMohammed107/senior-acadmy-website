@@ -81,6 +81,12 @@ class CourseResource extends Resource
             Field::tuple('next_steps', 'الخطوة الجاية', [
                 Field::select('0', 'الكورس', $courses), Field::text('1', 'السبب'),
             ]),
+            Field::text('projects_title', 'عنوان قسم المشاريع')
+                ->placeholder('الـ {n} مشاريع الكبرى')
+                ->help('{n} = عدد المشاريع من تاب "المشاريع". فاضي = "الـ {n} مشاريع الكبرى"، أو "المشروع النهائي" لو مشروع واحد.'),
+            Field::text('projects_subtitle', 'السطر اللي تحت عنوان المشاريع')->wide()
+                ->placeholder('كل مشروع بتسلّمه على GitHub، وبيبقى جزء من الـ Portfolio بتاعك.')
+                ->help('فاضي = الجملة الحالية.'),
             Field::repeater('grad_projects', 'مشاريع الخريجين', [
                 Field::text('name', 'الاسم'), Field::text('t', 'المشروع'), Field::url('url', 'GitHub'), Field::text('img', 'الصورة')->ltr(),
             ]),

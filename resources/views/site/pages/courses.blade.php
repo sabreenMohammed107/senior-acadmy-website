@@ -643,13 +643,17 @@ function detail(c) {
   /* one project (e.g. the AWS capstone): a full-width feature card that also carries the capstone write-up;
      several projects (DevOps) keep the grid + the summary box below it */
   const solo = nProj === 1 ? c.projects[0] : null;
-  const proj = solo ? `${head('h-proj', 'المشروع النهائي', 'بتسلّمه على GitHub، وبيبقى جزء من الـ Portfolio بتاعك.')}<article class="pjx">
+  /* the heading and its line can be set per course in the dashboard; {n} is the number of projects */
+  const projHead = head('h-proj',
+    c.projectsTitle ? bidi(c.projectsTitle.replace(/\{n\}/g, nProj)) : (solo ? 'المشروع النهائي' : `الـ ${nProj} مشاريع الكبرى`),
+    c.projectsSub ? bidi(c.projectsSub) : (solo ? 'بتسلّمه على GitHub، وبيبقى جزء من الـ Portfolio بتاعك.' : 'كل مشروع بتسلّمه على GitHub، وبيبقى جزء من الـ Portfolio بتاعك.'));
+  const proj = solo ? `${projHead}<article class="pjx">
       <div class="pjx-h"><span class="pji">${ic(solo.ic || 'rocket')}</span><h4 dir="ltr">${esc(solo.t)}</h4></div>
       <p>${bidi(c.project || solo.d)}</p>
       <div class="pjt">${solo.tools.map(t => `<span>${esc(t)}</span>`).join('')}</div>
     </article>`
     + (P.gradProjects && P.gradProjects.length ? `<h3 class="blockh">مشاريع من خريجينا</h3><div class="cgp">${P.gradProjects.map(g => `<a href="${esc(g.url)}" target="_blank" rel="noopener">${g.img ? `<img src="${esc(g.img)}" alt="" loading="lazy">` : ''}<b dir="ltr">${esc(g.t)}</b><small>${esc(g.name)} · GitHub ${ic('arrow')}</small></a>`).join('')}</div>` : '')
-  : (c.projects ? `${head('h-proj', nProj === 1 ? 'المشروع النهائي' : `الـ ${nProj} مشاريع الكبرى`, nProj === 1 ? 'بتسلّمه على GitHub، وبيبقى جزء من الـ Portfolio بتاعك.' : 'كل مشروع بتسلّمه على GitHub، وبيبقى جزء من الـ Portfolio بتاعك.')}<div class="projs in c2">${c.projects.map((p, i) => `<article class="pj${i === c.projects.length - 1 ? ' special' : ''}"><span class="pjn">${String(i + 1).padStart(2, '0')}</span><span class="pji">${ic(p.ic)}</span><small>${esc(p.type)}</small><h4 dir="ltr">${esc(p.t)}</h4><p>${bidi(p.d)}</p><div class="pjt">${p.tools.map(t => `<span>${esc(t)}</span>`).join('')}</div></article>`).join('')}</div>` : head('h-proj', 'مشروع التخرج'))
+  : (c.projects ? `${projHead}<div class="projs in c2">${c.projects.map((p, i) => `<article class="pj${i === c.projects.length - 1 ? ' special' : ''}"><span class="pjn">${String(i + 1).padStart(2, '0')}</span><span class="pji">${ic(p.ic)}</span><small>${esc(p.type)}</small><h4 dir="ltr">${esc(p.t)}</h4><p>${bidi(p.d)}</p><div class="pjt">${p.tools.map(t => `<span>${esc(t)}</span>`).join('')}</div></article>`).join('')}</div>` : head('h-proj', 'مشروع التخرج'))
     + (P.gradProjects && P.gradProjects.length ? `<h3 class="blockh">مشاريع من خريجينا</h3><div class="cgp">${P.gradProjects.map(g => `<a href="${esc(g.url)}" target="_blank" rel="noopener">${g.img ? `<img src="${esc(g.img)}" alt="" loading="lazy">` : ''}<b dir="ltr">${esc(g.t)}</b><small>${esc(g.name)} · GitHub ${ic('arrow')}</small></a>`).join('')}</div>` : '')
     + `<div class="proj" style="margin-top:18px">${ic('rocket')}<div><b style="font-size:18px">${bidi(c.project)}</b><p style="color:#bbb;margin-top:6px">بتسلّمه على GitHub وبتعرضه قدام لجنة، وده اللي بتتكلم عنه في الإنترفيو.</p></div></div>`;
 

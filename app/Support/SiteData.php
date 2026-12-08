@@ -269,6 +269,7 @@ class SiteData
             'prereq' => $c->prereq, 'audience' => $c->audience, 'req' => $c->requirement, 'note' => $c->note,
             'included' => $c->included, 'bonuses' => $c->bonuses, 'roadmap' => $c->roadmap,
             'outcomes' => $c->outcomes, 'positions' => $c->positions,
+            'projectsTitle' => $c->projects_title, 'projectsSub' => $c->projects_subtitle,
             'stages' => $c->stages->map(fn ($s) => array_filter([
                 't' => $s->title, 'w' => $s->week_label, 'ic' => $s->icon, 'lec' => $s->lectures,
                 'hands' => $s->hands_on, 'lab' => $s->lab, 'cs' => $s->case_study,

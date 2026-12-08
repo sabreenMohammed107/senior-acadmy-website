@@ -68,6 +68,21 @@ class SiteCacheTest extends TestCase
             ->assertSee('Perk Cached Check', false);
     }
 
+    public function test_the_course_projects_heading_comes_from_the_course(): void
+    {
+        $this->get('/courses')->assertOk()->assertDontSee('"projectsTitle"', false);
+
+        Course::where('slug', 'devops-diploma')->first()->update([
+            'projects_title' => 'مشاريع {n} Heading Check',
+            'projects_subtitle' => 'Sub Line Check',
+        ]);
+
+        $this->get('/courses')->assertOk()
+            ->assertSee('"projectsTitle":"', false)
+            ->assertSee('Heading Check', false)
+            ->assertSee('"projectsSub":"Sub Line Check"', false);
+    }
+
     public function test_database_text_cannot_end_the_data_script(): void
     {
         Setting::where('group', 'general')->where('key', 'tagline')->first()
