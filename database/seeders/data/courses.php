@@ -738,7 +738,7 @@ return [
             ],
             [
                 'question' => 'محتاج لابتوب بمواصفات إيه؟',
-                'answer' => 'RAM 16 GB (أقل حاجة 8)، SSD فيه 100 GB فاضيين، والـ Virtualization متفعّل. التفاصيل في قسم "اللابتوب والبيئة".',
+                'answer' => 'جهّز جهازك قبل أول محاضرة: RAM 16 GB (الـ 8 GB بتمشي لحد Kubernetes، لكن OpenShift CRC في أسبوع 14 محتاج 16)، معالج 4 Cores على الأقل (Core i5 / Ryzen 5 أو أعلى) والـ Virtualization متفعّل من الـ BIOS، و SSD فيه 100 GB فاضيين على الأقل. أي سيستم ينفع: Windows أو macOS أو Linux، وبنسطب Ubuntu 22.04 على VM مع بعض في أسبوع 2. وهتحتاج حساب AWS Free Tier (وحساب GCP تجريبي لـ Case Study واحدة)، الاتنين محتاجين كارت بنكي للتفعيل، وبنعلمك تقفل الـ resources بعد كل لاب عشان ما يتحسبش عليك فلوس.',
                 'sort_order' => 7,
             ],
             [

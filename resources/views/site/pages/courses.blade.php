@@ -179,14 +179,12 @@ html[data-mode=light] #cdSub button{color:var(--gray)}html[data-mode=light] #cdS
 .cver-try{align-self:flex-start;background:none;border:0;padding:0;color:var(--red);font:700 13.5px Cairo;cursor:pointer;text-decoration:underline}
 .cver-no{color:#b45309;font-size:14px;font-weight:700}
 .cafter{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.cafter>div,.clap>div{padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.cafter>div{padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:#fff}
 .cafter span{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:10px;background:#f8e7e6;color:var(--red)}.cafter span .ic{width:18px;height:18px}
-.cafter b{display:block;margin-top:6px}.cafter p,.clap p{color:var(--gray);font-size:14px}
+.cafter b{display:block;margin-top:6px}.cafter p{color:var(--gray);font-size:14px}
 .cnext{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .cnext a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:14px 16px;border:1px solid var(--line);border-top:3px solid var(--red);border-radius:12px;background:#fff;transition:transform .2s}
 .cnext a:hover{transform:translateY(-3px)}.cnext b{text-align:right}.cnext small{grid-row:2;color:var(--gray)}.cnext .ic{grid-row:1/3;grid-column:2;width:20px;height:20px;color:var(--red)}
-.clap{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
-.clap .ic{width:22px;height:22px;color:var(--red)}.clap b{display:block;margin-top:4px}
 .cfaq summary{font-size:16px}
 .cfaq details p{padding:0 18px 16px}
 .clead{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -674,11 +672,11 @@ function detail(c) {
       <div class="pjt">${solo.tools.map(t => `<span>${esc(t)}</span>`).join('')}</div>
     </article>`
     + (P.gradProjects && P.gradProjects.length ? `<h3 class="blockh">مشاريع من خريجينا</h3><div class="cgp">${P.gradProjects.map(g => `<a href="${esc(g.url)}" target="_blank" rel="noopener">${g.img ? `<img src="${esc(g.img)}" alt="" loading="lazy">` : ''}<b dir="ltr">${esc(g.t)}</b><small>${esc(g.name)} · GitHub ${ic('arrow')}</small></a>`).join('')}</div>` : '')
-  /* a course with no projects, graduates' projects or graduation project has no projects section */
-  : !(c.projects || (P.gradProjects && P.gradProjects.length) || c.project) ? ''
+  /* a course with no projects or graduates' projects has no projects section
+     (the dark graduation-project card under them was taken off every course page) */
+  : !(c.projects || (P.gradProjects && P.gradProjects.length)) ? ''
   : (c.projects ? `${projHead}<div class="projs in c2">${c.projects.map((p, i) => `<article class="pj${i === c.projects.length - 1 ? ' special' : ''}"><span class="pjn">${String(i + 1).padStart(2, '0')}</span><span class="pji">${ic(p.ic)}</span><small>${esc(p.type)}</small><h4 dir="ltr">${esc(p.t)}</h4><p>${bidi(p.d)}</p><div class="pjt">${p.tools.map(t => `<span>${esc(t)}</span>`).join('')}</div></article>`).join('')}</div>` : head('h-proj', 'مشروع التخرج'))
-    + (P.gradProjects && P.gradProjects.length ? `<h3 class="blockh">مشاريع من خريجينا</h3><div class="cgp">${P.gradProjects.map(g => `<a href="${esc(g.url)}" target="_blank" rel="noopener">${g.img ? `<img src="${esc(g.img)}" alt="" loading="lazy">` : ''}<b dir="ltr">${esc(g.t)}</b><small>${esc(g.name)} · GitHub ${ic('arrow')}</small></a>`).join('')}</div>` : '')
-    + (c.project ? `<div class="proj" style="margin-top:18px">${ic('rocket')}<div><b style="font-size:18px">${bidi(c.project)}</b><p style="color:#bbb;margin-top:6px">بتسلّمه على GitHub وبتعرضه قدام لجنة، وده اللي بتتكلم عنه في الإنترفيو.</p></div></div>` : '');
+    + (P.gradProjects && P.gradProjects.length ? `<h3 class="blockh">مشاريع من خريجينا</h3><div class="cgp">${P.gradProjects.map(g => `<a href="${esc(g.url)}" target="_blank" rel="noopener">${g.img ? `<img src="${esc(g.img)}" alt="" loading="lazy">` : ''}<b dir="ltr">${esc(g.t)}</b><small>${esc(g.name)} · GitHub ${ic('arrow')}</small></a>`).join('')}</div>` : '');
 
   /* --- reviews, success stories, companies --- */
   const tr = RV[c.id] || [], mine = x => x.course ? x.course === c.id : tr.includes(x.track);
@@ -735,8 +733,7 @@ function detail(c) {
   const after = (P.after ? `${head('h-after', 'بعد ما تخلص: إحنا لسه معاك', 'الدبلومة مش بتخلص عند الشهادة.')}<div class="cafter">${P.after.map(([i, t, d]) => `<div><span>${ic(i)}</span><b>${bidi(t)}</b><p>${bidi(d)}</p></div>`).join('')}</div>` : '')
     + (P.next ? `<h3 class="blockh">الخطوة الجاية بعد الدبلومة</h3><div class="cnext">${P.next.map(([id, d]) => { const n = byId(id); return n ? `<a href="#${id}"><b dir="ltr">${esc(n.en.split(' · ')[0])}</b><small>${esc(d)}</small>${ic('arrow')}</a>` : ''; }).join('')}</div>` : '');
 
-  /* --- laptop, FAQ, leads --- */
-  const lap = P.laptop ? `${head('h-lap', 'اللابتوب والبيئة المطلوبة', 'جهّز جهازك قبل أول محاضرة عشان تشتغل معانا خطوة بخطوة.')}<div class="clap">${P.laptop.map(([i, t, d]) => `<div>${ic(i)}<b>${esc(t)}</b><p>${bidi(d)}</p></div>`).join('')}</div>` : '';
+  /* --- FAQ, leads (the laptop specs are answered in the FAQ, not in a section of their own) --- */
   const faq = P.faq ? `${head('h-faq', 'أسئلة بتتسأل كتير')}<div class="mods cfaq">${P.faq.map(([q, a]) => `<details><summary>${bidi(q)}</summary><p>${bidi(a)}</p></details>`).join('')}</div>` : '';
   const leads = `${head('h-lead', 'مش جاهز تحجز النهارده؟')}<div class="clead">
     <form class="form clead-f" id="leadPdf"><h4>${ic('book')}<span>ابعتلي المنهج <bdi>PDF</bdi></span></h4><p>هنبعتلك المنهج كامل على واتساب تذاكره على راحتك.${P.pdf ? ` أو <a class="cp-wa" href="${esc(P.pdf)}" target="_blank" rel="noopener" data-track="syllabus_pdf" data-label="lead">افتحه دلوقتي</a>` : ''}</p><div class="field"><label for="lp-n">الاسم <i>*</i></label><input id="lp-n" name="name" required autocomplete="name"></div><div class="field"><label for="lp-p">رقم الموبايل / واتساب <i>*</i></label><input id="lp-p" name="phone" type="tel" required dir="ltr" placeholder="01x xxxx xxxx"></div><button class="btn btn-red" type="submit">ابعتلي المنهج</button></form>
@@ -772,7 +769,7 @@ function detail(c) {
 
   const main = sec('c-over', 'نظرة عامة', over) + sec('c-vid', 'فيديوهات', vids) + sec('c-mentor', 'المدرب', mentor) + sec('c-curr', 'المنهج', curr) + sec('c-proj', 'المشاريع', proj)
     + sec('c-rev', 'الآراء', rev) + sec('c-groups', 'الجروبات', groups) + sec('c-price', 'الأسعار', price) + sec('c-cert', P.verifyId ? 'الشهادة' : '', cert)
-    + sec('c-after', P.after ? 'بعد التخرج' : '', after) + sec('c-lap', '', lap) + sec('c-faq', 'الأسئلة', faq) + sec('c-lead', '', leads)
+    + sec('c-after', P.after ? 'بعد التخرج' : '', after) + sec('c-faq', 'الأسئلة', faq) + sec('c-lead', '', leads)
     + (c.req ? `<div class="reqbox" style="border-color:var(--line);background:#fff"><span>${ic('check')}</span><div><b>متطلبات الالتحاق</b><p style="color:var(--gray)">${bidi(c.req)}</p></div></div>` : '');
   $('#detailView').innerHTML = hero
     + `<nav class="cx-sub" id="cdSub" aria-label="أقسام الكورس"><div class="wrap">${nav.map(([id, t]) => `<button type="button" data-sec="${id}">${t}</button>`).join('')}</div></nav>`
