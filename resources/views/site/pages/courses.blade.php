@@ -112,6 +112,12 @@ html[data-mode=light] #cdSub button{color:var(--gray)}html[data-mode=light] #cdS
 .cw-n{position:absolute;top:10px;inset-inline-end:12px;font:800 13px var(--mono);color:#d4c9c6}
 .cmods-h{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:28px 0 12px}
 .cmods-a{display:flex;flex-wrap:wrap;gap:8px}.cmods-a .btn .ic,.cpdf .btn .ic{width:17px;height:17px}
+/* a stage of typed projects (DevOps Workshop): one box per project, its kind, title and description */
+.sblk .wsp h5{margin-top:0}
+.sblk .wsp b{display:block;direction:ltr;text-align:right;font-size:15px;font-weight:800}
+.sblk .wsp p{direction:rtl;font-weight:500;font-size:14px;color:var(--gray);margin-top:4px}
+.mods summary .tg.l,.mods summary .tg.s,.mods summary .tg.c{flex:none;margin-inline-start:auto;white-space:nowrap}
+.mods summary .tg.c{background:#0d8a5f}
 .cpdf{display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px;margin:20px 0 10px;padding:18px 20px;border:1px solid var(--line);border-radius:16px;background:var(--soft)}
 .cpdf-i{display:grid;place-items:center;width:52px;height:52px;border-radius:14px;background:#f8e7e6;color:var(--red);flex:0 0 auto}.cpdf-i .ic{width:26px;height:26px}
 .cpdf-t{flex:1 1 260px;min-width:0}.cpdf-t b{display:block;font-size:18px;line-height:1.4}.cpdf-t p{color:var(--gray);font-size:14.5px;margin:2px 0 8px}
@@ -512,14 +518,25 @@ function extras(c) {
   if (c.note) h += `<p class="note">${esc(c.note)}</p>`;
   return h;
 }
+const KINDS = { lecture: ['Live', 'l'], recorded: ['Recorded', 's'], case_study: ['Case Study', 'c'] };
+/* the projects of a stage of typed projects (DevOps Workshop): its Live project(s), recorded project and case study */
+const stageProjects = st => [...(st.lec || []).map(t => ['lecture', t]), ...(st.lab ? [['recorded', st.lab]] : []), ...(st.cs ? [['case_study', st.cs]] : [])];
+const PK = { lecture: ['Live Lecture Project', 'var(--red)'], recorded: ['Recorded Project', '#5b6bd6'], case_study: ['Case Study Project', '#0d8a5f'] };
 function curriculum(c) {
+  /* each project shows its description, taken from the module (المنهج) with the same title */
+  if (c.stages && c.kinds) { const about = {}; c.modules.forEach(m => { about[m[0]] = m[1]; });
+    return `<div class="mods">${c.stages.map((st, i) => { const L = stageProjects(st);
+      return `<details${i === 0 ? ' open' : ''}><summary><span class="n">${i + 1}</span><span class="en">${esc(st.t)}</span><span class="wk">${st.w ? esc(st.w) + ' · ' : ''}${L.length} Projects</span></summary>
+       <div class="sblk">${L.map(([k, t]) => `<div class="wsp"><h5><i style="background:${PK[k][1]}"></i>${PK[k][0]}</h5><b>${esc(t)}</b>${about[t] ? `<p>${bidi(about[t])}</p>` : ''}</div>`).join('')}</div></details>`; }).join('')}</div>`; }
   if (c.stages) return `<div class="mods">${c.stages.map((st, i) => `<details${i === 0 ? ' open' : ''}><summary><span class="n">${i + 1}</span><span class="en">${esc(st.t)}</span>${st.exam ? '<span class="tg">Exam</span>' : ''}${st.self ? '<span class="tg s">Recorded</span>' : ''}<span class="wk">${esc(st.w)}</span></summary>
    <div class="sblk"><div><h5><i class="k-lec" style="background:var(--ink)"></i>${st.exam ? 'التقييم' : 'Lecture Agenda'}</h5><ul>${st.lec.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
    ${st.hands ? `<div><h5><i class="k-lec" style="background:var(--red)"></i>Hands-on Practice</h5><ul>${st.hands.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
    ${st.lab ? `<div><h5><i class="k-lab"></i>Mentor Lab (Offline / Online)</h5><p>${esc(st.lab)}</p></div>` : ''}
    ${st.cs ? `<div><h5><i class="k-cs"></i>Case Study Adv. Lab (Online)</h5><p>${esc(st.cs)}</p></div>` : ''}</div></details>`).join('')}</div>`;
-  const row = (m, i) => `<details${i === 0 ? ' open' : ''}><summary><span class="n">${i + 1}</span><span class="en">${esc(m[0])}</span></summary><p>${esc(m[1])}</p>${m[2] ? `<span class="lab"><b>Lab:</b> ${esc(m[2])}</span>` : ''}</details>`;
-  if (c.phases) return c.phases.map((ph, k) => { const end = c.phases[k + 1] ? c.phases[k + 1].from : c.modules.length; return `<div class="phase"><b>${esc(ph.t)}</b><small>${esc(ph.sub)} · Objective: ${esc(ph.goal)}</small></div><div class="mods">${c.modules.slice(ph.from, end).map((m, i) => row(m, ph.from + i)).join('')}</div>`; }).join('');
+  const kind = i => c.kinds && KINDS[c.kinds[i]];
+  const row = (m, i) => `<details${i === 0 ? ' open' : ''}><summary><span class="n">${i + 1}</span><span class="en">${esc(m[0])}</span>${kind(i) ? `<span class="tg ${kind(i)[1]}">${kind(i)[0]}</span>` : ''}</summary><p>${esc(m[1])}</p>${m[2] ? `<span class="lab"><b>Lab:</b> ${esc(m[2])}</span>` : ''}</details>`;
+  if (c.phases) return c.phases.map((ph, k) => { const end = c.phases[k + 1] ? c.phases[k + 1].from : c.modules.length;
+    return `<div class="phase"><b>${esc(ph.t)}</b><small>${esc(ph.sub)} · Objective: ${esc(ph.goal)}</small></div><div class="mods">${c.modules.slice(ph.from, end).map((m, i) => row(m, ph.from + i)).join('')}</div>`; }).join('');
   return `<div class="mods">${c.modules.map(row).join('')}</div>`;
 }
 /* certification tracks per course */
@@ -624,13 +641,17 @@ function detail(c) {
 
   /* --- curriculum: summary, timeline, a typical week, stages --- */
   const exams = c.stages ? c.stages.filter(x => x.exam).length : 0, self = c.stages ? c.stages.filter(x => x.self || /Self-Paced/.test(x.w)).length : 0;
-  const sum = c.stages ? [[c.stages.length, 'مرحلة'], [c.weeks, 'أسبوع'], [c.lectures, 'محاضرة'], [exams, 'امتحان'], [self, 'موضوع مسجل']].filter(x => x[0]) : null;
+  /* stages of typed projects (DevOps Workshop): count the projects of the stages by kind */
+  const staged = !!(c.stages && c.kinds), sp = staged ? c.stages.flatMap(stageProjects) : [], nKind = k => sp.filter(x => x[0] === k).length;
+  const sum = staged ? [[c.stages.length, 'مراحل'], [sp.length, 'مشروع'], [nKind('lecture'), 'مشروع Live'], [nKind('recorded'), 'مشروع مسجل'], [nKind('case_study'), 'Case Study']].filter(x => x[0])
+    : c.stages ? [[c.stages.length, 'مرحلة'], [c.weeks, 'أسبوع'], [c.lectures, 'محاضرة'], [exams, 'امتحان'], [self, 'موضوع مسجل']].filter(x => x[0]) : null;
   const week = P.week ? `<h3 class="blockh">شكل أسبوعك في الدبلومة</h3><div class="cweek">${P.week.map(([i, t, d], k) => `<div><span class="cw-n">${k + 1}</span>${ic(i)}<b>${esc(t)}</b><p>${bidi(d)}</p></div>`).join('')}</div>` : '';
   const nProj = c.projects ? c.projects.length : 0;
   const pdfDesc = `كل ${c.weeks ? 'أسبوع' : 'محاضرة'} بالتفصيل: المحاضرة واللاب${c.stages && c.stages.some(x => x.cs) ? ' والـ <bdi>Case Study</bdi>' : ''}${nProj ? `، وتفاصيل ${nProj === 1 ? 'المشروع النهائي' : `الـ ${nProj} مشاريع النهائية`}` : ''}.`;
   const pdfBox = P.pdf ?`<div class="cpdf"><span class="cpdf-i">${ic('file')}</span><div class="cpdf-t"><b>المنهج كامل <bdi>PDF</bdi></b><p>${pdfDesc}</p>${P.pdfSize ? `<div class="cpdf-m">${P.pdfSize.split('·').map(x => `<span>${bidi(x.trim())}</span>`).join('')}</div>` : ''}</div><div class="cpdf-a">${pdfA('btn btn-red sm', 'افتح المنهج')}${pdfA('btn btn-ghost sm', 'حمّله', true)}</div></div>` : '';
-  const currT = c.stages ? `الـ ${c.stages.length} مرحلة بالتفصيل` : c.id === 'devops-workshop' ? 'الـ 25 مشروع بالتفصيل' : 'المنهج';
-  const currH = !c.stages ? currT : c.weeks ? `المنهج: ${weeksT(c.weeks)} من الصفر للإنترفيو` : `المنهج: ${c.stages.length} ${c.stages.length >= 3 && c.stages.length <= 10 ? 'مراحل' : 'مرحلة'}${c.lectures ? ` و ${c.lectures} محاضرة` : ''}`;
+  const stagesW = n => n >= 3 && n <= 10 ? 'مراحل' : 'مرحلة';
+  const currT = staged ? `الـ ${sp.length} مشروع على ${c.stages.length} ${stagesW(c.stages.length)}` : c.stages ? `الـ ${c.stages.length} ${stagesW(c.stages.length)} بالتفصيل` : c.id === 'devops-workshop' ? 'الـ 25 مشروع بالتفصيل' : 'المنهج';
+  const currH = staged ? `المنهج: ${sp.length} مشروع في ${c.stages.length} ${stagesW(c.stages.length)}` : !c.stages ? currT : c.weeks ? `المنهج: ${weeksT(c.weeks)} من الصفر للإنترفيو` : `المنهج: ${c.stages.length} ${c.stages.length >= 3 && c.stages.length <= 10 ? 'مراحل' : 'مرحلة'}${c.lectures ? ` و ${c.lectures} محاضرة` : ''}`;
   const curr = `${head('h-curr', currH)}
     ${sum ? `<div class="csum">${sum.map(([n, t]) => `<span><b>${n}</b>${t}</span>`).join('')}</div>` : ''}
     ${pdfBox}${week}
@@ -676,7 +697,7 @@ function detail(c) {
 
   /* --- pricing: live or recorded, returning-student discount --- */
   const co0 = nx || started[0] || {};
-  const liveInc = ['محاضرات لايف + Hands-on', 'Mentor Labs مباشرة'].concat(co0.perks || [], P.recorded ? ['الإنترفيو النهائي', 'الشهادة الموثقة'] : []);
+  const liveInc = ['محاضرات لايف + Hands-on', 'Mentor Labs مباشرة'].concat(co0.perks || [], P.recorded && P.recorded.inc ? ['الإنترفيو النهائي', 'الشهادة الموثقة'] : []);
   const price = s.price ? `${head('h-price', 'اختار طريقة اشتراكك', 'السعر شامل كل حاجة في البرنامج، ومفيش أي مصاريف مخفية.')}
     <div class="popt">
      <button type="button" class="po on" data-opt="live"><span class="po-b">الأكتر حجزًا</span><b>${ic('users')}لايف مع الدفعة</b><small>${nx ? `Cycle ${esc(nx.cyc)} · ${longD(nx.d)}` : started.length ? `Cycle ${esc(started[0].cyc)} · الاشتراك متاح` : 'مع أقرب دفعة'}</small><ul>${liveInc.map(x => `<li>${ic('check')}<span>${bidi(x)}</span></li>`).join('')}</ul><strong>${egp(s.price)}</strong><em>${esc(payLine(s.price))}</em></button>

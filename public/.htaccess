@@ -5,6 +5,15 @@
 
     RewriteEngine On
 
+    # Send seniorsteps.net to www (one hop, straight to HTTPS)
+    RewriteCond %{HTTP_HOST} ^seniorsteps\.net$ [NC]
+    RewriteRule ^ https://www.seniorsteps.net%{REQUEST_URI} [L,R=301]
+
+    # Redirect HTTP to HTTPS on the live site only (local http://localhost stays as it is)
+    RewriteCond %{HTTP_HOST} seniorsteps\.net$ [NC]
+    RewriteCond %{HTTPS} off
+    RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
@@ -22,4 +31,10 @@
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
+</IfModule>
+
+# Force all insecure requests to load via HTTPS (live site only)
+SetEnvIfNoCase Host "seniorsteps\.net$" SENIOR_LIVE
+<IfModule mod_headers.c>
+    Header always set Content-Security-Policy "upgrade-insecure-requests" env=SENIOR_LIVE
 </IfModule>

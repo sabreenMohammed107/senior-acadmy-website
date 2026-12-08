@@ -10,6 +10,9 @@ use App\Models\CourseModule;
 
 class CourseModuleResource extends Resource
 {
+    /** Kinds of project (the DevOps Workshop's stages mix the three). */
+    public const KINDS = ['lecture' => 'محاضرة Live', 'recorded' => 'مشروع مسجل', 'case_study' => 'Case Study'];
+
     public static string $model = CourseModule::class;
 
     public static string $slug = 'course-modules';
@@ -38,6 +41,7 @@ class CourseModuleResource extends Resource
             Field::text('title', 'العنوان')->required()->wide(),
             Field::textarea('body', 'الشرح', 3),
             Field::textarea('lab', 'الـ Lab', 2),
+            Field::select('kind', 'نوع المشروع', self::KINDS)->help('لمشاريع الـ DevOps Workshop: بيظهر كـ tag جنب اسم المشروع في المرحلة.'),
             Field::number('sort_order', 'الترتيب')->default(0),
         ];
     }
@@ -46,6 +50,7 @@ class CourseModuleResource extends Resource
     {
         return [
             Column::make('title', 'العنوان'),
+            Column::make('kind', 'النوع')->badge(self::KINDS),
             Column::make('body', 'الشرح')->limit(60),
             Column::make('course.title', 'الكورس'),
             Column::make('sort_order', 'الترتيب'),
