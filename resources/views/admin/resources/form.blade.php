@@ -111,6 +111,8 @@
               class="space-y-6">
             @csrf
             @if ($editing) @method('PUT') @endif
+            {{-- What each field held when this page opened; saving over a change made since then is refused. --}}
+            @if (! empty($versions)) <input type="hidden" name="_versions" value="{{ $versions }}"> @endif
             @if (request('return')) <input type="hidden" name="_return" value="{{ request('return') }}"> @endif
 
             @foreach ($sections as $section => $fields)

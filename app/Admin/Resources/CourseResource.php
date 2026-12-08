@@ -77,7 +77,7 @@ class CourseResource extends Resource
             Field::textarea('gift_text', 'هدية الحجز', 2),
             Field::textarea('company_text', 'ملاحظة الشركات', 2),
             Field::lines('page_outcomes', 'هتطلع قادر على إيه (القايمة الكبيرة في أول صفحة الكورس)')
-                ->help('كل نقطة في سطر. بتظهر تحت عنوان "هتطلع قادر على إيه" في أول صفحة الكورس.'),
+                ->help('كل نقطة في سطر. بتظهر تحت عنوان "هتطلع قادر تعمل على إيه؟" في أول صفحة الكورس.'),
             Field::lines('page_positions', 'الوظايف المستهدفة (صفحة الكورس)')->ltr(),
             Field::json('recorded_info', 'التسجيلات', 4)->help('{"inc": [...], "upgrade": "..."}'),
             Field::tuple('next_steps', 'الخطوة الجاية', [

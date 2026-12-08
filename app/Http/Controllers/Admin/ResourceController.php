@@ -78,6 +78,7 @@ class ResourceController extends Controller
             'r' => $r, 'record' => $record, 'defaults' => [], 'tab' => $tab,
             'back' => $this->back($request, $r, $record),
             'copyFrom' => $tab ? [] : $this->copyFromOptions($r, $record->getKey()),
+            'versions' => $tab ? null : $this->encodeVersions($this->versions($r, $record)),
         ]);
     }
 
@@ -85,6 +86,16 @@ class ResourceController extends Controller
     {
         $r = Registry::find($resource);
         $record = $r::$model::findOrFail($id);
+
+        // Fields someone changed since this form was opened would be overwritten with what the form showed.
+        $stale = $this->staleFields($request, $r, $record);
+        if ($stale) {
+            return back()
+                ->withInput($request->except([...collect($stale)->map->inputName()->all(), '_versions', '_token', '_method']))
+                ->with('error', 'الحقول دي اتعدّلت من مكان تاني بعد ما فتحت الصفحة: '.collect($stale)->pluck('label')->join('، ')
+                    .'. محفظناش عشان ما نمسحش التعديل ده، وحطّينا آخر قيمة ليهم في الفورم وسيبنا باقي تعديلاتك زي ما هي. راجعهم ودوس حفظ تاني.');
+        }
+
         $this->save($request, $r, $record);
 
         return $this->afterSave($request, $r, $record, 'اتحفظت التعديلات.');
@@ -226,6 +237,45 @@ class ResourceController extends Controller
 
         return $query->get()
             ->mapWithKeys(fn ($p) => [$p->getKey() => $parent::title($p).' ('.$counts[$p->getKey()].')'])->all();
+    }
+
+    /**
+     * A fingerprint of each field's stored value, as the form shows it.
+     *
+     * @param  class-string<resource>  $r
+     * @return array<string, string>
+     */
+    protected function versions(string $r, Model $record): array
+    {
+        return collect($r::fields())
+            ->mapWithKeys(fn (Field $f) => [$f->name => md5(json_encode($f->formValue($record), JSON_UNESCAPED_UNICODE))])
+            ->all();
+    }
+
+    protected function encodeVersions(array $versions): string
+    {
+        return base64_encode(json_encode($versions));
+    }
+
+    /**
+     * The fields whose stored value changed after the form was opened. A form opened before
+     * this check existed sends no fingerprints and is saved as before.
+     *
+     * @param  class-string<resource>  $r
+     * @return list<Field>
+     */
+    protected function staleFields(Request $request, string $r, Model $record): array
+    {
+        $opened = json_decode((string) base64_decode((string) $request->input('_versions'), true), true);
+        if (! is_array($opened)) {
+            return [];
+        }
+        $now = $this->versions($r, $record);
+
+        return array_values(array_filter(
+            $r::fields(),
+            fn (Field $f) => isset($opened[$f->name]) && $opened[$f->name] !== $now[$f->name],
+        ));
     }
 
     /** @param class-string<resource> $r */

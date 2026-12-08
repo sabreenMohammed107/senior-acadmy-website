@@ -624,7 +624,7 @@ function detail(c) {
   </div></section>`;
 
   /* --- overview: outcomes, what's included, prerequisites, jobs --- */
-  const over = (P.outcomes ? `${head('h-out', 'هتطلع قادر على إيه')}<ul class="outc">${P.outcomes.map(o => `<li>${ic('check')}<span>${bidi(o)}</span></li>`).join('')}</ul>` : '')
+  const over = (P.outcomes ? `${head('h-out', 'هتطلع قادر تعمل على إيه؟')}<ul class="outc">${P.outcomes.map(o => `<li>${ic('check')}<span>${bidi(o)}</span></li>`).join('')}</ul>` : '')
     + (c.included || c.roadmap || c.levels || c.prereq || c.audience || c.positions || c.outcomes ? `<div style="margin-top:${P.outcomes ? '28px' : '0'}">${extras(c)}</div>` : '')
     + (P.positions ? `<div class="cjobs"><h4>${ic('briefcase')}الوظايف اللي الدبلومة بتأهلك ليها</h4><div class="tools">${P.positions.map(p => `<span>${esc(p)}</span>`).join('')}</div>${P.salary ? `<p class="csal">${ic('card')}<span><b>رينج المرتبات:</b> ${bidi(P.salary)}</span></p>` : ''}<a class="clink" href="/jobs">شوف الوظايف المتاحة دلوقتي ${ic('arrow')}</a></div>` : '');
 
