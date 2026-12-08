@@ -175,7 +175,8 @@
 .sa-st:hover{transform:translateY(-3px);box-shadow:0 14px 32px rgba(18,18,18,.1);color:#1e1e1e}
 .sa-st .hd{display:flex;gap:14px;align-items:flex-start;padding:18px 20px}
 .sa-st .n{flex:0 0 40px;height:40px;border-radius:50%;background:#a50000;color:#fff;display:grid;place-items:center;font-weight:900;font-size:15px}
-.sa-st .who{flex:1 1 auto;min-width:0;direction:ltr;text-align:right}
+.sa-st .who{flex:1 1 auto;min-width:0;text-align:right}
+.sa-st .who b,.sa-st .who span,.sa-st .was{unicode-bidi:plaintext}
 .sa-st .who b{display:block;font-size:18px;font-weight:900;line-height:1.4}
 .sa-st .who span{display:block;color:#5c5c5c;font-size:14px;font-weight:600;line-height:1.5}
 .sa-st .co{flex:0 0 auto;max-width:45%;padding:6px 12px;border-radius:10px;background:#121212;color:#fff;font-size:13px;font-weight:800;text-align:center;direction:ltr}
@@ -183,34 +184,17 @@
 .sa-st .shot img{max-width:100%;max-height:100%;object-fit:contain;display:block}
 .sa-st .ft{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;font-size:13px;color:#5c5c5c}
 .sa-st .ft b{color:#a50000;font-weight:800}
+.sa-st.draft:hover{transform:none;box-shadow:none}
+.sa-st .shot.dr{border:1.5px dashed #d9cfc9;background:repeating-linear-gradient(-45deg,#fbf9f6 0 12px,#f6f2ee 12px 24px);flex-direction:column;gap:8px;text-align:center;padding:16px;color:#6b6660}
+.sa-st .shot.dr b{font-size:13px;font-weight:900;color:#a50000;letter-spacing:.5px}
+.sa-st .shot.dr span{font-size:14px;font-weight:700;line-height:1.7}
+.sa-st .was{margin:0 20px 2px;font-size:13px;color:#9a9a9a;text-align:right}
+.sa-st .was s{color:#9a9a9a}
+.sa-st .was em{font-style:normal;display:inline-block;margin-right:6px;padding:1px 8px;border-radius:99px;background:#121212;color:#fff;font-size:11px;font-weight:700}
+.sa-sts.folded .sa-st:nth-child(n+13){display:none}
 .sa-sts-h{margin:clamp(48px,6vw,72px) 0 24px;display:flex;flex-wrap:wrap;gap:12px 32px;align-items:flex-end;justify-content:space-between}
 .sa-sts-h h3{font-size:clamp(26px,3vw,36px);font-weight:900;margin-top:10px}
 .sa-sts-h p{max-width:520px;font-size:16px;line-height:1.9;color:#5c5c5c}
-
-/* HONOR ROLL */
-.sa-roll-w{margin-top:clamp(48px,6vw,72px)}
-.sa-roll-h{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:flex-end;justify-content:space-between;margin-bottom:24px}
-.sa-roll-h h3{font-size:clamp(26px,3vw,36px);font-weight:900;margin-top:10px}
-.sa-roll-h p{max-width:520px;font-size:16px;line-height:1.9;color:#5c5c5c}
-.sa-roll{border:1px solid #e2dfd8;border-radius:18px;overflow:hidden;background:#fff}
-.sa-roll table{width:100%;border-collapse:collapse;font-size:15px}
-.sa-roll th{background:#121212;color:#fff;font-weight:800;text-align:right;padding:14px 18px}
-.sa-roll td{padding:14px 18px;border-top:1px solid #eceae6;vertical-align:top}
-.sa-roll td:first-child{color:#9a9a9a;font-weight:800;width:48px}
-.sa-roll td b{font-weight:800}
-.sa-roll tr.top{background:#fbf1f0}
-.sa-roll tr.top .co{color:#a50000;font-weight:900}
-.sa-roll .co{font-weight:800}
-.sa-roll s{display:block;margin-top:4px;color:#9a9a9a;font-size:13px}
-.sa-roll .moved{display:inline-block;margin-top:6px;padding:2px 10px;border-radius:99px;background:#121212;color:#fff;font-size:12px;font-weight:700}
-.sa-roll-f{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-between;margin-top:14px;font-size:14px;color:#5c5c5c}
-.sa-roll-f i{display:inline-block;width:14px;height:14px;border-radius:4px;background:#fbf1f0;border:1px solid #e9cfcc;vertical-align:-2px;margin-left:6px}
-@media(max-width:700px){
- .sa-roll thead{display:none}
- .sa-roll tr{display:grid;grid-template-columns:36px 1fr;padding:14px 16px;border-top:1px solid #eceae6}
- .sa-roll td{border:0;padding:2px 0}
- .sa-roll td:first-child{grid-row:span 3}
-}
 
 /* VERIFIED FEEDBACK */
 .sa-qs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:20px}
@@ -279,7 +263,6 @@
     // Only trainers with a name and a photo get a card; rows still waiting for their data stay hidden.
     $team = $trainers->where('is_lead', false)->filter(fn ($t) => $t->image && $t->name);
     $hti = $partners->first();
-    $hires = setting('about.hires', []);
     $quotes = setting('about.quotes', []);
     $polls = setting('about.polls', []);
     $certs = setting('about.certs', []);
@@ -469,47 +452,34 @@
 @if ($stories->isNotEmpty())
  <div id="stories">
   <div class="sa-sts-h">
-   <div><p class="sa-eb">من LinkedIn مباشرة</p><h3>{{ $stories->count() }} قصة نجاح، وجنب كل واحدة الإثبات</h3></div>
-   <p>كل قصة معاها الـ screenshot بتاع LinkedIn اللي فيه الوظيفة والشركة. دوس على أي كارت وهيفتحلك الصورة كاملة.</p>
+   <div><p class="sa-eb">قصص نجاح</p><h3>{{ $stories->count() }} خريج… من القاعة لأول شغل</h3></div>
+   <p>الكارت اللي فيه screenshot بيفتح الإثبات من LinkedIn كامل. والكارت المكتوب عليه "مسودة" اسمه في جدول التعيينات الرسمي، والـ screenshot بتاعه بيتجهّز.</p>
   </div>
-  <div class="sa-sts">
+  <div @class(['sa-sts', 'folded' => $stories->count() > 12]) id="sts">
 @foreach ($stories as $s)
-   <a class="sa-st" href="{{ media_url($s->proof) }}" target="_blank" rel="noopener">
+@php $tag = $s->proof ? 'a' : 'div'; @endphp
+   <{{ $tag }} @class(['sa-st', 'draft' => ! $s->proof]) @if ($s->proof) href="{{ media_url($s->proof) }}" target="_blank" rel="noopener" @endif>
     <div class="hd">
      <span class="n" aria-hidden="true">{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
-     <div class="who"><b>{{ $s->name ?: 'خريج من سينيور' }}</b><span>{{ $s->title }}</span></div>
+     <div class="who"><b>{{ $s->name ?: 'خريج من سينيور' }}</b><span dir="ltr">{{ $s->title }}</span></div>
      <span class="co">{{ $s->company }}</span>
     </div>
+@if ($s->before)
+    <p class="was"><s dir="ltr">{{ $s->before }}</s><em>اتنقل لشغل جديد</em></p>
+@endif
+@if ($s->proof)
     <div class="shot"><img src="{{ media_url($s->proof) }}" alt="إثبات: {{ $s->name }} · {{ $s->title }} في {{ $s->company }}" loading="lazy"></div>
     <div class="ft"><span>LinkedIn</span><b>شوف الإثبات ↗</b></div>
-   </a>
-@endforeach
-  </div>
- </div>
+@else
+    <div class="shot dr"><b>مسودة</b><span>الـ screenshot من LinkedIn بيتجهّز</span></div>
+    <div class="ft"><span>من جدول التعيينات الرسمي · ديسمبر 2026</span></div>
 @endif
-
-@if ($hires)
- <div class="sa-roll-w" id="honor-roll">
-  <div class="sa-roll-h">
-   <div><p class="sa-eb">{{ setting('about.hires_eyebrow') }}</p><h3>{{ setting('about.hires_title') }}</h3></div>
-   <p>{{ setting('about.hires_text') }}</p>
-  </div>
-  <div class="sa-roll">
-   <table>
-    <thead><tr><th>#</th><th>الاسم</th><th>الوظيفة</th><th>الشركة</th></tr></thead>
-    <tbody>
-@foreach ($hires as $h)
-     <tr @class(['top' => ! empty($h['top'])])>
-      <td>{{ $loop->iteration }}</td>
-      <td><b>{{ $h['name'] ?? '' }}</b></td>
-      <td dir="ltr" style="text-align:right">{{ $h['role'] ?? '' }}</td>
-      <td><span class="co" dir="ltr">{{ $h['company'] ?? '' }}</span>@if (! empty($h['before']))<s dir="ltr" style="text-align:right">{{ $h['before'] }}</s><span class="moved">اتنقل لشغل جديد</span>@endif</td>
-     </tr>
+   </{{ $tag }}>
 @endforeach
-    </tbody>
-   </table>
   </div>
-  <div class="sa-roll-f"><span><i aria-hidden="true"></i>أبرز جهات التوظيف · والمشطوب هو الشغل اللي كان فيه قبل ما يتنقل</span><span>{{ setting('about.hires_updated') }}</span></div>
+@if ($stories->count() > 12)
+  <div class="sa-more"><button type="button" id="sts-more" aria-controls="sts" aria-expanded="false">اعرض كل القصص ({{ $stories->count() }})</button></div>
+@endif
  </div>
 @endif
 </div></section>
@@ -594,4 +564,17 @@ if (more) more.addEventListener('click', () => {
 }
 </script>
 @endverbatim
+@endpush
+
+@push('scripts')
+<script>
+{
+/* success stories: the first 12 show, the button opens the rest */
+const more = document.getElementById('sts-more');
+if (more) more.addEventListener('click', () => {
+  document.getElementById('sts').classList.remove('folded');
+  more.parentElement.remove();
+});
+}
+</script>
 @endpush

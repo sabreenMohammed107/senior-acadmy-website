@@ -58,7 +58,7 @@ class PageController extends Controller
             'trainers' => $c->models(Trainer::class, 'about.trainers', fn () => Trainer::where('is_active', true)->orderBy('sort_order')->get()),
             'pastTrainers' => $c->models(PastTrainer::class, 'about.past_trainers', fn () => PastTrainer::where('is_active', true)->orderBy('sort_order')->get()),
             'stories' => $c->models(SuccessStory::class, 'about.stories', fn () => SuccessStory::where('is_published', true)
-                ->whereNotNull('proof')->orderBy('sort_order')->get()),
+                ->orderByRaw('proof is null')->orderBy('sort_order')->get()),
             'partners' => $c->models(Partner::class, 'about.partners', fn () => Partner::where('is_active', true)->orderBy('sort_order')->get()),
             'gallery' => $c->models(GalleryItem::class, 'about.gallery', fn () => GalleryItem::where('is_active', true)
                 ->whereHas('album', fn ($q) => $q->where('collection', 'about'))->orderBy('sort_order')->get()),

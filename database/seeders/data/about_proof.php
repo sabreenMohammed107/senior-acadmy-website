@@ -1,51 +1,16 @@
 <?php
 
 /*
- * "من نحن" content that comes with proof: the honor roll from the official hires table (December 2026),
- * public feedback with its screenshot, polls and certificates. Screenshots live in public/assets/proof/.
+ * "من نحن" content that comes with proof: public feedback with its screenshot, polls and certificates. Screenshots live in public/assets/proof/.
  * Used by SettingsSeeder, GallerySeeder and the 2026_12_14 migration. Source notes: docs/about-page-proof-analysis.md.
  */
-
-$hires = [
-    ['أحمد خالد أبوبكر', 'Infrastructure Engineer', 'ACROW Formwork Technology', '', ''],
-    ['احمد محمد جلال سليم', 'Software Engineer | DevOps', 'Qualidev', '', ''],
-    ['أحمد محمد قاسم', 'Data Analyst', 'Sakr Group', '', ''],
-    ['أحمد هانى فتحى حجى', 'Mid-Level Product Technical Assistant', 'Huawei', '', '1'],
-    ['إسراء شعبان', 'DevOps Engineer', 'Tactful', '', '1'],
-    ['بسنت محيي', 'Mid-Level Product Technical Assistant', 'Huawei', '', '1'],
-    ['حسن محمد محمد خميس', 'ITSM Specialist', 'Fingerprint Consultancy', '', ''],
-    ['علي نور الدين وزير', 'DevOps and Platform Engineer', 'Egyptian Exchange (EGX)', 'Afaq RGB · DevOps Engineer ← Mindware · Platform Engineer', ''],
-    ['علياء أسامة', 'Web Developer', 'Codk', '', ''],
-    ['عمر حسن على', 'Technical Support Engineer', 'Microsoft', 'Huawei · Mid-Level Product Technical Assistant', '1'],
-    ['عمرو عادل أحمد', 'Software Engineer', 'Main Telecom', '', ''],
-    ['عمرو محمد السيد فودة', 'DevOps Engineer', 'Tuba طوبى', '', ''],
-    ['عمرو محمد الهادي', 'Infrastructure Engineer', 'eSky IT', '', ''],
-    ['فاطمة محمد عبد الوهاب', 'Technical Support Engineer', 'Huawei', '', '1'],
-    ['كريم مجدي احمد', 'Technical Product Owner', 'Azmuit', '', ''],
-    ['ليلى أيمن', 'Software Engineer', 'IBM', '', '1'],
-    ['محمد أبو سعدة', 'DevOps Engineer', 'Obelion Ai', '', ''],
-    ['محمد السيد حسين ابراهيم', 'System Engineer', 'Linux-Plus Information Systems', '', '1'],
-    ['محمد خالد احمد رامي', 'HPC System Engineer', 'PC Link', '', ''],
-    ['محمد سيد بدوي', 'Cloud Administrator', 'Main Telecom', '', ''],
-    ['محمد عبدالستار احمد', 'SRE Engineer', 'Suez Canal Bank', '', '1'],
-    ['محمود محمد سعيد احمد', 'DevOps Engineer', 'Suez Canal Bank', '', '1'],
-    ['معاذ عبد الكريم فراج', 'DevOps Engineer', 'Helwan National University', 'SKY DATA Integrated Solutions · Cloud Engineer Intern', ''],
-    ['ناردين حشمت عجيب رياض', 'DevOps Engineer (Remote – Canada)', 'SalamDev', 'BSS Connects · Technical Support Engineer', '1'],
-];
 
 $oldCompanies = ['Vodafone', 'Orange', 'Etisalat', 'WE', 'Huawei', 'Microsoft', 'IBM', 'Ericsson', 'Nokia', 'Valeo', 'Raya', 'البنك الأهلي المصري'];
 $oldAlumniText = '8 من كل 10 متدربين عندنا النهارده شغالين فعلًا: في شركات اتصالات وبنوك وتكنولوجيا وبترول، جوه مصر وبراها.';
 
 return [
-    'hires' => $hires,
-
     // [key, value, type, label]: new "about" settings.
     'settings' => [
-        ['hires_eyebrow', 'لوحة الشرف', 'text', 'لوحة الشرف: العنوان الصغير'],
-        ['hires_title', 'اتعيّنوا خلال 9 شهور من بعد الدبلومة', 'text', 'لوحة الشرف: العنوان'],
-        ['hires_text', 'متدربين دبلومة DevOps Engineer، والوظيفة دي أول شغل ليهم بعد الدبلومة. وكل ما حد فيهم يتنقل لشغل أحسن، بنحدّث الجدول.', 'textarea', 'لوحة الشرف: الوصف'],
-        ['hires_updated', 'آخر تحديث: ديسمبر 2026', 'text', 'لوحة الشرف: تاريخ التحديث'],
-        ['hires', array_map(fn ($h) => array_combine(['name', 'role', 'company', 'before', 'top'], $h), $hires), 'json', 'لوحة الشرف: الخريجين (top = 1 لأبرز جهات التوظيف)'],
         ['proof_eyebrow', 'مش كلامنا… كلامهم', 'text', 'الآراء: العنوان الصغير'],
         ['proof_title', 'آراء منشورة علني، وجنب كل رأي الأصل بتاعه', 'text', 'الآراء: العنوان'],
         ['proof_text', 'كل رأي هنا اتكتب علني على LinkedIn أو في جروب DevOps Egypt على Facebook. دوس على "شوف الأصل" وهتلاقي الـ screenshot زي ما هو.', 'textarea', 'الآراء: الوصف'],
