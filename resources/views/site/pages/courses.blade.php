@@ -674,9 +674,11 @@ function detail(c) {
       <div class="pjt">${solo.tools.map(t => `<span>${esc(t)}</span>`).join('')}</div>
     </article>`
     + (P.gradProjects && P.gradProjects.length ? `<h3 class="blockh">مشاريع من خريجينا</h3><div class="cgp">${P.gradProjects.map(g => `<a href="${esc(g.url)}" target="_blank" rel="noopener">${g.img ? `<img src="${esc(g.img)}" alt="" loading="lazy">` : ''}<b dir="ltr">${esc(g.t)}</b><small>${esc(g.name)} · GitHub ${ic('arrow')}</small></a>`).join('')}</div>` : '')
+  /* a course with no projects, graduates' projects or graduation project has no projects section */
+  : !(c.projects || (P.gradProjects && P.gradProjects.length) || c.project) ? ''
   : (c.projects ? `${projHead}<div class="projs in c2">${c.projects.map((p, i) => `<article class="pj${i === c.projects.length - 1 ? ' special' : ''}"><span class="pjn">${String(i + 1).padStart(2, '0')}</span><span class="pji">${ic(p.ic)}</span><small>${esc(p.type)}</small><h4 dir="ltr">${esc(p.t)}</h4><p>${bidi(p.d)}</p><div class="pjt">${p.tools.map(t => `<span>${esc(t)}</span>`).join('')}</div></article>`).join('')}</div>` : head('h-proj', 'مشروع التخرج'))
     + (P.gradProjects && P.gradProjects.length ? `<h3 class="blockh">مشاريع من خريجينا</h3><div class="cgp">${P.gradProjects.map(g => `<a href="${esc(g.url)}" target="_blank" rel="noopener">${g.img ? `<img src="${esc(g.img)}" alt="" loading="lazy">` : ''}<b dir="ltr">${esc(g.t)}</b><small>${esc(g.name)} · GitHub ${ic('arrow')}</small></a>`).join('')}</div>` : '')
-    + `<div class="proj" style="margin-top:18px">${ic('rocket')}<div><b style="font-size:18px">${bidi(c.project)}</b><p style="color:#bbb;margin-top:6px">بتسلّمه على GitHub وبتعرضه قدام لجنة، وده اللي بتتكلم عنه في الإنترفيو.</p></div></div>`;
+    + (c.project ? `<div class="proj" style="margin-top:18px">${ic('rocket')}<div><b style="font-size:18px">${bidi(c.project)}</b><p style="color:#bbb;margin-top:6px">بتسلّمه على GitHub وبتعرضه قدام لجنة، وده اللي بتتكلم عنه في الإنترفيو.</p></div></div>` : '');
 
   /* --- reviews, success stories, companies --- */
   const tr = RV[c.id] || [], mine = x => x.course ? x.course === c.id : tr.includes(x.track);
@@ -690,9 +692,9 @@ function detail(c) {
   /* --- groups: running now + upcoming open for booking --- */
   const runN = RUN[c.id] ? S.running.filter(r => r.startsWith(RUN[c.id])) : [];
   const gCard = co => { const [y, m, d] = co.d.split('-'); return `<div class="dco"><div class="d"><b>${+d}</b><small>${MO[m - 1]} ${y}</small></div><div><div class="t"><span class="cy" dir="ltr">Cycle ${esc(co.cyc)}</span><span class="st${co.live ? ' go' : ''}">${co.live ? 'بدأت · الاشتراك متاح' : 'متاح للحجز'}</span>${!co.live && daysTo(co.d) > 0 ? `<span class="cdays">باقي ${daysTo(co.d)} يوم</span>` : ''}</div><p><b>${esc(co.day)} · ${esc(co.time)}</b></p><p>${esc(co.mode)} · ${esc(co.by)}${co.seats ? ' · ' + esc(co.seats) : ''}</p></div><button type="button" class="btn btn-red sm" data-cyc="${esc(co.cyc)}" data-track="book_click" data-label="Cycle ${esc(co.cyc)}">احجز في الدفعة دي</button></div>`; };
-  const groups = `${head('h-groups', 'الجروبات: الشغالة دلوقتي والجاية', 'اختار الدفعة اللي مواعيدها تناسبك، أو ابدأ فورًا بالتسجيلات.')}
+  const groups = `${head('h-groups', 'الجروبات اللى شغالة دلوقتي واللى جاية', 'اختار الدفعة اللي مواعيدها تناسبك، أو ابدأ فورًا بالتسجيلات.')}
     ${runN.length || started.length ? `<div class="crun"><h4><i></i>شغالة دلوقتي</h4><div>${runN.map(r => `<span dir="ltr">${esc(r.replace(/^.*·\s*/, ''))}</span>`).join('')}</div>${started.length ? `<p>الاشتراك لسه متاح في ${started.map(x => `<bdi>Cycle ${esc(x.cyc)}</bdi>`).join(' و ')}، والمحاضرات اللي فاتت متسجلة.</p>` : ''}</div>` : ''}
-    <h3 class="blockh">الجروبات الجاية · متاحة للحجز</h3>
+    <h3 class="blockh">الجروبات اللى جاية · متاحة للحجز</h3>
     ${up.length || started.length ? `<div class="dco-l">${up.concat(started).map(gCard).join('')}</div>` : schedBlock(c, s)}`;
 
   /* --- pricing: live or recorded, returning-student discount --- */
