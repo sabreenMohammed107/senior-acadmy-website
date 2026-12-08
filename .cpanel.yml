@@ -1,0 +1,6 @@
+# cPanel Git Version Control: "Deploy HEAD Commit" runs these tasks.
+# The deploy itself is in deploy/cpanel-deploy.sh; see DEPLOY.md.
+---
+deployment:
+  tasks:
+    - /bin/bash /home/greeebyw/repositories/senior-acadmy-website/deploy/cpanel-deploy.sh
