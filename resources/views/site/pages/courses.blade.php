@@ -17,13 +17,13 @@
 .mods summary .en{direction:ltr;min-width:0}
 .mods summary .wk{white-space:normal;text-align:end;max-width:45%}
 .mods details[open] summary .n{background:var(--red);color:#fff}
-.mods details p{padding:0 18px 18px 66px;color:var(--gray)}
-/* the curriculum, tools, jobs and English lists are written in English, so they read left to right */
-.mods details,.phase{direction:ltr}
+.mods details p{padding:0 66px 18px 18px;color:var(--gray)}
+/* the curriculum, tools, jobs and English lists are written in English, so they read left to right; the Arabic FAQ (.cfaq) stays right to left */
+.mods:not(.cfaq) details,.phase{direction:ltr}
+.mods:not(.cfaq) details p{padding:0 18px 18px 66px}
 .mods .sblk p,.phase b,.phase small{text-align:left}
 .mods .sblk p{padding:0}
 .mods .lab{padding:0 18px 18px 66px}
-.two>div[dir=ltr] h4{letter-spacing:0}
 .tools{display:flex;flex-wrap:wrap;gap:8px;direction:ltr}
 .tools span{direction:ltr;padding:6px 14px;border-radius:8px;background:var(--black);color:#fff;font:600 14px var(--mono)}
 .blockt{font-size:24px;font-weight:800;margin:40px 0 16px}
@@ -500,9 +500,9 @@ function extras(c) {
   if (c.roadmap) h += `<h2 class="blockt" style="margin-top:0">الـ 10 مراحل: من Associate لـ Professional</h2><div class="rmap">${c.roadmap.map(r => `<span>${esc(r)}</span>`).join('')}</div>`;
   if (c.levels) h += `<h2 class="blockt" style="margin-top:0">3 مستويات Red Hat OpenShift</h2><div class="lvls">${c.levels.map(l => `<div><code>${esc(l.code)}</code><b>${esc(l.t)}</b><p>${esc(l.d)}</p></div>`).join('')}</div>`;
   const boxes = [[c.prereq, 'المتطلبات المسبقة · Prerequisite'], [c.audience, 'مين يحضر · Target Audience'], [c.positions, 'الوظائف المستهدفة · Target Positions'], [c.outcomes, 'هتطلع قادر على · Course Outcomes']].filter(x => x[0]);
-  /* a box whose points are all English reads left to right, its English title first */
+  /* a box whose points are all English lists them left to right; its title stays right to left */
   const en = a => !a.some(x => /[؀-ۿ]/.test(x));
-  if (boxes.length) h += `<div class="two" style="margin-top:${c.included || c.roadmap || c.levels ? '22px' : '0'}">${boxes.map(([a, t]) => en(a) ? `<div dir="ltr"><h4>${t.split(' · ').reverse().join(' · ')}</h4>${li(a)}</div>` : `<div><h4>${t}</h4>${li(a)}</div>`).join('')}</div>`;
+  if (boxes.length) h += `<div class="two" style="margin-top:${c.included || c.roadmap || c.levels ? '22px' : '0'}">${boxes.map(([a, t]) => `<div><h4>${t}</h4>${en(a) ? li(a).replace('<ul>', '<ul dir="ltr">') : li(a)}</div>`).join('')}</div>`;
   if (c.note) h += `<p class="note">${esc(c.note)}</p>`;
   return h;
 }
