@@ -683,9 +683,9 @@ function detail(c) {
   const T = D.testimonials.filter(mine), SS = D.stories.filter(mine);
   const rev = T.length || SS.length ? `${head('h-rev', 'خريجين الدبلومة بيقولوا إيه', 'آراء من طلاب خلصوا البرنامج، وأماكن شغلهم دلوقتي.')}
     ${T.length ? `<div class="crev">${T.map(UI.tCard).join('')}</div>` : ''}
+    <a class="clink" href="/testimonials">كل آراء الطلاب ${ic('arrow')}</a>
     ${SS.length ? `<h3 class="blockh">خريجينا اشتغلوا فين</h3><div class="sgrid crev-s">${SS.map(UI.storyCard).join('')}</div>` : ''}
-    ${c.id === 'devops-diploma' && D.hireCos ? `<div class="chire"><small>شركات اشتغل فيها خريجينا</small><div>${D.hireCos.map(n => `<span dir="ltr">${esc(n)}</span>`).join('')}</div></div>` : ''}
-    <a class="clink" href="/testimonials">كل آراء الطلاب ${ic('arrow')}</a>` : '';
+    ${c.id === 'devops-diploma' && D.hireCos ? `<div class="chire"><small>شركات اشتغل فيها خريجينا</small><div>${D.hireCos.map(n => `<span dir="ltr">${esc(n)}</span>`).join('')}</div></div>` : ''}` : '';
 
   /* --- groups: running now + upcoming open for booking --- */
   const runN = RUN[c.id] ? S.running.filter(r => r.startsWith(RUN[c.id])) : [];
