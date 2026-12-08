@@ -25,7 +25,7 @@ class DatabaseSeeder extends Seeder
             PartnerSeeder::class,
             CourseCategorySeeder::class,
             CourseSeeder::class,
-            AwsProStagesSeeder::class,
+            AwsProCurriculumSeeder::class,
             FaqSeeder::class,
             CohortSeeder::class,
             RecordedCourseSeeder::class,
