@@ -61,7 +61,8 @@ class CourseResource extends Resource
             Field::lines('tools', 'الأدوات')->ltr()->help('كل أداة في سطر.'),
             Field::lines('prereq', 'المتطلبات المسبقة'),
             Field::lines('audience', 'مين يحضر'),
-            Field::lines('outcomes', 'هتطلع قادر على'),
+            Field::lines('outcomes', 'هتطلع قادر على (صندوق جنب المتطلبات)')
+                ->help('بيظهر في صندوق صغير جنب "المتطلبات المسبقة" و"مين يحضر". القايمة الكبيرة اللي في أول صفحة الكورس في قسم "صفحة الكورس" تحت.'),
             Field::lines('positions', 'الوظائف المستهدفة'),
             Field::lines('roadmap', 'مراحل الـ Roadmap'),
             Field::lines('bonuses', 'المميزات'),
@@ -75,7 +76,8 @@ class CourseResource extends Resource
             Field::text('verify_id', 'رقم تحقق تجريبي')->ltr(),
             Field::textarea('gift_text', 'هدية الحجز', 2),
             Field::textarea('company_text', 'ملاحظة الشركات', 2),
-            Field::lines('page_outcomes', 'هتطلع قادر على إيه (صفحة الكورس)'),
+            Field::lines('page_outcomes', 'هتطلع قادر على إيه (القايمة الكبيرة في أول صفحة الكورس)')
+                ->help('كل نقطة في سطر. بتظهر تحت عنوان "هتطلع قادر على إيه" في أول صفحة الكورس.'),
             Field::lines('page_positions', 'الوظايف المستهدفة (صفحة الكورس)')->ltr(),
             Field::json('recorded_info', 'التسجيلات', 4)->help('{"inc": [...], "upgrade": "..."}'),
             Field::tuple('next_steps', 'الخطوة الجاية', [
