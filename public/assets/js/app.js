@@ -255,6 +255,8 @@ function toast(msg) {
    job_seeker or testimonial. extra: fields that are not inputs of the form, or a function returning them.
    done(data) runs after the server saved it. */
 function sendForm(form, type, done, extra = {}) {
+  /* a newsletter signup is a GA4 key event; label = where they subscribed (footer, jobs, jobs-feed) */
+  if (type === 'newsletter') { const then = done; done = data => { track('newsletter_signup', { label: (typeof extra === 'function' ? extra() : extra).source || '' }); if (then) then(data); else toast('تم تسجيل بياناتك'); }; }
   form.insertAdjacentHTML('beforeend', '<input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;inset-inline-start:-9999px;width:1px;height:1px">');
   wireDrops(form);
   form.addEventListener('submit', async e => {

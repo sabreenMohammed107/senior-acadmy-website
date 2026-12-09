@@ -41,8 +41,8 @@
 <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}?v={{ filemtime(public_path('assets/css/style.css')) }}">
 @stack('head')
 @php $ga4 = (string) setting('seo.ga4_id'); @endphp
-@if (preg_match('/^G-[A-Z0-9]{4,20}$/', $ga4))
-{{-- Google Analytics 4 (admin: الإعدادات ← التتبع); app.js sends its click and form events here through gtag --}}
+@if (preg_match('/^G-[A-Z0-9]{4,20}$/', $ga4) && ! app()->isLocal())
+{{-- Google Analytics 4 (admin: الإعدادات ← التتبع); app.js sends its click and form events here through gtag; never on a local dev server, so testing there stays out of the reports --}}
 <script async src="https://www.googletagmanager.com/gtag/js?id={{ $ga4 }}"></script>
 <script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', @json($ga4));</script>
 @endif
