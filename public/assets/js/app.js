@@ -268,13 +268,19 @@ function sendForm(form, type, done, extra = {}) {
     const data = Object.fromEntries(body);
     Object.entries(typeof extra === 'function' ? extra() : extra).forEach(([k, v]) => v != null && body.set(k, v));
     body.set('page', location.pathname + location.hash);
+    /* a course lead is a Meta "Lead": the server sends it too (Conversions API) with this same event_id */
+    const lead = LEAD_FORMS.includes(type) ? eventId() : null;
+    if (lead) body.set('event_id', lead);
     let msg = '';
     try {
       const res = await fetch('/forms/' + type, {
         method: 'POST', body, credentials: 'same-origin',
         headers: { Accept: 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]')?.content || '' }
       });
-      if (res.ok) { btn.disabled = false; btn.innerHTML = old; if (done) done(data); else toast('تم تسجيل بياناتك'); return; }
+      if (res.ok) {
+        if (lead) { const c = body.get('course'); meta('Lead', { content_category: type, content_ids: c && c !== 'other' ? [c] : undefined }, lead); }
+        btn.disabled = false; btn.innerHTML = old; if (done) done(data); else toast('تم تسجيل بياناتك'); return;
+      }
       const json = await res.json().catch(() => ({}));
       msg = res.status === 422 ? (Object.values(json.errors || {})[0] || [])[0] || 'راجع البيانات وجرّب تاني'
         : res.status === 429 ? 'بعت كتير ورا بعض، استنى دقيقة وجرّب تاني'
@@ -327,11 +333,32 @@ function track(name, params = {}) {
   if (typeof window.gtag === 'function') window.gtag('event', name, p);
   if (typeof window.fbq === 'function') window.fbq('trackCustom', name, p);
 }
+/* Meta standard events (the pixel is on the page only when the admin set its ID). id = the event_id the server sends too. */
+const LEAD_FORMS = ['enrollment', 'syllabus', 'call', 'waitlist'];
+const eventId = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 12));
+function meta(name, params = {}, id) {
+  if (typeof window.fbq !== 'function') return;
+  const p = Object.fromEntries(Object.entries(params).filter(([, v]) => v != null && v !== ''));
+  if (id) window.fbq('track', name, p, { eventID: id }); else window.fbq('track', name, p);
+}
+/* the course of the page: /courses/<slug> */
+const pageCourse = () => (location.pathname.match(/^\/courses\/([a-z0-9-]+)\/?$/) || [])[1] || '';
 document.addEventListener('click', e => {
   const a = e.target.closest('[data-track], a[href*="wa.me"], a[href*="wa.link"], a[href^="tel:"]');
   if (!a) return;
+  const wa = /wa\.me|wa\.link/.test(a.href || '');
   const name = a.dataset.track || (a.href.startsWith('tel:') ? 'call_click' : 'whatsapp_click');
-  track(name, { label: (a.dataset.label || a.textContent).trim().slice(0, 60) });
+  const label = (a.dataset.label || a.textContent).trim().slice(0, 60);
+  track(name, { label });
+  /* a WhatsApp link is a Meta "Contact": from the pixel and, through the server, from the Conversions API */
+  if (wa && typeof window.fbq === 'function') {
+    const id = eventId(), course = pageCourse();
+    meta('Contact', { content_category: 'whatsapp', content_ids: course ? [course] : undefined, content_name: label }, id);
+    const b = new FormData();
+    b.set('_token', document.querySelector('meta[name=csrf-token]')?.content || '');
+    b.set('event_id', id); b.set('page', location.pathname + location.hash); if (course) b.set('course', course);
+    navigator.sendBeacon && navigator.sendBeacon('/forms/contact', b);
+  }
 });
 /* fills the #schedule section (same markup on index.html and courses.html) */
 function schedule() {
@@ -476,6 +503,6 @@ function showreel(root) {
   setPP(); go(sceneAt(t)); requestAnimationFrame(tick);
 }
 
-window.UI = { courseLen, esc, ic, infinity, fmtDate, stars, avatar, initials, proofLabel, clientLogos, courseRow, storyCard, tCard, rail, modal, toast, demoForm, sendForm, showreel, schedule, today, cohortLive, egp, wa, track, MONTHS, ytId, coursePlayer, wirePlayer };
+window.UI = { courseLen, esc, ic, infinity, fmtDate, stars, avatar, initials, proofLabel, clientLogos, courseRow, storyCard, tCard, rail, modal, toast, demoForm, sendForm, showreel, schedule, today, cohortLive, egp, wa, track, meta, MONTHS, ytId, coursePlayer, wirePlayer };
 shell();
 }

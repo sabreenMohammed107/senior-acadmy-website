@@ -37,7 +37,7 @@ echo "== backup: $BACKUPS/before-$STAMP.tar.gz"
 tar -C "$REPO" -cf - \
     --exclude=./.git --exclude=./.github --exclude=./.claude --exclude=./.cpanel.yml \
     --exclude=./.env --exclude=./storage --exclude=./vendor --exclude=./node_modules \
-    --exclude=./bootstrap/cache --exclude=./tests --exclude=./docs --exclude=./tools \
+    --exclude=./bootstrap/cache --exclude=./tests --exclude=./docs --exclude=./tools --exclude=./marketing \
     --exclude=./deploy --exclude=./public . \
   | tar -C "$APP" -xf - --no-same-owner
 

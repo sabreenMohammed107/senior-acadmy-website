@@ -6,8 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Models\Course;
 use App\Models\FormSubmission;
 use App\Models\NewsletterSubscriber;
+use App\Support\MetaConversions;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 
@@ -21,6 +23,9 @@ class FormController extends Controller
     private const NAME = ['required', 'string', 'max:120'];
 
     private const CV = ['required', 'file', 'mimes:pdf,doc,docx', 'max:5120'];
+
+    /** The forms that are a lead for a course: each one is a "Lead" event for Meta (the pixel sends the same one). */
+    public const LEAD_TYPES = ['enrollment', 'syllabus', 'call', 'waitlist'];
 
     public function store(Request $request, string $type): JsonResponse
     {
@@ -58,7 +63,35 @@ class FormController extends Controller
             'ip' => $request->ip(),
         ]);
 
+        if (in_array($type, self::LEAD_TYPES, true)) {
+            app(MetaConversions::class)->send($request, 'Lead', MetaConversions::eventId($request->input('event_id')), [
+                'name' => $valid['name'] ?? null, 'email' => $valid['email'] ?? null, 'phone' => $valid['phone'] ?? null,
+            ], [
+                'content_category' => $type,
+                'content_ids' => $course ? [$course->slug] : [],
+                'content_name' => $course?->title,
+            ]);
+        }
+
         return response()->json(['ok' => true]);
+    }
+
+    /**
+     * A click on a WhatsApp link of the site, sent by the page (navigator.sendBeacon) as a "Contact" event for Meta,
+     * with the event_id the pixel used. It saves nothing.
+     */
+    public function contact(Request $request): Response
+    {
+        $slug = $request->input('course');
+        $course = is_string($slug) && preg_match('/^[a-z0-9-]{1,80}$/', $slug) ? $this->course($slug) : null;
+
+        app(MetaConversions::class)->send($request, 'Contact', MetaConversions::eventId($request->input('event_id')), [], [
+            'content_category' => 'whatsapp',
+            'content_ids' => $course ? [$course->slug] : [],
+            'content_name' => $course?->title,
+        ]);
+
+        return response()->noContent();
     }
 
     public function subscribe(Request $request): JsonResponse

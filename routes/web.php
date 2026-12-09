@@ -26,6 +26,7 @@ Route::get('sitemap.xml', SitemapController::class)->name('sitemap');
 // The site's forms post here (see sendForm in public/assets/js/app.js).
 Route::controller(FormController::class)->prefix('forms')->name('forms.')->middleware('throttle:forms')->group(function () {
     Route::post('newsletter', 'subscribe')->name('newsletter');
+    Route::post('contact', 'contact')->withoutMiddleware('throttle:forms')->middleware('throttle:clicks')->name('contact');
     Route::post('{type}', 'store')->where('type', '[a-z_]+')->name('store');
 });
 

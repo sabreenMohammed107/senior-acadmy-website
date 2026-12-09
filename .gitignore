@@ -32,3 +32,6 @@ Thumbs.db
 
 # Admin uploads
 /public/uploads
+
+# Meta ads: the HTML the designs are rendered from (marketing/meta-ads/build.py writes it)
+/marketing/meta-ads/html
