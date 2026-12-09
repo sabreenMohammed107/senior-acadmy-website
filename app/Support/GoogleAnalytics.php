@@ -31,7 +31,8 @@ class GoogleAnalytics
         'newsletter_signup' => 'اشتراك النشرة',
     ];
 
-    public const PERIODS = [7, 28, 90];
+    /** 1 = today (next to yesterday), hour by hour; GA4 reports count whole days, so there is no rolling 24 hours. */
+    public const PERIODS = [1, 7, 28, 90];
 
     protected const API = 'https://analyticsdata.googleapis.com/v1beta/properties/';
 
@@ -64,7 +65,7 @@ class GoogleAnalytics
         }
 
         try {
-            return Cache::remember("ga4.report.{$this->propertyId()}.{$days}", now()->addHour(), fn () => $this->build($days));
+            return Cache::remember("ga4.report.{$this->propertyId()}.{$days}", $days === 1 ? now()->addMinutes(10) : now()->addHour(), fn () => $this->build($days));
         } catch (Throwable $e) {
             report($e);
 
@@ -85,12 +86,13 @@ class GoogleAnalytics
         // today counts too (its numbers fill in over the day), so the site's first days show at once
         $now = ['startDate' => ($days - 1).'daysAgo', 'endDate' => 'today'];
         $before = ['startDate' => ($days * 2 - 1).'daysAgo', 'endDate' => $days.'daysAgo'];
+        $hourly = $days === 1;
         $totals = ['activeUsers', 'newUsers', 'sessions', 'screenPageViews', 'engagementRate', 'averageSessionDuration', 'keyEvents'];
 
         $first = $this->batch([
             ['dateRanges' => [$now, $before], 'metrics' => $this->metrics($totals)],
-            ['dateRanges' => [$now], 'dimensions' => [['name' => 'date']], 'metrics' => $this->metrics(['activeUsers', 'sessions']),
-                'orderBys' => [['dimension' => ['dimensionName' => 'date']]], 'limit' => 400],
+            ['dateRanges' => [$now], 'dimensions' => [['name' => $hourly ? 'hour' : 'date']], 'metrics' => $this->metrics(['activeUsers', 'sessions']),
+                'orderBys' => [['dimension' => ['dimensionName' => $hourly ? 'hour' : 'date']]], 'limit' => 400],
             ['dateRanges' => [$now], 'dimensions' => [['name' => 'sessionDefaultChannelGroup']], 'metrics' => $this->metrics(['sessions', 'activeUsers']),
                 'orderBys' => [['metric' => ['metricName' => 'sessions'], 'desc' => true]], 'limit' => 10],
             ['dateRanges' => [$now], 'dimensions' => [['name' => 'sessionSourceMedium']], 'metrics' => $this->metrics(['sessions']),
@@ -139,7 +141,8 @@ class GoogleAnalytics
             'to' => now('Africa/Cairo')->toDateString(),
             'fetched_at' => now()->toIso8601String(),
             'totals' => $sum,
-            'daily' => array_map(fn ($r) => [
+            'hourly' => $hourly,
+            'daily' => $hourly ? $this->hours($daily) : array_map(fn ($r) => [
                 'date' => substr($r['dims']['date'], 0, 4).'-'.substr($r['dims']['date'], 4, 2).'-'.substr($r['dims']['date'], 6, 2),
                 'users' => (int) $r['mets']['activeUsers'],
                 'sessions' => (int) $r['mets']['sessions'],
@@ -153,6 +156,26 @@ class GoogleAnalytics
             'newVsReturning' => $this->pairs($newVsReturning, 'newVsReturning', 'activeUsers'),
             'leads' => array_values(array_filter($leads, fn ($l) => $l['now'] || $l['before'])),
         ];
+    }
+
+    /** Today's rows as every hour from midnight to now (Cairo time, the property's zone), empty hours as 0. */
+    protected function hours(array $rows): array
+    {
+        $byHour = [];
+        foreach ($rows as $r) {
+            $byHour[(int) $r['dims']['hour']] = $r['mets'];
+        }
+
+        $out = [];
+        for ($h = 0; $h <= (int) now('Africa/Cairo')->format('G'); $h++) {
+            $out[] = [
+                'date' => sprintf('%02d:00', $h),
+                'users' => (int) ($byHour[$h]['activeUsers'] ?? 0),
+                'sessions' => (int) ($byHour[$h]['sessions'] ?? 0),
+            ];
+        }
+
+        return $out;
     }
 
     /** @return list<array{label: string, value: int|float}> */

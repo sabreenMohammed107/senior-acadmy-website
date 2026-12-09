@@ -16,14 +16,14 @@
             @foreach ($periods as $p)
                 <a href="{{ route('admin.analytics.index', ['days' => $p]) }}"
                    @class(['rounded-full border px-3 py-1 text-xs font-semibold', 'border-brand-600 bg-brand-600 text-white' => $p === $days, 'border-zinc-200 text-zinc-700 hover:border-brand-600 hover:text-brand-600' => $p !== $days])>
-                    آخر {{ $p }} يوم
+                    {{ $p === 1 ? 'النهارده' : 'آخر '.$p.' يوم' }}
                 </a>
             @endforeach
         </div>
         @if (empty($report['error']))
             <form method="post" action="{{ route('admin.analytics.refresh') }}" class="flex items-center gap-3 text-xs text-zinc-500">
                 @csrf
-                <span>من {{ $report['from'] }} لـ {{ $report['to'] }} · آخر تحديث {{ \Illuminate\Support\Carbon::parse($report['fetched_at'])->locale('ar')->diffForHumans() }}</span>
+                <span>{{ $days === 1 ? 'النهارده '.$report['to'].' (مقارنة بامبارح كله)' : 'من '.$report['from'].' لـ '.$report['to'] }} · آخر تحديث {{ \Illuminate\Support\Carbon::parse($report['fetched_at'])->locale('ar')->diffForHumans() }}</span>
                 <button class="font-semibold text-brand-600 hover:underline">تحديث الآن</button>
             </form>
         @endif
@@ -84,7 +84,7 @@
             $w = 100 / $n;
         @endphp
         <section class="card mb-6 p-5">
-            <h2 class="mb-4 font-bold">الزوار يوم بيوم</h2>
+            <h2 class="mb-4 font-bold">{{ ! empty($report['hourly']) ? 'الزوار ساعة بساعة (النهارده)' : 'الزوار يوم بيوم' }}</h2>
             @if ($daily)
                 <svg viewBox="0 0 100 40" preserveAspectRatio="none" class="h-48 w-full" role="img" aria-label="الزوار يوم بيوم">
                     @foreach ($daily as $i => $d)
@@ -96,7 +96,7 @@
                 </svg>
                 <div class="mt-2 flex justify-between text-xs text-zinc-400" dir="ltr">
                     <span>{{ $daily[0]['date'] }}</span>
-                    <span>أعلى يوم: {{ $max }} زائر</span>
+                    <span>{{ ! empty($report['hourly']) ? 'أعلى ساعة' : 'أعلى يوم' }}: {{ $max }} زائر</span>
                     <span>{{ end($daily)['date'] }}</span>
                 </div>
             @else
@@ -126,7 +126,7 @@
                             <div class="bg-white px-5 py-4">
                                 <div class="truncate text-xs text-zinc-500">{{ $l['label'] }}</div>
                                 <div class="text-xl font-extrabold">{{ $fmt($l['now']) }}</div>
-                                <div class="text-xs text-zinc-400">الفترة اللي قبلها: {{ $fmt($l['before']) }}
+                                <div class="text-xs text-zinc-400">{{ $days === 1 ? 'امبارح' : 'الفترة اللي قبلها' }}: {{ $fmt($l['before']) }}
                                     @if (! is_null($change))
                                         <span @class(['font-bold', 'text-emerald-600' => $change >= 0, 'text-red-600' => $change < 0]) dir="ltr">({{ $change >= 0 ? '+' : '' }}{{ $change }}%)</span>
                                     @endif
