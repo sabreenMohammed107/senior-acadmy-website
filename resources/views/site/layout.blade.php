@@ -1,7 +1,14 @@
 {{-- Public site layout: SEO meta from the pages table; header, footer and page widgets are drawn by app.js from window.SITE / SD / PROOF. --}}
 @php
-    $title = $page?->title ?: setting('general.site_name', 'Senior Academy');
-    $ogImage = $page?->og_image ? media_url($page->og_image) : null;
+    // $seo (optional, from the controller) overrides the pages row: a course's own page, noindex, JSON-LD (App\Support\Seo)
+    $seo ??= [];
+    $siteName = setting('general.site_name', 'Senior Academy');
+    $title = $seo['title'] ?? ($page?->title ?: $siteName);
+    $description = $seo['description'] ?? $page?->meta_description;
+    $canonical = $seo['canonical'] ?? url()->current();
+    $ogImage = $seo['image'] ?? ($page?->og_image ? media_url($page->og_image) : null);
+    $ogTitle = $seo['ogTitle'] ?? ($page?->og_title ?: $title);
+    $ogDescription = $seo['ogDescription'] ?? ($page?->og_description ?: $description);
 @endphp
 <!doctype html>
 <html lang="ar" dir="rtl" data-mode="light"><head><meta charset="utf-8"><meta name="csrf-token" content="{{ csrf_token() }}">
@@ -10,20 +17,24 @@
 <noscript><style>.loader{display:none}</style></noscript>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{{ $title }}</title>
-@if ($page?->meta_description)
-<meta name="description" content="{{ $page->meta_description }}">
+@if ($description)
+<meta name="description" content="{{ $description }}">
 @endif
-@if ($page?->og_title || $page?->og_description || $ogImage)
+@if (! empty($seo['noindex']))
+<meta name="robots" content="noindex, follow">
+@endif
+<link rel="canonical" href="{{ $canonical }}">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="{{ setting('general.site_name', 'Senior Academy') }}">
-<meta property="og:url" content="{{ url()->current() }}">
-<meta property="og:title" content="{{ $page->og_title ?: $title }}">
-@if ($page->og_description)<meta property="og:description" content="{{ $page->og_description }}">@endif
+<meta property="og:site_name" content="{{ $siteName }}">
+<meta property="og:url" content="{{ $canonical }}">
+<meta property="og:title" content="{{ $ogTitle }}">
+@if ($ogDescription)<meta property="og:description" content="{{ $ogDescription }}">@endif
 @if ($ogImage)<meta property="og:image" content="{{ $ogImage }}">@endif
-@if ($page->og_locale)<meta property="og:locale" content="{{ $page->og_locale }}">@endif
-@if ($ogImage)<meta name="twitter:card" content="summary_large_image">@endif
-@endif
-<link rel="canonical" href="{{ url()->current() }}">
+<meta property="og:locale" content="{{ $page?->og_locale ?: 'ar_EG' }}">
+<meta name="twitter:card" content="{{ $ogImage ? 'summary_large_image' : 'summary' }}">
+@foreach ($seo['schema'] ?? [] as $id => $ld)
+<script type="application/ld+json" id="{{ $id }}">{!! json_encode($ld, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
+@endforeach
 <link rel="icon" href="{{ media_url(setting('general.mark', 'assets/senior-mark.png')) }}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">

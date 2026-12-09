@@ -279,7 +279,7 @@ function route() {
   if (!j) { document.title = listTitle; return; }
   const more = J.filter(x => x !== j).sort((a, b) => (b.role === j.role) - (a.role === j.role) || b.date.localeCompare(a.date)).slice(0, 3);
   const fc = course(FIT[j.role]);
-  const fit = fc.id ? `<a class="fitl" href="/courses#${esc(fc.id)}"><span><small>اتأهل للوظيفة دي مع Senior</small><b>${esc(fc.title)}</b></span><span class="btn btn-line sm">شوف الكورس</span></a>` : '';
+  const fit = fc.id ? `<a class="fitl" href="/courses/${esc(fc.id)}"><span><small>اتأهل للوظيفة دي مع Senior</small><b>${esc(fc.title)}</b></span><span class="btn btn-line sm">شوف الكورس</span></a>` : '';
   const facts = [['المجال', j.role], ['نظام العمل', j.mode], ['المستوى', j.level], ['النوع', j.type]];
   $('#one').innerHTML = `<section class="phero band jd"><div class="wrap">
    <div class="crumbs"><a href="/">الرئيسية</a>/<a href="#jobs">وظائف في المجال</a>/<span dir="ltr">${esc(j.role)}</span></div>

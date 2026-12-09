@@ -11,6 +11,7 @@ use App\Models\PastTrainer;
 use App\Models\SuccessStory;
 use App\Models\TimelineEvent;
 use App\Models\Trainer;
+use App\Support\Seo;
 use App\Support\SiteCache;
 use App\Support\SiteData;
 use Closure;
@@ -41,12 +42,29 @@ class PageController extends Controller
 
     public function home(): View
     {
-        return $this->page('home', 'home', 'home', fn () => $this->data()->homePage());
+        return $this->page('home', 'home', 'home', fn () => $this->data()->homePage(), ['seo' => ['schema' => Seo::home()]]);
     }
 
     public function courses(): View
     {
         return $this->page('courses', 'courses', 'courses', fn () => $this->data()->coursesPage());
+    }
+
+    /**
+     * A course's own address (/courses/devops-diploma), the one Google indexes: the same page as
+     * /courses, opened on the course, with the course's title, description and structured data.
+     */
+    public function course(Course $course): View
+    {
+        abort_unless($course->is_active, 404);
+
+        return $this->page('courses', 'courses', 'courses', fn () => $this->data()->coursesPage(), [
+            'course' => $course,
+            // the curriculum's headings, in the page's own markup for crawlers that do not run its scripts
+            'courseParts' => $this->cache()->remember('course-parts.'.$course->slug,
+                fn () => $course->stages()->pluck('title')->all() ?: $course->modules()->pluck('title')->all()),
+            'seo' => Seo::course($course, $this->pageRecord($course->slug)),
+        ]);
     }
 
     public function about(): View
@@ -92,13 +110,8 @@ class PageController extends Controller
 
     public function login(): View
     {
-        return $this->page('login', 'login', 'login');
-    }
-
-    /** Share link for the DevOps diploma: its own preview meta, then on to the course page. */
-    public function devopsDiploma(): View
-    {
-        return view('site.pages.devops-diploma', ['page' => $this->pageRecord('devops-diploma')]);
+        // the student portal: no use to anyone arriving from a search
+        return $this->page('login', 'login', 'login', null, ['seo' => ['noindex' => true]]);
     }
 
     /** @param  (Closure(): array)|null  $pageData  window.PAGE, built only when it is not cached */

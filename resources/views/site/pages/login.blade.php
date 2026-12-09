@@ -76,7 +76,7 @@ demoForm($('#f'), d => {
    <div class="dash-top"><div><small style="color:var(--mut)">لوحة الطالب</small><h1>أهلًا ${esc(name)}</h1></div><button class="btn btn-ghost sm" id="out" style="color:var(--ink)">تسجيل خروج</button></div>
    <div class="dgrid"><div>
     <h2 style="font-size:20px;font-weight:800;margin-bottom:12px">مساراتي</h2>
-    ${my.map(([c, p, n]) => `<a class="mc" href="/courses#${c.id}"><span class="ci">${ic(c.icon)}</span><div><b>${esc(c.title)}</b><small style="display:block" dir="ltr">${esc(n)}</small><div class="bar"><i style="width:${p}%"></i></div></div><span class="pc">${p}%</span></a>`).join('')}
+    ${my.map(([c, p, n]) => `<a class="mc" href="/courses/${c.id}"><span class="ci">${ic(c.icon)}</span><div><b>${esc(c.title)}</b><small style="display:block" dir="ltr">${esc(n)}</small><div class="bar"><i style="width:${p}%"></i></div></div><span class="pc">${p}%</span></a>`).join('')}
     <h2 style="font-size:20px;font-weight:800;margin:24px 0 12px">مهام الأسبوع</h2>
     <ul class="todo"><li><input type="checkbox" checked aria-label="تم"><span>Lab: Deploy app with Helm chart</span></li><li><input type="checkbox" aria-label="تم"><span>Quiz: Services & Ingress</span></li><li><input type="checkbox" aria-label="تم"><span>ارفع مشروع الأسبوع على GitHub</span></li></ul>
    </div><div>

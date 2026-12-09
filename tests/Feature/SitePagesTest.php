@@ -16,18 +16,53 @@ class SitePagesTest extends TestCase
     /** @return array<string, array{string}> */
     public static function pages(): array
     {
-        return collect(['/', '/courses', '/about', '/testimonials', '/blog', '/jobs', '/instructor', '/job-seeker', '/login', '/devops-diploma'])
+        return collect(['/', '/courses', '/courses/devops-diploma', '/courses/aws-pro', '/courses/devops-workshop', '/about', '/testimonials', '/blog', '/jobs', '/instructor', '/job-seeker', '/login'])
             ->mapWithKeys(fn ($url) => [$url => [$url]])->all();
     }
 
     #[DataProvider('pages')]
     public function test_public_page_renders(string $url): void
     {
-        $response = $this->get($url)->assertOk();
+        $this->get($url)->assertOk()->assertSee('window.SITE', false);
+    }
 
-        if ($url !== '/devops-diploma') {
-            $response->assertSee('window.SITE', false);
-        }
+    public function test_each_main_course_has_its_own_indexable_page(): void
+    {
+        $page = $this->get('/courses/aws-pro')->assertOk();
+        $page->assertSee('<title>دبلومة Professional AWS Cloud Engineer — Senior Academy</title>', false)
+            ->assertSee('<link rel="canonical" href="'.url('/courses/aws-pro').'">', false)
+            ->assertSee('<meta name="description" content="20 محاضرة Online', false)
+            ->assertSee('<div id="detailView" data-course="aws-pro">', false)
+            ->assertSee('<h1 style="margin-top:12px">دبلومة Professional AWS Cloud Engineer</h1>', false)
+            ->assertSee('"@type":"Course"', false)
+            ->assertSee('"@type":"BreadcrumbList"', false)
+            ->assertDontSee('noindex', false);
+
+        // a course with no SEO row of its own gets a title from its name
+        $this->get('/courses/kubernetes')->assertOk()->assertSee('<title>Kubernetes CKA — Senior Academy</title>', false);
+
+        $this->get('/courses/no-such-course')->assertNotFound();
+    }
+
+    public function test_the_old_devops_share_link_moves_to_the_course_page(): void
+    {
+        $this->get('/devops-diploma')->assertStatus(301)->assertRedirect('/courses/devops-diploma');
+    }
+
+    public function test_sitemap_lists_the_main_courses_after_the_courses_page(): void
+    {
+        $xml = $this->get('/sitemap.xml')->assertOk()->assertHeader('Content-Type', 'application/xml; charset=utf-8')->getContent();
+
+        $locs = (array) simplexml_load_string($xml)->xpath('//*[local-name()="loc"]');
+        $locs = array_map('strval', $locs);
+        $this->assertSame([url('/'), url('/courses'), url('/courses/devops-diploma'), url('/courses/aws-pro'), url('/courses/devops-workshop')], array_slice($locs, 0, 5));
+        $this->assertNotContains(url('/login'), $locs);
+    }
+
+    public function test_home_has_organization_data_and_login_is_not_indexed(): void
+    {
+        $this->get('/')->assertOk()->assertSee('"@type":"EducationalOrganization"', false)->assertSee('"@type":"WebSite"', false);
+        $this->get('/login')->assertOk()->assertSee('<meta name="robots" content="noindex, follow">', false);
     }
 
     public function test_old_html_links_redirect_to_clean_urls(): void

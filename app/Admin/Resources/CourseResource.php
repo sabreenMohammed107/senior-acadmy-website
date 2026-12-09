@@ -35,7 +35,7 @@ class CourseResource extends Resource
         return [
             Field::text('title', 'اسم الكورس')->required()->section('الأساسيات'),
             Field::text('title_en', 'الاسم بالإنجليزي')->ltr(),
-            Field::text('slug', 'الرابط (slug)')->required()->ltr()->unique('courses')->rules('alpha_dash')->help('بيظهر في لينك الكورس: /courses#slug'),
+            Field::text('slug', 'الرابط (slug)')->required()->ltr()->unique('courses')->rules('alpha_dash')->help('بيظهر في لينك الكورس: /courses/slug'),
             Field::belongsTo('course_category_id', 'المسار', CourseCategory::class, 'name'),
             Field::text('icon', 'الأيقونة')->ltr()->suggestions(Registry::siteIcons()),
             Field::text('level', 'المستوى'),

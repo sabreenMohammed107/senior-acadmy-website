@@ -179,7 +179,7 @@ const courseLen = c => [c.weeks ? `${c.weeks} أسبوع` : '', c.lectures ? `${
 const courseRow = c => {
   const d = c.starts[0];
   const filled = Math.round((1 - c.seats / 25) * 100);
-  return `<a class="crow" href="/courses#${c.id}" data-cat="${c.cat}">
+  return `<a class="crow" href="/courses/${c.id}" data-cat="${c.cat}">
    <span class="crow-date"><b>${fmtDate(d, { day: 'numeric' })}</b><span>${fmtDate(d, { month: 'long' })}</span><small>${fmtDate(d, { weekday: 'long' })}</small></span>
    <span class="crow-ic">${ic(c.icon)}</span>
    <span class="crow-main"><b>${esc(c.title)}</b><span class="en">${esc(c.en)}</span>
@@ -353,7 +353,7 @@ function schedule() {
       ${c.req ? `<p class="skd-req"><b>المتطلبات:</b> ${esc(c.req)}</p>` : ''}
       ${c.perks && c.perks.length ? `<div class="skd-perks">${c.perks.map(p => `<span>${ic('check')}${esc(p)}</span>`).join('')}</div>` : ''}
      </div>
-     <div class="skd-pay"><small>التكلفة</small><b>${egp(c.price)}</b><span>${esc(c.pay)}</span><a class="btn btn-red" href="${WA}" target="_blank" rel="noopener">${ic('wa')}احجز مكانك</a><a class="skd-more" href="/courses#${esc(c.id)}">تفاصيل الكورس</a></div>
+     <div class="skd-pay"><small>التكلفة</small><b>${egp(c.price)}</b><span>${esc(c.pay)}</span><a class="btn btn-red" href="${WA}" target="_blank" rel="noopener">${ic('wa')}احجز مكانك</a><a class="skd-more" href="/courses/${esc(c.id)}">تفاصيل الكورس</a></div>
     </article>`; }).join('');
   $('#skdSoon').innerHTML = `<h3>جاري تجهيز مواعيدها</h3><div>${(S.soon || []).map(c => `<div class="skd-s skd-${c.t}"><span class="skd-cy" dir="ltr">Cycle ${esc(c.cyc)}</span><b dir="ltr">${esc(c.name)}</b><p>${esc(c.req)} · ${esc(c.mode)}${c.seats ? ' · ' + esc(c.seats) : ''}</p><div><em>${egp(c.price)}</em><a href="${WA}" target="_blank" rel="noopener">احجز مكانك في الدفعة ←</a><a href="#skdRecA">أو اشتري التسجيلات</a></div></div>`).join('')}</div>`;
   $('#skdRec').innerHTML = (S.recorded || []).map(c => `<a class="skd-r skd-${c.t}" href="${WA}" target="_blank" rel="noopener"><span class="skd-rp">${ic('play')}</span><b dir="ltr">${esc(c.name)}</b><small>${esc(c.ar)}</small><div class="skd-pr"><s>${egp(c.price)}</s><strong>${egp(c.price * (100 - SITE.discount.recorded) / 100)}</strong></div><em>اطلب التسجيلات ${ic('arrow')}</em></a>`).join('');
