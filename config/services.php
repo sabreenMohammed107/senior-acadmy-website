@@ -35,6 +35,12 @@ return [
         'graph_version' => env('META_GRAPH_VERSION', 'v24.0'),
     ],
 
+    // Google Analytics 4 Data API for the admin dashboard: the service account's JSON key, on the server only
+    // (never in git). The property ID is the admin setting seo.ga4_property_id.
+    'ga4' => [
+        'credentials' => env('GA4_CREDENTIALS', storage_path('app/private/ga4-credentials.json')),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

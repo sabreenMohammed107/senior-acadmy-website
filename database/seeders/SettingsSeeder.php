@@ -152,6 +152,7 @@ class SettingsSeeder extends Seeder
             // empty = no tracking script on the site
             'seo' => [
                 ['ga4_id', '', 'text', 'Google Analytics 4: الـ Measurement ID (G-XXXXXXX)'],
+                ['ga4_property_id', '', 'text', 'Google Analytics 4: رقم الـ Property (للإحصائيات في لوحة التحكم)'],
                 ['meta_pixel_id', '', 'text', 'Meta Pixel: رقم الـ Pixel (Dataset ID)'],
                 ['meta_domain_verification', '', 'text', 'Meta: كود توثيق الدومين (content بتاع facebook-domain-verification)'],
                 ['same_as', "https://www.facebook.com/seniorsteps.tech\nhttps://g.page/r/Cdb4hPKXaahIEBM", 'textarea', 'روابط تانية بتاعتنا لجوجل (sameAs): بروفايل Google Business وصفحات زيادة، لينك في كل سطر'],
