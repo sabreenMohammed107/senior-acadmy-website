@@ -149,6 +149,11 @@ class SettingsSeeder extends Seeder
                 ['website', $c['website_url'], 'url', 'Website'],
             ],
 
+            // empty = no tracking script on the site
+            'seo' => [
+                ['ga4_id', '', 'text', 'Google Analytics 4: الـ Measurement ID (G-XXXXXXX)'],
+            ],
+
             'footer' => [
                 ['description', 'أكاديمية متخصصة في DevOps و Cloud. بندرّب أفراد وفرق شركات بـ labs حقيقية ومدربين شغالين في المجال.', 'textarea', 'وصف الأكاديمية'],
                 ['academy_links', [

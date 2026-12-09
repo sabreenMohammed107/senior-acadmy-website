@@ -31,6 +31,7 @@ class SettingsController extends Controller
         'about' => 'صفحة من نحن',
         'testimonials' => 'صفحة الآراء',
         'forms' => 'اختيارات الفورمز',
+        'seo' => 'التتبع (Analytics)',
     ];
 
     public function edit(?string $group = null): View
