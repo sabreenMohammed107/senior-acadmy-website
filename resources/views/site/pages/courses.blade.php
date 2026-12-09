@@ -357,7 +357,7 @@ html[data-mode=light] .cx-end p{color:var(--gray)}
 @endpush
 
 @section('content')
-<div id="listView">
+<div id="listView"@isset($course) hidden @endisset>
  <section class="phero band cx-hero" id="cxTop"><div class="wrap">
   <div class="crumbs"><a href="/">الرئيسية</a>/<span>الكورسات</span></div>
   <h1>{!! $page?->hero_title !!}</h1>
@@ -382,7 +382,24 @@ html[data-mode=light] .cx-end p{color:var(--gray)}
  @include('site.partials.schedule')
 </div>
 
+@isset($course)
+{{-- A course's own address: its heading, description and curriculum are in the page itself for crawlers; the script below draws the full page over it. --}}
+<div id="detailView" data-course="{{ $course->slug }}">
+ <section class="phero band"><div class="wrap">
+  <div class="crumbs"><a href="/">الرئيسية</a>/<a href="/courses">الكورسات</a>/<span>{{ $course->title_en ?: $course->title }}</span></div>
+  <h1 style="margin-top:12px">{{ $course->title }}</h1>
+  <p>{!! nl2br(e(trim($course->description))) !!}</p>
+ </div></section>
+ @if ($courseParts)
+ <section class="band"><div class="wrap">
+  <h2 class="blockt">المنهج</h2>
+  <ol dir="ltr">@foreach ($courseParts as $part)<li>{{ $part }}</li>@endforeach</ol>
+ </div></section>
+ @endif
+</div>
+@else
 <div id="detailView" hidden></div>
+@endisset
 @endsection
 
 @push('scripts')
@@ -425,7 +442,7 @@ $('#cxPathBtn').innerHTML = ic('map') + 'شوف المسار من Linux لحد �
 $('#cxUpd').innerHTML = `${ic('calendar')}الجدول محدث: ${esc(S.updated)} · ${esc(S.season)}<span class="go">←</span>`;
 $('#cxUpd').title = 'شوف مواعيد الدفعات واحجز';
 $('#cxPick').innerHTML = KEYS.map(k => { const p = P[k], st = stat(k);
-  return `<a class="cx-pk ${k}" href="#${p.id}"><span class="n" dir="ltr">${p.n}</span><span class="n">${p.tag}</span>${st.b ? `<span class="bd${st.cls ? ' ' + st.cls : ''}">${st.b}</span>` : ''}<b dir="ltr">${p.t}</b><p>${p.d}</p><span class="for">${ic('check')}${p.f}</span>
+  return `<a class="cx-pk ${k}" href="/courses/${p.id}"><span class="n" dir="ltr">${p.n}</span><span class="n">${p.tag}</span>${st.b ? `<span class="bd${st.cls ? ' ' + st.cls : ''}">${st.b}</span>` : ''}<b dir="ltr">${p.t}</b><p>${p.d}</p><span class="for">${ic('check')}${p.f}</span>
    <div class="k">${p.k.map(([n, t]) => `<span><strong>${n}</strong>${t}</span>`).join('')}</div>
    <div class="nx"><span>${st.line}</span>${ic('arrow')}</div></a>`; }).join('');
 
@@ -458,7 +475,7 @@ function drawPath(r) {
   $('#pth').innerHTML = `<div class="pth-row">${COLS.map((ks, i) => {
     const here = ks.some(k => st[k] === 'start' && k !== 'k8') || (ks.includes('k8') && st.k8 === 'start'), done = !here && ks.some(k => st[k] === 'have');
     const node = k => { const p = P[k], s = stat(k);
-      return `<a class="pn ${k === 'k8' ? 'side ' : ''}${st[k]}" href="#${p.id}" style="--pc:${p.pc}">${r && st[k] && TG[st[k]] ? `<span class="tg">${TG[st[k]]}</span>` : ''}<b>${p.s}</b><span>${p.step}</span><small>${ic('calendar')}${s.short}</small></a>`; };
+      return `<a class="pn ${k === 'k8' ? 'side ' : ''}${st[k]}" href="/courses/${p.id}" style="--pc:${p.pc}">${r && st[k] && TG[st[k]] ? `<span class="tg">${TG[st[k]]}</span>` : ''}<b>${p.s}</b><span>${p.step}</span><small>${ic('calendar')}${s.short}</small></a>`; };
     const inner = ks.length === 2 && ks[1] !== 'k8' ? node(ks[0]) + '<span class="or">أو</span>' + node(ks[1]) : ks.map(node).join('');
     return `<div class="pcol${here ? ' here' : done && r ? ' done' : ''}"><span class="no">${r && done ? '✓' : i + 1}</span><span class="lbl">${COL_T[i]}</span>${inner}</div>`; }).join('')}</div>`;
   $('#pthNote').innerHTML = r
@@ -486,7 +503,7 @@ drawPath(null);
   ];
   $('#cmpT').innerHTML = `<thead><tr><th></th>${P3.map(k => `<th class="pk-${k}"><small dir="ltr">${P[k].n}</small><b>${P[k].t}</b></th>`).join('')}</tr></thead>
    <tbody>${rows.map(([h, ...v]) => `<tr><th>${h}</th>${v.map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}
-   <tr><th></th>${P3.map(k => `<td><a class="btn btn-ghost" href="#${P[k].id}">تفاصيل البرنامج</a></td>`).join('')}</tr></tbody>`;
+   <tr><th></th>${P3.map(k => `<td><a class="btn btn-ghost" href="/courses/${P[k].id}">تفاصيل البرنامج</a></td>`).join('')}</tr></tbody>`;
 }
 
 /* booking section: same as the home page #schedule (shared renderer in app.js) */
@@ -732,7 +749,7 @@ function detail(c) {
 
   /* --- after graduation + next step --- */
   const after = (P.after ? `${head('h-after', 'بعد ما تخلص: إحنا لسه معاك', 'الدبلومة مش بتخلص عند الشهادة.')}<div class="cafter">${P.after.map(([i, t, d]) => `<div><span>${ic(i)}</span><b>${bidi(t)}</b><p>${bidi(d)}</p></div>`).join('')}</div>` : '')
-    + (P.next ? `<h3 class="blockh">الخطوة الجاية بعد الدبلومة</h3><div class="cnext">${P.next.map(([id, d]) => { const n = byId(id); return n ? `<a href="#${id}"><b dir="ltr">${esc(n.en.split(' · ')[0])}</b><small>${esc(d)}</small>${ic('arrow')}</a>` : ''; }).join('')}</div>` : '');
+    + (P.next ? `<h3 class="blockh">الخطوة الجاية بعد الدبلومة</h3><div class="cnext">${P.next.map(([id, d]) => { const n = byId(id); return n ? `<a href="/courses/${id}"><b dir="ltr">${esc(n.en.split(' · ')[0])}</b><small>${esc(d)}</small>${ic('arrow')}</a>` : ''; }).join('')}</div>` : '');
 
   /* --- FAQ, leads (the laptop specs are answered in the FAQ, not in a section of their own) --- */
   const faq = P.faq ? `${head('h-faq', 'أسئلة بتتسأل كتير')}<div class="mods cfaq">${P.faq.map(([q, a]) => `<details><summary>${bidi(q)}</summary><p>${bidi(a)}</p></details>`).join('')}</div>` : '';
@@ -837,23 +854,37 @@ function detail(c) {
       if (on && bar.scrollWidth > bar.clientWidth) { const r = a.getBoundingClientRect(), br = bar.getBoundingClientRect(); bar.scrollBy({ left: (r.left + r.width / 2) - (br.left + br.width / 2), behavior: 'smooth' }); } }); }), { rootMargin: '-35% 0px -60% 0px' });
   nav.forEach(([id]) => io.observe(document.getElementById(id)));
 
-  /* SEO: description + Course structured data for this course */
+  /* SEO: on the course's own address the server wrote its title, description and Course data (App\Support\Seo);
+     here they follow the course shown, and the Course data gets the price and the cohorts from the schedule */
+  const own = SSR === c.id;
   const setMeta = (k, v, attr = 'name') => { let m = document.head.querySelector(`meta[${attr}="${k}"]`); if (!m) { m = document.createElement('meta'); m.setAttribute(attr, k); document.head.appendChild(m); } m.content = v; };
-  setMeta('description', `${c.title}: ${c.desc}`.slice(0, 300));
-  setMeta('og:title', c.en + ' — Senior Academy', 'property'); setMeta('og:description', c.desc.slice(0, 200), 'property');
+  if (!own) {
+    document.title = c.title + ' — Senior Academy';
+    setMeta('description', `${c.title}: ${c.desc}`.replace(/\s+/g, ' ').slice(0, 300));
+    setMeta('og:title', c.title + ' — Senior Academy', 'property'); setMeta('og:description', c.desc.slice(0, 200), 'property');
+  }
   let ld = document.getElementById('courseLd'); if (!ld) { ld = document.createElement('script'); ld.type = 'application/ld+json'; ld.id = 'courseLd'; document.head.appendChild(ld); }
-  ld.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'Course', name: c.en, description: c.desc, inLanguage: 'ar', provider: { '@type': 'Organization', name: 'Senior Academy', sameAs: C.web },
+  let base = {}; try { if (own) base = JSON.parse(ld.textContent); } catch (e) {}
+  ld.textContent = JSON.stringify(Object.assign({ '@context': 'https://schema.org', '@type': 'Course', name: c.en, description: c.desc, inLanguage: 'ar', url: location.origin + '/courses/' + c.id, provider: { '@type': 'Organization', name: 'Senior Academy', sameAs: C.web } }, base, {
     offers: s.price ? { '@type': 'Offer', price: s.price, priceCurrency: 'EGP', category: 'Paid' } : undefined,
-    hasCourseInstance: up.map(co => ({ '@type': 'CourseInstance', courseMode: 'Blended', startDate: co.d, instructor: { '@type': 'Person', name: co.by } })) });
+    hasCourseInstance: up.length ? up.map(co => ({ '@type': 'CourseInstance', courseMode: 'Blended', startDate: co.d, instructor: co.by ? { '@type': 'Person', name: co.by } : undefined })) : undefined }));
 }
+/* a course has its own address, /courses/<slug>; old links (/courses#<slug>) open it there too */
+const SSR = $('#detailView').dataset.course || '';
+const LIST_TITLE = document.title;
 function route() {
-  const c = D.courses.find(x => x.id === location.hash.slice(1));
+  const m = location.pathname.match(/^\/courses\/([^/]+)\/?$/);
+  const c = D.courses.find(x => x.id === (m ? decodeURIComponent(m[1]) : location.hash.slice(1)));
+  if (c && !m) history.replaceState(null, '', '/courses/' + c.id);
   $('#listView').hidden = !!c; $('#detailView').hidden = !c;
   document.body.classList.toggle('cbar-on', !!c);
-  if (c) { detail(c); document.title = c.en + ' — Senior Academy'; scrollTo(0, 0); }
-  else { document.title = 'الكورسات — Senior Academy'; const ld = $('#courseLd'); if (ld) ld.remove(); }
+  if (c) { detail(c); scrollTo(0, 0); }
+  else if (!SSR) { document.title = LIST_TITLE; const ld = $('#courseLd'); if (ld) ld.remove(); }
 }
-addEventListener('hashchange', route); route();
+/* on a course's address a hash is a section of the page, unless it names another course */
+addEventListener('hashchange', () => { const id = location.hash.slice(1);
+  if (!/^\/courses\/./.test(location.pathname)) route(); else if (id && D.courses.some(x => x.id === id)) location.assign('/courses/' + id); });
+route();
 }
 </script>
 @endverbatim

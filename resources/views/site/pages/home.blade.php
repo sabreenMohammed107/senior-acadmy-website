@@ -95,7 +95,7 @@
      <p class="dvx-promise">{!! $prog['devops-diploma']['promise'] ?? '' !!}</p>
      <p class="prog-lead">{{ $prog['devops-diploma']['lead'] ?? '' }}</p>
      <div class="dvx-nums" id="incl"></div>
-     <div class="prog-cta"><a class="btn btn-red" href="/courses#devops-diploma">{{ $prog['devops-diploma']['cta'] ?? '' }}</a><a class="btn btn-ghost" href="#schedule">المواعيد</a></div>
+     <div class="prog-cta"><a class="btn btn-red" href="/courses/devops-diploma">{{ $prog['devops-diploma']['cta'] ?? '' }}</a><a class="btn btn-ghost" href="#schedule">المواعيد</a></div>
     </div>
     <div class="dvx-loop" id="dvLoop" aria-label="دورة الـ DevOps وأدوات الدبلومة في كل مرحلة"></div>
    </div>
@@ -114,7 +114,7 @@
      <p class="awx-promise">{!! $prog['aws-pro']['promise'] ?? '' !!}</p>
      <p class="prog-lead">{{ $prog['aws-pro']['lead'] ?? '' }}</p>
      <div class="awx-pillars" id="awsMeta"></div>
-     <div class="prog-cta"><a class="btn awx-btn" href="/courses#aws-pro">{{ $prog['aws-pro']['cta'] ?? '' }}</a><a class="btn btn-ghost" href="#schedule">المواعيد</a></div>
+     <div class="prog-cta"><a class="btn awx-btn" href="/courses/aws-pro">{{ $prog['aws-pro']['cta'] ?? '' }}</a><a class="btn btn-ghost" href="#schedule">المواعيد</a></div>
     </div>
     <div class="awx-console" id="awsConsole" aria-label="رسم معماري لبيئة AWS بتتبني في البرنامج"></div>
    </div>
@@ -138,7 +138,7 @@
      <p class="wsx-promise">{!! $prog['devops-workshop']['promise'] ?? '' !!}</p>
      <p class="prog-lead">{{ $prog['devops-workshop']['lead'] ?? '' }}</p>
      <div class="wsx-rules" id="wsRules"></div>
-     <div class="prog-cta"><a class="btn wsx-btn" href="/courses#devops-workshop">{{ $prog['devops-workshop']['cta'] ?? '' }}</a><a class="btn btn-ghost" href="#schedule">المواعيد</a></div>
+     <div class="prog-cta"><a class="btn wsx-btn" href="/courses/devops-workshop">{{ $prog['devops-workshop']['cta'] ?? '' }}</a><a class="btn btn-ghost" href="#schedule">المواعيد</a></div>
     </div>
     <div class="wsx-board" id="wsBoard" aria-label="25 مشروع"></div>
    </div>
@@ -337,7 +337,7 @@ $('#incl').innerHTML = [[19, 'مرحلة تعليمية'], [20, 'محاضرة ع
   const short = t => t.replace('Orchestration: ', '').replace(' · GitOps with ArgoCD', ' · ArgoCD').replace('Platform Engineering: ', '').replace('Receiving Your ', '').replace('Final Mentor Labs & ', '');
   let seq = 0;
   const job = (st, i) => { const k = st.exam ? 'exam' : st.self ? 'self' : i === N - 1 ? 'crt' : 'ok';
-    return `<a class="pjob ${k}" href="/courses#devops-diploma" data-i="${i + 1}" title="${pad2(i + 1)} · ${esc(st.t)} · ${esc(st.w)}" style="--s:${seq++}"><span class="pst">${k === 'exam' ? ic('award') : k === 'self' ? ic('play') : k === 'crt' ? ic('verified') : ic('check')}</span><b dir="ltr">${esc(short(st.t))}</b><small dir="ltr">${st.exam ? 'exam' : st.self ? 'rec' : pad2(i + 1)}</small>${i + 1 === PS && dv.projects.length ? `<em dir="ltr">P1–P${dv.projects.length}</em>` : ''}</a>`; };
+    return `<a class="pjob ${k}" href="/courses/devops-diploma" data-i="${i + 1}" title="${pad2(i + 1)} · ${esc(st.t)} · ${esc(st.w)}" style="--s:${seq++}"><span class="pst">${k === 'exam' ? ic('award') : k === 'self' ? ic('play') : k === 'crt' ? ic('verified') : ic('check')}</span><b dir="ltr">${esc(short(st.t))}</b><small dir="ltr">${st.exam ? 'exam' : st.self ? 'rec' : pad2(i + 1)}</small>${i + 1 === PS && dv.projects.length ? `<em dir="ltr">P1–P${dv.projects.length}</em>` : ''}</a>`; };
   $('#dvJourney').innerHTML = `<div class="pipe-bar" dir="ltr"><span class="pb-ok">${ic('check')}passed</span><b>${esc(PL.title || 'Pipeline')}</b>${PL.branch ? `<span class="pb-m">${ic('branch')}${esc(PL.branch)}</span>` : ''}<span class="pb-m">${legs.length} Parts - ${N} Stages</span>${PL.hint ? `<span class="pb-hint" dir="rtl">${esc(PL.hint)}</span>` : ''}</div>
     <div class="pipe" dir="ltr">${legs.map(([e, a, f, t], k) => `<div class="pcol" style="--k:${k}"><div class="pch"><small>Part ${k + 1}</small><b>${esc(e)}</b><span dir="rtl">${esc(a)}</span></div><div class="pjobs">${dv.stages.slice(f, t).map((st, j) => job(st, f + j)).join('')}</div></div><span class="parr" aria-hidden="true"></span>`).join('')}
      <div class="pcol pdeploy"><div class="pch"><small>Deploy</small><b>Production</b></div><div class="pdep"><span>${ic('rocket')}</span><b>${esc(PL.goal || '')}</b>${PL.env ? `<small dir="ltr">env: ${esc(PL.env)}</small>` : ''}<i dir="ltr">✓ deployed</i></div></div>
@@ -349,7 +349,7 @@ $('#incl').innerHTML = [[19, 'مرحلة تعليمية'], [20, 'محاضرة ع
   $('#dvJourney').addEventListener('focusin', e => { const c = e.target.closest('.pjob[data-i]'); lit(c ? +c.dataset.i : 0); });
   $('#dvJourney').addEventListener('mouseleave', () => lit(0));
   /* projects + graduation + bonuses */
-  $('#dvExtra').innerHTML = `<div class="dvx-proj"><small>${dv.projects.length} مشاريع فاينال${PS ? `<br><em>في المرحلة ${PS}</em>` : ''}</small>${dv.projects.map((p, k) => `<a href="/courses#devops-diploma" class="${k === 5 ? 'sp' : ''}"><span>${ic(p.ic)}</span><b dir="ltr">${esc(p.t)}</b><i dir="ltr">P${k + 1}</i></a>`).join('')}</div>
+  $('#dvExtra').innerHTML = `<div class="dvx-proj"><small>${dv.projects.length} مشاريع فاينال${PS ? `<br><em>في المرحلة ${PS}</em>` : ''}</small>${dv.projects.map((p, k) => `<a href="/courses/devops-diploma" class="${k === 5 ? 'sp' : ''}"><span>${ic(p.ic)}</span><b dir="ltr">${esc(p.t)}</b><i dir="ltr">P${k + 1}</i></a>`).join('')}</div>
     <div class="dvx-bon">${(PL.perks || []).map(([i, t]) => `<span>${ic(i)}${esc(t)}</span>`).join('')}</div>`;
 }
 {
@@ -380,10 +380,10 @@ $('#incl').innerHTML = [[19, 'مرحلة تعليمية'], [20, 'محاضرة ع
       </article>${k < 2 ? `<span class="awx-up" aria-hidden="true">${ic('arrow')}</span>` : ''}`).join('');
     /* route: 2 lanes, each ends at the exam checkpoint */
     const svc = ['#8c4fff', '#ed7100', '#dd344c', '#ed7100', '#c925d1', '#e7157b', '#dd344c', '#8c4fff', '#01a88d', '#dd344c'];
-    const chip = (r, i) => `<a class="awx-chip" href="/courses#aws-pro" style="--sc:${svc[i]}"><i>${pad(i + 1)}</i><span dir="ltr">${esc(r)}</span></a>`;
+    const chip = (r, i) => `<a class="awx-chip" href="/courses/aws-pro" style="--sc:${svc[i]}"><i>${pad(i + 1)}</i><span dir="ltr">${esc(r)}</span></a>`;
     const gate = ks => ks.map(k => `<span class="awx-gb">${badge(certs[k].lvl, certs[k].code, certs[k].c[0], certs[k].c[1], 'mini', certs[k].code + '-g')}<bdi dir="ltr">${certs[k].code}</bdi></span>`).join('');
     $('#awsRoute').innerHTML = `<div class="awx-lane p1"><div class="awx-lh"><small dir="ltr">PHASE 1 · L1–12</small><b>الأساسيات و Associate</b></div><div class="awx-chips">${rm.slice(0, 7).map((r, i) => chip(r, i)).join('')}</div><div class="awx-gate"><small>جاهز لامتحان</small>${gate([0, 1])}</div></div>
-      <div class="awx-lane p2"><div class="awx-lh"><small dir="ltr">PHASE 2 · L13–20</small><b>Professional + Capstone</b></div><div class="awx-chips">${rm.slice(7).map((r, j) => chip(r, j + 7)).join('')}<a class="awx-chip cap" href="/courses#aws-pro"><i>${ic('rocket')}</i><span dir="ltr">Capstone: Global Enterprise Transformation</span></a></div><div class="awx-gate"><small>جاهز لامتحان</small>${gate([2])}</div></div>
+      <div class="awx-lane p2"><div class="awx-lh"><small dir="ltr">PHASE 2 · L13–20</small><b>Professional + Capstone</b></div><div class="awx-chips">${rm.slice(7).map((r, j) => chip(r, j + 7)).join('')}<a class="awx-chip cap" href="/courses/aws-pro"><i>${ic('rocket')}</i><span dir="ltr">Capstone: Global Enterprise Transformation</span></a></div><div class="awx-gate"><small>جاهز لامتحان</small>${gate([2])}</div></div>
       <div class="awx-prep">${[['award', 'Certification Workshop · محاضرة 12'], ['chart', 'Training Day لـ SAP · محاضرة 19'], ['refresh', 'إعادة حضور مجموعة لاحقة مجانًا للمراجعة'], ['users', 'Mentor ودعم فني من البداية للنهاية']].map(([i, t]) => `<span>${ic(i)}${esc(t)}</span>`).join('')}</div>`;
     /* live architecture console (light) */
     const S = (t, col, cls = '') => `<span class="awx-svc ${cls}" style="--sc:${col}"><i>${t}</i></span>`;
@@ -418,7 +418,7 @@ $('#incl').innerHTML = [[19, 'مرحلة تعليمية'], [20, 'محاضرة ع
     /* the 25-project board */
     $('#wsBoard').innerHTML = `<div class="wsx-bhead" dir="ltr"><span>senior/projects</span><span class="wsx-st">● 25/25 deployed</span></div>
       <div class="wsx-gridw"><div class="wsx-big" aria-hidden="true"><b>25</b><span>PROJECTS</span></div>
-      <div class="wsx-grid">${ws.modules.map((m, i) => `<a href="/courses#devops-workshop" class="wsx-cell" style="--i:${i}" data-p="${i + 1}" title="P${pad(i + 1)} · ${esc(m[0])}"><i>${pad(i + 1)}</i></a>`).join('')}</div></div>
+      <div class="wsx-grid">${ws.modules.map((m, i) => `<a href="/courses/devops-workshop" class="wsx-cell" style="--i:${i}" data-p="${i + 1}" title="P${pad(i + 1)} · ${esc(m[0])}"><i>${pad(i + 1)}</i></a>`).join('')}</div></div>
       <div class="wsx-bname" id="wsBName" dir="ltr">hover a project ↑</div>`;
 
     /* troubleshooting incidents, cycling */
