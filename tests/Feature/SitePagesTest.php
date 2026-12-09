@@ -59,6 +59,17 @@ class SitePagesTest extends TestCase
         $this->assertNotContains(url('/login'), $locs);
     }
 
+    public function test_google_analytics_loads_only_with_a_measurement_id(): void
+    {
+        $this->get('/')->assertOk()->assertDontSee('googletagmanager.com/gtag', false);
+
+        Setting::where('group', 'seo')->where('key', 'ga4_id')->first()->update(['value' => 'G-TEST12345']);
+
+        $this->get('/courses/aws-pro')->assertOk()
+            ->assertSee('<script async src="https://www.googletagmanager.com/gtag/js?id=G-TEST12345"></script>', false)
+            ->assertSee("gtag('config', \"G-TEST12345\")", false);
+    }
+
     public function test_home_has_organization_data_and_login_is_not_indexed(): void
     {
         $this->get('/')->assertOk()->assertSee('"@type":"EducationalOrganization"', false)->assertSee('"@type":"WebSite"', false);
