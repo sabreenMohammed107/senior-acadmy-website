@@ -152,6 +152,8 @@ class SettingsSeeder extends Seeder
             // empty = no tracking script on the site
             'seo' => [
                 ['ga4_id', '', 'text', 'Google Analytics 4: الـ Measurement ID (G-XXXXXXX)'],
+                ['meta_pixel_id', '', 'text', 'Meta Pixel: رقم الـ Pixel (Dataset ID)'],
+                ['meta_domain_verification', '', 'text', 'Meta: كود توثيق الدومين (content بتاع facebook-domain-verification)'],
             ],
 
             'footer' => [

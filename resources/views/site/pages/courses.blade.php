@@ -608,6 +608,8 @@ function detail(c) {
   if (detailAC) detailAC.abort(); detailAC = new AbortController(); if (detailIO) detailIO.disconnect();
   const sig = { signal: detailAC.signal };
   const P = c.page || {}, lead = D.trainers[0], s = sched(c);
+  /* Meta: who looked at which course (retargeting audiences per course) */
+  UI.meta('ViewContent', { content_ids: [c.id], content_type: 'product', content_name: c.en, value: s.price || undefined, currency: s.price ? 'EGP' : undefined });
   const pdfA = (cls, label, dl) => P.pdf ? `<a class="${cls}" href="${esc(P.pdf)}" target="_blank" rel="noopener"${dl ? ' download' : ''} data-track="${dl ? 'syllabus_pdf_download' : 'syllabus_pdf'}" data-label="${esc(label)}">${ic(dl ? 'download' : 'file')}<span>${label}</span></a>` : '';
   const other = s.by && !s.by.includes('جمال');
   const up = s.L.filter(x => !x.live), started = s.L.filter(x => x.live), nx = up[0];

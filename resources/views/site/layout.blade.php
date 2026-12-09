@@ -46,8 +46,20 @@
 <script async src="https://www.googletagmanager.com/gtag/js?id={{ $ga4 }}"></script>
 <script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', @json($ga4));</script>
 @endif
+@php $fbVerify = trim((string) setting('seo.meta_domain_verification')); $pixel = app()->isLocal() ? null : \App\Support\MetaConversions::pixelId(); @endphp
+@if (preg_match('/^[A-Za-z0-9]{10,64}$/', $fbVerify))
+<meta name="facebook-domain-verification" content="{{ $fbVerify }}">
+@endif
+@if ($pixel)
+{{-- Meta Pixel (admin: الإعدادات ← التتبع), never on a local dev server. app.js sends ViewContent, Lead and Contact with the event_id the server
+     sends again through the Conversions API (App\Support\MetaConversions), so Meta counts each one once. --}}
+<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init', @json($pixel));fbq('track', 'PageView');</script>
+@endif
 </head>
 <body data-page="{{ $bodyPage }}">
+@if ($pixel)
+<noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id={{ $pixel }}&amp;ev=PageView&amp;noscript=1"></noscript>
+@endif
 @include('site.partials.loader')
 @yield('content')
 <script>
