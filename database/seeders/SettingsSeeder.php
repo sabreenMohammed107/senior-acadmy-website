@@ -142,7 +142,7 @@ class SettingsSeeder extends Seeder
             'social' => [
                 ['facebook', $c['facebook_url'], 'url', 'Facebook'],
                 ['instagram', '', 'url', 'Instagram'],
-                ['linkedin', '', 'url', 'LinkedIn'],
+                ['linkedin', 'https://www.linkedin.com/company/senior-academy', 'url', 'LinkedIn'],
                 ['youtube', '', 'url', 'YouTube'],
                 ['tiktok', '', 'url', 'TikTok'],
                 ['whatsapp', $c['whatsapp_url'], 'url', 'WhatsApp'],
@@ -154,6 +154,7 @@ class SettingsSeeder extends Seeder
                 ['ga4_id', '', 'text', 'Google Analytics 4: الـ Measurement ID (G-XXXXXXX)'],
                 ['meta_pixel_id', '', 'text', 'Meta Pixel: رقم الـ Pixel (Dataset ID)'],
                 ['meta_domain_verification', '', 'text', 'Meta: كود توثيق الدومين (content بتاع facebook-domain-verification)'],
+                ['same_as', "https://www.facebook.com/seniorsteps.tech\nhttps://g.page/r/Cdb4hPKXaahIEBM", 'textarea', 'روابط تانية بتاعتنا لجوجل (sameAs): بروفايل Google Business وصفحات زيادة، لينك في كل سطر'],
             ],
 
             'footer' => [

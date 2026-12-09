@@ -21,8 +21,11 @@ class Seo
     /** The home page's EducationalOrganization and WebSite, so Google shows the right name and logo. */
     public static function home(): array
     {
+        // the social icons, then the extra pages the admin lists one per line (the Google Business Profile, a second Facebook page)
         $sameAs = collect(['facebook', 'instagram', 'linkedin', 'youtube', 'tiktok'])
-            ->map(fn ($k) => setting('social.'.$k))->filter()->values()->all();
+            ->map(fn ($k) => setting('social.'.$k))
+            ->merge(preg_split('/\s+/', (string) setting('seo.same_as', '')))
+            ->filter(fn ($u) => filter_var($u, FILTER_VALIDATE_URL))->unique()->values()->all();
 
         $org = array_filter([
             '@context' => 'https://schema.org',
@@ -33,6 +36,16 @@ class Seo
             'url' => url('/'),
             'logo' => media_url(setting('general.mark', 'assets/senior-mark.png')),
             'sameAs' => $sameAs ?: null,
+            // the same name, address and phone as the Google Business Profile, so Google ties the two together
+            'telephone' => setting('contact.mobile_intl') ?: null,
+            'address' => filled(setting('contact.address')) ? [
+                '@type' => 'PostalAddress',
+                'streetAddress' => (string) setting('contact.address'),
+                'addressLocality' => 'Nasr City',
+                'addressRegion' => 'Cairo',
+                'addressCountry' => 'EG',
+            ] : null,
+            'hasMap' => setting('contact.map_url') ?: null,
         ]);
 
         return [
