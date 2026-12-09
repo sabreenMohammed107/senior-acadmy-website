@@ -52,7 +52,7 @@ class GoogleAnalytics
     }
 
     /**
-     * The whole report for the last $days days (yesterday back), next to the $days before.
+     * The whole report for the last $days days (today back), next to the $days before.
      * Returns ['error' => message] instead of throwing, so the dashboard can still render.
      */
     public function report(int $days): array
@@ -82,8 +82,9 @@ class GoogleAnalytics
 
     protected function build(int $days): array
     {
-        $now = ['startDate' => $days.'daysAgo', 'endDate' => 'yesterday'];
-        $before = ['startDate' => ($days * 2).'daysAgo', 'endDate' => ($days + 1).'daysAgo'];
+        // today counts too (its numbers fill in over the day), so the site's first days show at once
+        $now = ['startDate' => ($days - 1).'daysAgo', 'endDate' => 'today'];
+        $before = ['startDate' => ($days * 2 - 1).'daysAgo', 'endDate' => $days.'daysAgo'];
         $totals = ['activeUsers', 'newUsers', 'sessions', 'screenPageViews', 'engagementRate', 'averageSessionDuration', 'keyEvents'];
 
         $first = $this->batch([
@@ -134,8 +135,8 @@ class GoogleAnalytics
 
         return [
             'days' => $days,
-            'from' => now()->subDays($days)->toDateString(),
-            'to' => now()->subDay()->toDateString(),
+            'from' => now('Africa/Cairo')->subDays($days - 1)->toDateString(),
+            'to' => now('Africa/Cairo')->toDateString(),
             'fetched_at' => now()->toIso8601String(),
             'totals' => $sum,
             'daily' => array_map(fn ($r) => [
@@ -265,6 +266,8 @@ class GoogleAnalytics
             'new' => 'زوار جداد',
             'returning' => 'زوار راجعين',
             '(not set)' => 'غير معروف',
+            '' => 'غير معروف',
+            'New Cairo City' => 'القاهرة الجديدة',
             'Egypt' => 'مصر',
             'Saudi Arabia' => 'السعودية',
             'United Arab Emirates' => 'الإمارات',

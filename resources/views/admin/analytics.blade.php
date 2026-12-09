@@ -182,6 +182,6 @@
             @endforeach
         </div>
 
-        <p class="mt-6 text-xs text-zinc-400">الأرقام من Google Analytics 4 (Property {{ $propertyId }}) ومتخزنة ساعة. جوجل بيحتاج لحد 24–48 ساعة علشان أرقام اليوم تكمل، علشان كده الفترة بتنتهي امبارح.</p>
+        <p class="mt-6 text-xs text-zinc-400">الأرقام من Google Analytics 4 (Property {{ $propertyId }}) ومتخزنة ساعة. أرقام النهارده بتكمل على مدار اليوم، وجوجل ممكن ياخد لحد 24–48 ساعة علشان يثبّتها.</p>
     @endif
 @endsection
