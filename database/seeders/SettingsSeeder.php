@@ -109,7 +109,7 @@ class SettingsSeeder extends Seeder
 
             // choices offered in the instructor and job-seeker forms
             'forms' => [
-                ['instructor_topics', ['Linux', 'Docker', 'Kubernetes', 'Terraform', 'Ansible', 'AWS', 'Azure', 'GCP', 'CI/CD', 'Observability', 'DevSecOps', 'Python'], 'json', 'مجالات التدريس'],
+                ['instructor_topics', ['Linux', 'DevOps', 'CKA', 'AWS', 'Azure', 'GCP', 'Python'], 'json', 'مجالات التدريس'],
                 ['instructor_experience', ['2 – 4 سنين', '4 – 7 سنين', 'أكتر من 7'], 'json', 'سنين خبرة المحاضر'],
                 ['instructor_teaching', ['أول مرة', 'درّست قبل كده', 'مدرب معتمد'], 'json', 'خبرة التدريس'],
                 ['instructor_modes', ['أونلاين', 'حضوري في القاهرة', 'تدريب شركات'], 'json', 'نظام التدريس'],
