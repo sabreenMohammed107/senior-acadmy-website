@@ -16,7 +16,8 @@ class SitemapController extends Controller
 {
     /** Pages by their key in the pages table; login is left out (noindex). */
     protected const PAGES = ['home' => '/', 'courses' => '/courses', 'about' => '/about', 'testimonials' => '/testimonials',
-        'jobs' => '/jobs', 'blog' => '/blog', 'instructor' => '/instructor', 'job-seeker' => '/job-seeker'];
+        'jobs' => '/jobs', 'blog' => '/blog', 'instructor' => '/instructor', 'job-seeker' => '/job-seeker',
+        'privacy' => '/privacy-policy', 'terms' => '/terms'];
 
     public function __invoke(SiteCache $cache): Response
     {

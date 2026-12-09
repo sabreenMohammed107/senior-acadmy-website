@@ -1629,3 +1629,30 @@ html.boot-fast .loader{transition-duration:.2s}
  .skd-pr{grid-column:1/3;grid-row:3}
  .skd-r em{grid-column:3;grid-row:3;align-self:end;white-space:nowrap}
 }
+
+/* ---------- legal pages (privacy-policy, terms) ---------- */
+.legal-date{font-size:14px!important;margin-top:10px!important;opacity:.8}
+.legal{display:grid;grid-template-columns:240px minmax(0,1fr);gap:28px;align-items:start}
+.legal-toc{position:sticky;top:96px;display:flex;flex-direction:column;gap:2px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px}
+.legal-toc b{font-size:15px;margin-bottom:6px}
+.legal-toc a{font-size:14px;color:var(--gray);padding:5px 10px;border-radius:8px;border-inline-start:2px solid transparent}
+.legal-toc a:hover{background:var(--soft);color:var(--red);border-inline-start-color:var(--red)}
+.legal-body{max-width:860px}
+.legal-body section{scroll-margin-top:96px;padding-bottom:22px;margin-bottom:22px;border-bottom:1px solid var(--line)}
+.legal-body section:last-child{border-bottom:0;margin-bottom:0;padding-bottom:0}
+.legal-body h2{font-size:clamp(20px,2.2vw,24px);font-weight:900;margin-bottom:10px}
+.legal-body h3{font-size:17px;font-weight:800;margin:14px 0 6px}
+.legal-body p{color:var(--gray);margin-bottom:10px}
+.legal-body ul{margin:0 0 10px;padding-inline-start:22px;color:var(--gray)}
+.legal-body li{margin-bottom:6px}
+.legal-body li::marker{color:var(--red)}
+.legal-body b{color:var(--ink)}
+.legal-body a{color:var(--red);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.legal-contact{list-style:none;padding:0!important}
+/* right after the copyright, away from the floating WhatsApp button in the other corner */
+.foot-bot:has(.foot-legal){justify-content:flex-start;column-gap:28px}
+.foot-legal{gap:16px!important;padding:0!important}
+/* room under the last line for the floating WhatsApp and back-to-top buttons, so they never sit on it */
+.foot{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+.foot .foot-legal a{display:inline;padding:0;font-size:13px}
+@media(max-width:900px){.legal{grid-template-columns:minmax(0,1fr)}.legal-toc{position:static;flex-direction:row;flex-wrap:wrap}.legal-toc b{width:100%}}
