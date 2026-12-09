@@ -148,6 +148,25 @@ html[data-mode=light] .pstats span,html[data-mode=light] .prate{color:var(--gray
 .consent input{width:auto;margin-top:6px;accent-color:var(--red)}
 [hidden]{display:none!important}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* certificates + public polls (same content as the About page) */
+.tcerts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:18px}
+.tcert{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff;color:var(--ink);transition:transform .2s,box-shadow .2s}
+.tcert:hover{transform:translateY(-3px);box-shadow:0 14px 32px rgba(18,18,18,.1);color:var(--ink)}
+.tcert img{width:100%;aspect-ratio:4/3;object-fit:cover;object-position:top;background:var(--wt);display:block}
+.tcert div{padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.tcert b{font-size:15px;font-weight:800;direction:ltr;text-align:right}
+.tcert span{color:var(--mut);font-size:14px;direction:ltr;text-align:right}
+.cpolls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:18px}
+.cpoll{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:14px}
+.cpoll p{color:var(--gray);font-size:15px;line-height:1.7}
+.cpoll .v{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.cpoll .v b{font-size:44px;font-weight:900;line-height:1;color:var(--red)}
+.cpoll .v span{font-weight:800}
+.cpoll i{display:block;height:12px;border-radius:99px;background:var(--wt);overflow:hidden}
+.cpoll i s{display:block;height:100%;background:var(--red2);border-radius:99px}
+.cpoll footer{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--mut)}
+.cpoll footer a{color:var(--red);font-weight:800}
+@media(prefers-reduced-motion:reduce){.tcert{transition:none}}
 </style>
 @endverbatim
 @endpush
@@ -175,6 +194,18 @@ html[data-mode=light] .pstats span,html[data-mode=light] .prate{color:var(--gray
  <div class="more"><button class="btn btn-ghost sm" id="hmore" hidden>اعرض كمان</button></div>
 </div></section>
 
+@php($certs = setting('about.certs', []))
+@if ($certs)
+<section class="band soft" id="certs"><div class="wrap">
+ <div class="sec-head"><div><span class="chip">من الكورس للشهادة</span><h2 style="margin-top:12px">{{ setting('about.certs_title') }}</h2><p>شهادات دولية حقيقية خدها متدربين عندنا. دوس على أي شهادة وهتشوفها زي ما هي.</p></div></div>
+ <div class="tcerts">
+@foreach ($certs as $c)
+  <a class="tcert" href="{{ media_url($c['proof'] ?? '') }}" target="_blank" rel="noopener"><img src="{{ media_url($c['proof'] ?? '') }}" alt="{{ $c['cert'] ?? '' }}" loading="lazy"><div><b>{{ $c['cert'] ?? '' }}</b><span>{{ $c['name'] ?? '' }}</span></div></a>
+@endforeach
+ </div>
+</div></section>
+@endif
+
 <section class="band redband" style="padding-block:clamp(36px,5vw,56px)"><div class="wrap" style="display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between">
  <div><h2 style="font-size:clamp(24px,3vw,36px);font-weight:900">{{ setting('testimonials.cta_title') }}</h2><p style="opacity:.9;margin-top:6px">{{ setting('testimonials.cta_text') }}</p></div>
  <div class="hero-cta" style="margin:0"><a class="btn btn-white" href="/courses">شوف الكورسات</a><a class="btn btn-ghost" id="midwa" target="_blank" rel="noopener">استشارة على واتساب</a></div>
@@ -194,6 +225,23 @@ html[data-mode=light] .pstats span,html[data-mode=light] .prate{color:var(--gray
  <div class="more"><button class="btn btn-ghost sm" id="wmore" hidden>اعرض كمان</button></div>
  <div id="wnote"></div>
 </div></section>
+
+@php($polls = setting('about.polls', []))
+@if ($polls)
+<section class="band" id="polls"><div class="wrap">
+ <div class="sec-head"><div><h2>{{ setting('about.polls_title') }}</h2><p>{{ setting('about.polls_text') }}</p></div></div>
+ <div class="cpolls">
+@foreach ($polls as $p)
+  <div class="cpoll">
+   <p>{{ $p['question'] ?? '' }}</p>
+   <div class="v"><span>{{ $p['label'] ?? '' }}</span><b>{{ $p['value'] ?? '' }}%</b></div>
+   <i><s style="width:{{ min(100, (int) ($p['value'] ?? 0)) }}%"></s></i>
+   <footer><span>{{ $p['votes'] ?? '' }} صوت</span>@if (! empty($p['proof']))<a href="{{ media_url($p['proof']) }}" target="_blank" rel="noopener">شوف التصويت ↗</a>@endif</footer>
+  </div>
+@endforeach
+ </div>
+</div></section>
+@endif
 
 <section class="band" id="videos" hidden><div class="wrap">
  <div class="sec-head"><div><h2>بالفيديو</h2><p>طلابنا بيحكوا تجربتهم بنفسهم.</p></div></div>
@@ -306,7 +354,7 @@ if (rated.length >= 10) {
   const avg = rated.reduce((s, f) => s + f.stars, 0) / rated.length;
   $('#prate').innerHTML = `<div class="prate">${stars(Math.round(avg))}<span>متوسط ${avg.toFixed(1)} من 5، محسوب من ${rated.length} تقييم موثق في الصفحة دي</span></div>`;
 }
-$('#jump').innerHTML = [['#hires', 'اتوظفوا فين', P.hires.length], ['#wall', 'حائط الفيدباك', P.feedback.length], ['#videos', 'بالفيديو', P.videos.length], ['#inside', 'من جوه سينيور', P.gallery.length]]
+$('#jump').innerHTML = [['#hires', 'اتوظفوا فين', P.hires.length], ['#wall', 'حائط الفيدباك', P.feedback.length], ['#certs', 'الشهادات الدولية', document.querySelectorAll('#certs .tcert').length], ['#polls', 'التصويتات', document.querySelectorAll('#polls .cpoll').length], ['#videos', 'بالفيديو', P.videos.length], ['#inside', 'من جوه سينيور', P.gallery.length]]
   .filter(x => x[2]).map(([h, t]) => `<a class="btn btn-ghost sm" href="${h}">${t}</a>`).join('');
 
 /* ---------- how we verify ---------- */
