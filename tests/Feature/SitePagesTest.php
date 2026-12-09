@@ -16,7 +16,7 @@ class SitePagesTest extends TestCase
     /** @return array<string, array{string}> */
     public static function pages(): array
     {
-        return collect(['/', '/courses', '/courses/devops-diploma', '/courses/aws-pro', '/courses/devops-workshop', '/about', '/testimonials', '/blog', '/jobs', '/instructor', '/job-seeker', '/login'])
+        return collect(['/', '/courses', '/courses/devops-diploma', '/courses/aws-pro', '/courses/devops-workshop', '/about', '/testimonials', '/blog', '/jobs', '/instructor', '/job-seeker', '/login', '/privacy-policy', '/terms'])
             ->mapWithKeys(fn ($url) => [$url => [$url]])->all();
     }
 
@@ -57,6 +57,8 @@ class SitePagesTest extends TestCase
         $locs = array_map('strval', $locs);
         $this->assertSame([url('/'), url('/courses'), url('/courses/devops-diploma'), url('/courses/aws-pro'), url('/courses/devops-workshop')], array_slice($locs, 0, 5));
         $this->assertNotContains(url('/login'), $locs);
+        $this->assertContains(url('/privacy-policy'), $locs);
+        $this->assertContains(url('/terms'), $locs);
     }
 
     public function test_google_analytics_loads_only_with_a_measurement_id(): void

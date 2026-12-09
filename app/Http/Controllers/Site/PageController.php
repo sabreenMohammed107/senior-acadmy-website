@@ -114,6 +114,27 @@ class PageController extends Controller
         return $this->page('login', 'login', 'login', null, ['seo' => ['noindex' => true]]);
     }
 
+    public function privacy(): View
+    {
+        return $this->legal('privacy', 'سياسة الخصوصية',
+            'إزاي Senior Academy بتجمع بياناتك وتستخدمها وتحميها: الفورمات، الكوكيز، Google Analytics و Meta Pixel، وحقوقك في بياناتك.');
+    }
+
+    public function terms(): View
+    {
+        return $this->legal('terms', 'الشروط والأحكام',
+            'شروط استخدام موقع Senior Academy والحجز في الكورسات والدبلومات: الدفع، الانسحاب والاسترداد، الملكية الفكرية وخدمات التوظيف.');
+    }
+
+    /** The static legal pages: their text is in the view, the title and description here (they have no pages row). */
+    protected function legal(string $view, string $title, string $description): View
+    {
+        return $this->page($view, $view, 'legal', null, ['seo' => [
+            'title' => $title.' | '.setting('general.site_name', 'Senior Academy'),
+            'description' => $description,
+        ]]);
+    }
+
     /** @param  (Closure(): array)|null  $pageData  window.PAGE, built only when it is not cached */
     protected function page(string $key, string $view, string $bodyPage, ?Closure $pageData = null, array $extra = []): View
     {

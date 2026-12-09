@@ -16,6 +16,8 @@ Route::controller(PageController::class)->name('site.')->group(function () {
     Route::get('instructor', 'instructor')->name('instructor');
     Route::get('job-seeker', 'jobSeeker')->name('job-seeker');
     Route::get('login', 'login')->name('login');
+    Route::get('privacy-policy', 'privacy')->name('privacy');
+    Route::get('terms', 'terms')->name('terms');
 });
 
 // The old share link of the DevOps diploma: the course has its own page now, with the same preview tags.
