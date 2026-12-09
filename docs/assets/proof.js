@@ -9,7 +9,7 @@ window.PROOF = {
    "type": "course",
    "stars": 5,
    "text": "الدبلومة ممتازة والمحاضر فوق الممتاز، أستاذي المهندس جمال المحترم، والسنتر Senior Steps ناس غاية في الأدب والاحترام. أنصحكم لمن أراد تعلم DevOps أو حتى OpenShift: Senior Steps وبس. أفضل سنتر في الشرق الأوسط.",
-   "proof": "https://www.facebook.com/seniorsteps.it/posts/pfbid05TwmC5b6E7MPsFvyKSHM9cu9qefcQUJ4zn2tuXdx5kqNiD3s85xidJqc3tAZrJzbl",
+   "proof": "https://www.facebook.com/seniorsteps.it/reviews",
    "source": "facebook",
    "instructor": "م. جمال محمد",
    "tags": [

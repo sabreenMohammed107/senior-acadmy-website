@@ -143,7 +143,7 @@ function shell() {
      <div class="nl-row"><label class="sr" for="nl-mail">الإيميل</label><input id="nl-mail" name="email" type="email" dir="ltr" required placeholder="you@example.com" autocomplete="email"><button class="btn btn-red" type="submit">اشترك</button></div>
      <div class="nl-pick" role="group" aria-labelledby="nl-q"><span class="nl-q" id="nl-q">${esc(F.nlQuestion)} <em>(اختار واحدة على الأقل)</em></span>${NL_TOPICS.map(([v, i, t]) => `<label class="nl-op"><input type="checkbox" name="topics[]" value="${esc(v)}">${ic(i)}${esc(t)}</label>`).join('')}</div></form>
     <a class="fsoc wa" href="${D.contact.wa}" target="_blank" rel="noopener">${ic('wa')}<span><b dir="ltr">${esc(D.contact.mobileIntl)}</b><small>${esc(F.waCta)}</small></span></a></div>
-   <div class="wrap foot-bot"><span>${esc(F.copyright)}</span><span>${esc(F.copyrightNote)}</span></div>`;
+   <div class="wrap foot-bot"><span>${esc(F.copyright)}</span>${F.copyrightNote ? `<span>${esc(F.copyrightNote)}</span>` : ''}</div>`;
   document.body.appendChild(f);
   const nf = f.querySelector('.nl');
   nf.noValidate = false;

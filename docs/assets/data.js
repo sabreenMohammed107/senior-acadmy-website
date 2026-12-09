@@ -288,8 +288,8 @@ window.SD = {
     address: '4 شارع محمد توفيق دياب – عباس العقاد – مدينة نصر – الدور الأول – القاهرة',
     map: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('4 محمد توفيق دياب عباس العقاد مدينة نصر القاهرة'),
     fbPosts: [
-      { url: FB + '/posts/pfbid05TwmC5b6E7MPsFvyKSHM9cu9qefcQUJ4zn2tuXdx5kqNiD3s85xidJqc3tAZrJzbl', title: 'منشور Senior Steps الرسمي (1)', sub: 'آراء وتفاعل الطلاب على صفحتنا' },
-      { url: FB + '/posts/pfbid02p68gGedAJ7kAm2Jk61dwg6e9TfFi7vFwNsbKRuGdz6AXbAQVSvjaFSnatXcQuYDZl', title: 'منشور Senior Steps الرسمي (2)', sub: 'فيدباك خريجي الدبلومة' }
+      { url: FB + '/reviews', title: 'منشور Senior Steps الرسمي (1)', sub: 'آراء وتفاعل الطلاب على صفحتنا' },
+      { url: FB + '/reviews', title: 'منشور Senior Steps الرسمي (2)', sub: 'فيدباك خريجي الدبلومة' }
     ]
   };
 

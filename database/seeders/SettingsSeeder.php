@@ -30,7 +30,7 @@ class SettingsSeeder extends Seeder
                 ['logo_dark', 'assets/senior-logo-transparent.png', 'image', 'اللوجو الملون (الوضع الفاتح)'],
                 ['mark', 'assets/senior-mark.png', 'image', 'علامة Senior'],
                 ['copyright', '© 2026 Senior Academy — Services & Solutions · Your DevOps and Cloud Senior Partner', 'text', 'سطر الحقوق'],
-                ['copyright_note', 'محتوى المسارات وقصص النجاح من الكتيبات الرسمية لدبلومات 2026', 'text', 'ملاحظة الحقوق'],
+                ['copyright_note', '', 'text', 'ملاحظة الحقوق'],
                 ['promo_video', $c['promo_video'], 'url', 'فيديو الكورسات (يوتيوب أو mp4، فاضي = عرض الصور)'],
                 ['categories_all_label', $c['categories_all_label'], 'text', 'عنوان فلتر كل المسارات'],
                 ['login_label', 'دخول الطلاب', 'text', 'زرار دخول الطلاب'],

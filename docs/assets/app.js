@@ -140,7 +140,7 @@ function shell() {
      <div class="nl-row"><label class="sr" for="nl-mail">الإيميل</label><input id="nl-mail" name="email" type="email" dir="ltr" required placeholder="you@example.com" autocomplete="email"><button class="btn btn-red" type="submit">اشترك</button></div>
      <div class="nl-pick" role="group" aria-labelledby="nl-q"><span class="nl-q" id="nl-q">عايز يوصلك إيه؟ <em>(اختار واحدة على الأقل)</em></span>${NL_TOPICS.map(([v, i, t]) => `<label class="nl-op"><input type="checkbox" name="topics" value="${v}">${ic(i)}${t}</label>`).join('')}</div></form>
     <a class="fsoc wa" href="${D.contact.wa}" target="_blank" rel="noopener">${ic('wa')}<span><b dir="ltr">${D.contact.mobileIntl}</b><small>احجز واستفسر على واتساب</small></span></a></div>
-   <div class="wrap foot-bot"><span>© 2026 Senior Academy — Services &amp; Solutions · Your DevOps and Cloud Senior Partner</span><span>محتوى المسارات وقصص النجاح من الكتيبات الرسمية لدبلومات 2026</span></div>`;
+   <div class="wrap foot-bot"><span>© 2026 Senior Academy — Services &amp; Solutions · Your DevOps and Cloud Senior Partner</span></div>`;
   document.body.appendChild(f);
   const nf = f.querySelector('.nl');
   nf.noValidate = false;
