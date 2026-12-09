@@ -38,6 +38,7 @@ class FormSubmission extends Model
         'years' => 'سنين الخبرة',
         'teaching' => 'خبرة التدريس',
         'topics' => 'عايز يدرّس',
+        'topics_other' => 'مجالات تانية',
         'skills' => 'المهارات',
         'modes' => 'النظام المناسب',
         'work_modes' => 'نظام العمل',

@@ -75,6 +75,27 @@ class SiteFormsTest extends TestCase
         ], ['Accept' => 'application/json'])->assertStatus(422)->assertJsonValidationErrors('cv');
     }
 
+    public function test_instructor_can_name_a_topic_under_others_instead_of_ticking_one(): void
+    {
+        Storage::fake('local');
+        $form = [
+            'name' => 'X', 'phone' => '01012345678', 'email' => 'x@example.com', 'title' => 'DevOps', 'years' => '4 – 7 سنين',
+            'cv' => UploadedFile::fake()->create('cv.pdf', 10, 'application/pdf'),
+        ];
+
+        $this->post('/forms/instructor', $form, ['Accept' => 'application/json'])
+            ->assertStatus(422)->assertJsonValidationErrors('topics');
+
+        $this->post('/forms/instructor', $form + ['topics_other' => 'OpenShift, Jenkins'], ['Accept' => 'application/json'])->assertOk();
+
+        $this->assertSame('OpenShift, Jenkins', FormSubmission::sole()->details()['مجالات تانية']);
+    }
+
+    public function test_instructor_topics_are_the_short_list(): void
+    {
+        $this->assertSame(['Linux', 'DevOps', 'CKA', 'AWS', 'Azure', 'GCP', 'Python'], setting('forms.instructor_topics'));
+    }
+
     public function test_unknown_form_type_is_not_found(): void
     {
         $this->postJson('/forms/hack', ['name' => 'x'])->assertNotFound();
