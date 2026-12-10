@@ -45,7 +45,10 @@ class SiteData
             'why' => $this->features('why'),
             'promoVideo' => (string) setting('general.promo_video', ''),
             'videos' => Video::where('section', 'home')->where('is_active', true)->orderBy('sort_order')->get()
-                ->map(fn ($v) => ['title' => $v->title, 'dur' => $v->duration, 'icon' => $v->icon, 'kind' => $v->kind])->all(),
+                ->map(fn ($v) => [
+                    'title' => $v->title, 'dur' => (string) $v->duration, 'icon' => $v->icon, 'kind' => $v->kind,
+                    'url' => (string) $v->url, 'poster' => $v->poster ? media_url($v->poster) : '',
+                ])->all(),
             'techVideos' => Video::where('section', 'library')->where('is_active', true)->orderBy('sort_order')->get()
                 ->map(fn ($v) => [
                     'topic' => $v->topic, 'level' => $v->level, 'dur' => $v->duration, 'icon' => $v->icon,
@@ -225,7 +228,7 @@ class SiteData
             ], fn ($v) => $v !== null && $v !== ''))->values()->all(),
             'videos' => Video::where('section', 'proof')->where('is_active', true)->orderBy('sort_order')->get()
                 ->map(fn ($v) => array_filter([
-                    'title' => $v->title, 'student' => $v->student_name, 'course' => $slugs[$v->course_id] ?? null,
+                    'title' => $v->title, 'name' => $v->student_name, 'course' => $slugs[$v->course_id] ?? null, 'duration' => $v->duration,
                     'url' => $v->url, 'poster' => $v->poster ? media_url($v->poster) : null,
                 ], fn ($x) => $x !== null && $x !== ''))->values()->all(),
         ];

@@ -285,13 +285,15 @@ $('#marquee').innerHTML = clientLogos() + clientLogos();
 UI.schedule();
 
 /* videos */
-const vt = (v, big) => `<span class="vpic">${ic(v.icon)}</span><span class="chip vkind">${esc(v.kind)}</span><span class="vplay"><span>${ic('play')}</span></span><span class="vdur">${esc(v.dur)}</span>${big ? `<h3>${esc(v.title)}</h3>` : ''}`;
+const vt = (v, big) => `${v.poster ? `<img class="vposter" src="${esc(v.poster)}" alt="" loading="lazy">` : ''}<span class="vpic">${ic(v.icon)}</span><span class="chip vkind">${esc(v.kind)}</span><span class="vplay"><span>${ic('play')}</span></span><span class="vdur">${esc(v.dur)}</span>${big ? `<h3>${esc(v.title)}</h3>` : ''}`;
 $('#vids').innerHTML = `<button class="vthumb vbig" data-v="0">${vt(D.videos[0], 1)}</button>
  <div class="vlist">${D.videos.slice(1).map((v, i) => `<button class="vitem" data-v="${i + 1}"><span class="vthumb">${vt(v)}</span><span><b>${esc(v.title)}</b><small>${esc(v.kind)} · ${esc(v.dur)}</small></span></button>`).join('')}</div>`;
 $('#vids').onclick = e => {
   const b = e.target.closest('[data-v]'); if (!b) return;
   const v = D.videos[+b.dataset.v];
-  modal(`<h3 style="font-size:22px;font-weight:800;padding-inline-end:40px">${esc(v.title)}</h3><div class="vmodal"><div>${infinity()}<b>الفيديو هيتعرض هنا</b><p style="color:#aaa;margin-top:6px">${esc(v.kind)} · ${esc(v.dur)}</p></div></div>`).querySelector('.modal-box').classList.add('wide');
+  const body = UI.videoPlayer(v.url, v.title, v.poster) || `<div class="vmodal"><div>${infinity()}<b>الفيديو هيتعرض هنا</b><p style="color:#aaa;margin-top:6px">${esc(v.kind)} · ${esc(v.dur)}</p></div></div>`;
+  modal(`<h3 style="font-size:22px;font-weight:800;padding-inline-end:40px">${esc(v.title)}</h3>${body}`).querySelector('.modal-box').classList.add(UI.isFb(v.url) ? 'vtall' : 'wide');
+  if (v.url) UI.track('video_play', { label: v.title });
 };
 
 /* gallery */
