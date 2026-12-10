@@ -84,7 +84,6 @@ html[data-mode=light] #cdSub button{color:var(--gray)}html[data-mode=light] #cdS
 .cvid-p .ic{width:24px;height:24px}
 .cvid-i em{position:absolute;top:8px;inset-inline-start:8px;font:800 11.5px Cairo;font-style:normal;padding:2px 10px;border-radius:99px;background:rgba(0,0,0,.65);color:#fff}
 .cvid b{font-size:16px}.cvid small{color:var(--gray);font-size:13.5px}
-.cvid-m{width:min(900px,90vw);aspect-ratio:16/9}.cvid-m iframe,.cvid-m video{width:100%;height:100%;border:0;border-radius:10px;background:#000}
 .cment{position:relative;margin-top:36px;padding:22px;border:1.5px solid var(--line);border-top:4px solid var(--red);border-radius:18px;background:#fff;box-shadow:0 10px 28px -18px rgba(20,20,30,.25)}
 .cment-h{display:flex;gap:12px;align-items:center;margin-bottom:16px;padding-bottom:14px;border-bottom:1px dashed var(--line)}
 .cment-h>span{display:inline-grid;place-items:center;flex:none;width:42px;height:42px;border-radius:12px;background:#f8e7e6;color:var(--red)}.cment-h>span .ic{width:22px;height:22px}
@@ -597,8 +596,7 @@ const RUN = { 'devops-diploma': 'DevOps Engineer ·', 'devops-workshop': 'DevOps
 const go = id => { const el = document.getElementById(id); if (!el) return; el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); };
 function playVideo(v) {
   if (!v.url) { toast('الفيديو ده هينزل قريب'); return; }
-  const yt = UI.ytId(v.url);
-  UI.modal(`<div class="cvid-m">${yt ? `<iframe src="https://www.youtube-nocookie.com/embed/${esc(yt)}?autoplay=1&rel=0" title="${esc(v.t)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen"></iframe>` : `<video src="${esc(v.url)}" controls autoplay playsinline></video>`}</div>`);
+  UI.modal(`<h3 style="font-size:20px;font-weight:800;padding-inline-end:40px">${bidi(v.t)}</h3>${UI.videoPlayer(v.url, v.t, v.img)}`).querySelector('.modal-box').classList.add(UI.isFb(v.url) ? 'vtall' : 'wide');
   UI.track('video_play', { label: v.t });
 }
 

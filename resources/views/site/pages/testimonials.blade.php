@@ -91,14 +91,13 @@ html[data-mode=light] .pstats span,html[data-mode=light] .prate{color:var(--gray
 
 /* videos */
 .vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
-.vcard{position:relative;border:0;padding:0;border-radius:14px;overflow:hidden;aspect-ratio:4/5;background:#222;color:#fff;cursor:pointer;text-align:start;font:inherit}
+.vcard{position:relative;border:0;padding:0;border-radius:14px;overflow:hidden;aspect-ratio:4/5;background:linear-gradient(135deg,#1c1c22,#0b0b0d 60%,#3a0000);color:#fff;cursor:pointer;text-align:start;font:inherit}
 .vcard img{width:100%;height:100%;object-fit:cover}
 .vcard .vplay{position:absolute;inset:0;display:grid;place-items:center}
 .vcard .vplay span{width:60px;height:60px;border-radius:50%;background:var(--red);display:grid;place-items:center;box-shadow:0 0 0 10px rgba(165,0,0,.3)}
 .vcard .cap{position:absolute;inset:auto 0 0;padding:40px 16px 14px;background:linear-gradient(transparent,rgba(0,0,0,.85))}
 .vcard .cap small{display:block;color:#ddd}
 .vcard .dur{position:absolute;top:12px;inset-inline-end:12px;background:rgba(0,0,0,.7);padding:2px 8px;border-radius:6px;font:12px var(--mono);direction:ltr}
-.vframe{aspect-ratio:16/9;width:100%;border:0;border-radius:12px;background:#000;margin-top:10px}
 
 /* cohorts */
 .cohorts{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
@@ -464,10 +463,8 @@ if (P.videos.length) {
     <span class="vplay"><span>${ic('play')}</span></span>${v.duration ? `<span class="dur">${esc(v.duration)}</span>` : ''}
     <span class="cap"><b>${esc(v.title)}</b><small>${[v.name, cn(v.course)].filter(Boolean).map(esc).join(' · ')}</small></span></button>`).join('');
   $('#vgrid').onclick = e => {
-    const b = e.target.closest('[data-v]'); if (!b) return; const v = P.videos[+b.dataset.v], yt = UI.ytId(v.url);
-    modal(`<h3 style="font-size:20px;font-weight:800">${esc(v.title)}</h3>${yt
-      ? `<iframe class="vframe" src="https://www.youtube-nocookie.com/embed/${esc(yt)}?autoplay=1&rel=0&cc_load_policy=1" title="${esc(v.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`
-      : `<video class="vframe" src="${esc(v.url)}" controls autoplay playsinline></video>`}`).querySelector('.modal-box').classList.add('wide');
+    const b = e.target.closest('[data-v]'); if (!b) return; const v = P.videos[+b.dataset.v];
+    modal(`<h3 style="font-size:20px;font-weight:800;padding-inline-end:40px">${esc(v.title)}</h3>${UI.videoPlayer(v.url, v.title, v.poster)}`).querySelector('.modal-box').classList.add(UI.isFb(v.url) ? 'vtall' : 'wide');
     UI.track('video_play', { label: v.title });
   };
 }

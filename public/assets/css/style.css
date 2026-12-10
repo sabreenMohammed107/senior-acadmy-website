@@ -408,6 +408,15 @@ fieldset{border:0;padding:0;margin:0}
 .toast.out{opacity:0}
 .vmodal{aspect-ratio:16/9;border-radius:12px;background:#0b0b0d;color:#fff;display:grid;place-items:center;text-align:center;padding:20px;margin-top:10px}
 .vmodal .inf{width:120px;margin:0 auto 12px}
+.vplayer{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;margin-top:10px}
+.vplayer.tall{aspect-ratio:9/16;width:min(100%,calc(62svh*9/16));margin-inline:auto}
+.vplayer iframe,.vplayer video{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vsrc{text-align:center;margin-top:8px;font-size:14px}.vsrc a{color:var(--gray)}
+.modal-box.vtall{width:min(480px,100%)}
+.vthumb .vposter{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.vthumb .vposter+.vpic{display:none}
+.vthumb:has(.vposter)::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.05) 40%,rgba(0,0,0,.75))}
+.vthumb:has(.vposter)>*:not(.vposter){z-index:1}
 
 .ltr{direction:ltr;unicode-bidi:isolate;white-space:nowrap}
 @media(max-width:600px){.scene{padding-top:40px}.scene-tag{top:10px}}

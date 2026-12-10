@@ -25,7 +25,7 @@ class VideoResource extends Resource
 
     public static array $search = ['title', 'topic', 'student_name'];
 
-    public const SECTIONS = ['home' => 'الرئيسية', 'library' => 'مكتبة الفيديوهات', 'student' => 'فيديوهات الطلاب'];
+    public const SECTIONS = ['home' => 'الرئيسية', 'library' => 'مكتبة الفيديوهات', 'proof' => 'فيديوهات الطلاب (صفحة الآراء)'];
 
     public static array $order = [['section', 'asc'], ['sort_order', 'asc'], ['id', 'asc']];
 
@@ -39,7 +39,7 @@ class VideoResource extends Resource
         return [
             Field::select('section', 'المكان', self::SECTIONS)->required(),
             Field::text('title', 'العنوان')->required()->wide(),
-            Field::url('url', 'لينك الفيديو')->help('يوتيوب أو mp4. فاضي = مكان الفيديو بس.'),
+            Field::url('url', 'لينك الفيديو')->help('يوتيوب أو فيسبوك (فيديو/ريل) أو mp4. فاضي = مكان الفيديو بس.'),
             Field::text('duration', 'المدة')->ltr()->placeholder('18:42'),
             Field::text('kind', 'النوع')->ltr()->placeholder('Workshop'),
             Field::text('topic', 'الموضوع')->ltr()->placeholder('Kubernetes'),

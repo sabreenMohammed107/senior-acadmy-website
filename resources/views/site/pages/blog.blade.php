@@ -84,8 +84,6 @@
 .lib-cta div{flex:1;min-width:220px}
 .lib-cta b{font-size:18px}
 .lib-cta p{color:var(--gray);margin-top:2px}
-.vframe{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;margin-top:10px}
-.vframe iframe,.vframe video{position:absolute;inset:0;width:100%;height:100%;border:0}
 </style>
 @endverbatim
 @endpush
@@ -169,11 +167,11 @@ $('#lf').onclick = e => { const b = e.target.closest('.fchip'); if (!b) return; 
 $('#lq').addEventListener('input', renderLib);
 $('#lib').onclick = e => {
   const b = e.target.closest('[data-v]'); if (!b) return;
-  const v = V[+b.dataset.v], u = (v.url || '').trim(), yt = u && ytId(u);
-  const body = yt ? `<div class="vframe"><iframe src="https://www.youtube-nocookie.com/embed/${esc(yt)}?rel=0&autoplay=1" title="${esc(v.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen"></iframe></div>`
-    : u ? `<div class="vframe"><video src="${esc(u)}" controls autoplay playsinline></video></div>`
-    : `<div class="vmodal"><div>${infinity()}<b>الفيديو هيتعرض هنا</b><p style="color:#aaa;margin-top:6px">${esc(v.topic)} · ${esc(v.level)} · ${esc(v.dur)}</p></div></div>`;
-  modal(`<h3 style="font-size:22px;font-weight:800;padding-inline-end:40px">${esc(v.title)}</h3>${body}<p style="margin-top:12px;color:var(--gray)">${esc(v.desc)}</p>`).querySelector('.modal-box').classList.add('wide');
+  const v = V[+b.dataset.v];
+  const body = UI.videoPlayer(v.url, v.title)
+    || `<div class="vmodal"><div>${infinity()}<b>الفيديو هيتعرض هنا</b><p style="color:#aaa;margin-top:6px">${esc(v.topic)} · ${esc(v.level)} · ${esc(v.dur)}</p></div></div>`;
+  modal(`<h3 style="font-size:22px;font-weight:800;padding-inline-end:40px">${esc(v.title)}</h3>${body}<p style="margin-top:12px;color:var(--gray)">${esc(v.desc)}</p>`).querySelector('.modal-box').classList.add(UI.isFb(v.url) ? 'vtall' : 'wide');
+  if (v.url) UI.track('video_play', { label: v.title });
 };
 renderLib();
 
