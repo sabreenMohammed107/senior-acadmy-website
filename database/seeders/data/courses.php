@@ -78,6 +78,7 @@ return [
         ],
         'syllabus_pdf' => 'assets/files/DevOps_Engineer_Diploma_2026_Senior_Academy.pdf',
         'syllabus_pdf_size' => '47 صفحة · 7 MB',
+        'intro_video' => 'https://www.facebook.com/seniorsteps.tech/videos/1388895669646874/',
         'salary' => null,
         'gift_text' => 'احجز قبل بداية الدفعة وخد كورس Linux Administration 1 المسجل هدية، تذاكره قبل أول محاضرة.',
         'company_text' => 'شركتك هتدفع؟ بنطلع فواتير إلكترونية رسمية حتى لو لمتدرب واحد.',
