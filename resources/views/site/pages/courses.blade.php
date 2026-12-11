@@ -599,6 +599,17 @@ function playVideo(v) {
   UI.modal(`<h3 style="font-size:20px;font-weight:800;padding-inline-end:40px">${bidi(v.t)}</h3>${UI.videoPlayer(v.url, v.t, v.img)}`).querySelector('.modal-box').classList.add('wide');
   UI.track('video_play', { label: v.t });
 }
+/* the course's intro video, offered in a popup when its page opens: it waits for the viewer to press play
+   (no autoplay) and plays with sound; X, a click outside or Esc closes it, and leaving the course page does too */
+function introPopup(c, url, signal) {
+  const t = 'الفيديو التعريفي: ' + c.title;
+  const m = UI.modal(`<h3 style="font-size:22px;font-weight:900;padding-inline-end:44px">الفيديو التعريفي للكورس</h3><p style="color:var(--gray);margin-top:2px;padding-inline-end:44px">${bidi(c.title)}</p>${UI.videoPlayer(url, t, '', false)}`);
+  m.querySelector('.modal-box').classList.add('wide');
+  const vid = m.querySelector('video');
+  if (vid) vid.addEventListener('play', () => UI.track('video_play', { label: t + ' · popup' }), { once: true });
+  signal.addEventListener('abort', () => m.remove());
+  UI.track('intro_popup', { label: c.id });
+}
 
 let detailAC, detailIO;
 function detail(c) {
@@ -831,6 +842,10 @@ function detail(c) {
   }, sig);
   const cs = $('#e-cohort'); if (cs && (up.length || started.length)) st.cyc = cs.value;
   render();
+
+  /* intro video popup: only on a course that has an intro video link */
+  if (P.intro) { const t = setTimeout(() => introPopup(c, P.intro, sig.signal), 700);
+    sig.signal.addEventListener('abort', () => clearTimeout(t)); }
 
   /* verification demo */
   const vf = $('#cver');

@@ -419,13 +419,14 @@ function waitlistForm() {
    plays photo slides of the courses; becomes a real video when data.js → promoVideo has a YouTube link or an .mp4 */
 const ytId = u => (u.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/) || [])[1];
 const isFb = u => /^https?:\/\/(?:www\.|m\.|web\.)?(?:facebook\.com|fb\.watch)\//i.test(u || '');
-/* one player for every video link: YouTube, a Facebook video/reel or an .mp4 file, all in a landscape 16:9 frame */
-function videoPlayer(url, title = '', poster = '') {
+/* one player for every video link: YouTube, a Facebook video/reel or an .mp4 file, all in a landscape 16:9 frame.
+   auto = false waits for the viewer to press play (never muted, so it plays with sound) */
+function videoPlayer(url, title = '', poster = '', auto = true) {
   const u = String(url || '').trim(), yt = u && ytId(u);
-  if (yt) return `<div class="vplayer"><iframe src="https://www.youtube-nocookie.com/embed/${esc(yt)}?rel=0&autoplay=1" title="${esc(title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`;
-  if (isFb(u)) return `<div class="vplayer"><iframe src="https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(u)}&show_text=false&autoplay=true&width=1280&height=720" title="${esc(title)}" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share; fullscreen" allowfullscreen scrolling="no"></iframe></div>
+  if (yt) return `<div class="vplayer"><iframe src="https://www.youtube-nocookie.com/embed/${esc(yt)}?rel=0${auto ? '&autoplay=1' : '&playsinline=1'}" title="${esc(title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`;
+  if (isFb(u)) return `<div class="vplayer"><iframe src="https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(u)}&show_text=false&autoplay=${auto}&width=1280&height=720" title="${esc(title)}" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share; fullscreen" allowfullscreen scrolling="no"></iframe></div>
     <p class="vsrc"><a href="${esc(u)}" target="_blank" rel="noopener">شوفه على فيسبوك ↗</a></p>`;
-  if (u) return `<div class="vplayer"><video src="${esc(u)}"${poster ? ` poster="${esc(poster)}"` : ''} controls autoplay playsinline></video></div>`;
+  if (u) return `<div class="vplayer"><video src="${esc(u)}"${poster ? ` poster="${esc(poster)}"` : ''} controls ${auto ? 'autoplay' : 'preload="metadata"'} playsinline></video></div>`;
   return '';
 }
 function coursePlayer() {
