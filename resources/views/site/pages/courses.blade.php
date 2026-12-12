@@ -362,7 +362,12 @@ html[data-mode=light] .cx-end p{color:var(--gray)}
   <h1>{!! $page?->hero_title !!}</h1>
   <p>{{ $page?->hero_subtitle }}</p>
   <div class="cx-meta"><a class="btn btn-red" href="#cxPath" id="cxPathBtn"></a><a class="cx-upd" id="cxUpd" href="#schedule"></a></div>
-  <div class="cx-pick" id="cxPick"></div>
+  <div class="cx-pick" id="cxPick">
+   @foreach ($programs ?? [] as $pr)
+   @php $next = $pr['text']->upcoming()[0] ?? null; $cost = $pr['text']->price(); @endphp
+   <a class="cx-pk" href="/courses/{{ $pr['c']['id'] }}"><b>{{ $pr['c']['title'] }}</b><p>{{ \App\Support\Seo::clip($pr['c']['desc'], 220) }}</p>@if ($cost)<p>السعر: {{ \App\Support\CourseText::egp($cost) }}</p>@endif @if ($next)<p>أقرب دفعة: {{ \App\Support\CourseText::date($next['d']) }}</p>@endif</a>
+   @endforeach
+  </div>
  </div></section>
 
  <nav class="cx-sub" id="cxSub" aria-label="أقسام الصفحة"><div class="wrap" id="cxSubIn"></div></nav>
@@ -382,19 +387,14 @@ html[data-mode=light] .cx-end p{color:var(--gray)}
 </div>
 
 @isset($course)
-{{-- A course's own address: its heading, description and curriculum are in the page itself for crawlers; the script below draws the full page over it. --}}
+{{-- A course's own address: its content is in the page itself for crawlers; the script below draws the full page over it. --}}
 <div id="detailView" data-course="{{ $course->slug }}">
  <section class="phero band"><div class="wrap">
   <div class="crumbs"><a href="/">الرئيسية</a>/<a href="/courses">الكورسات</a>/<span>{{ $course->title_en ?: $course->title }}</span></div>
   <h1 style="margin-top:12px">{{ $course->title }}</h1>
   <p>{!! nl2br(e(trim($course->description))) !!}</p>
  </div></section>
- @if ($courseParts)
- <section class="band"><div class="wrap">
-  <h2 class="blockt">المنهج</h2>
-  <ol dir="ltr">@foreach ($courseParts as $part)<li>{{ $part }}</li>@endforeach</ol>
- </div></section>
- @endif
+ @include('site.partials.course-text', $courseText)
 </div>
 @else
 <div id="detailView" hidden></div>
@@ -876,7 +876,7 @@ function detail(c) {
   nav.forEach(([id]) => io.observe(document.getElementById(id)));
 
   /* SEO: on the course's own address the server wrote its title, description and Course data (App\Support\Seo);
-     here they follow the course shown, and the Course data gets the price and the cohorts from the schedule */
+     here they follow the course shown */
   const own = SSR === c.id;
   const setMeta = (k, v, attr = 'name') => { let m = document.head.querySelector(`meta[${attr}="${k}"]`); if (!m) { m = document.createElement('meta'); m.setAttribute(attr, k); document.head.appendChild(m); } m.content = v; };
   if (!own) {
@@ -885,8 +885,7 @@ function detail(c) {
     setMeta('og:title', c.title + ' — Senior Academy', 'property'); setMeta('og:description', c.desc.slice(0, 200), 'property');
   }
   let ld = document.getElementById('courseLd'); if (!ld) { ld = document.createElement('script'); ld.type = 'application/ld+json'; ld.id = 'courseLd'; document.head.appendChild(ld); }
-  let base = {}; try { if (own) base = JSON.parse(ld.textContent); } catch (e) {}
-  ld.textContent = JSON.stringify(Object.assign({ '@context': 'https://schema.org', '@type': 'Course', name: c.en, description: c.desc, inLanguage: 'ar', url: location.origin + '/courses/' + c.id, provider: { '@type': 'Organization', name: 'Senior Academy', sameAs: C.web } }, base, {
+  if (!own) ld.textContent = JSON.stringify(Object.assign({ '@context': 'https://schema.org', '@type': 'Course', name: c.en, description: c.desc, inLanguage: 'ar', url: location.origin + '/courses/' + c.id, provider: { '@type': 'Organization', name: 'Senior Academy', sameAs: C.web } }, {
     offers: s.price ? { '@type': 'Offer', price: s.price, priceCurrency: 'EGP', category: 'Paid' } : undefined,
     hasCourseInstance: up.length ? up.map(co => ({ '@type': 'CourseInstance', courseMode: 'Blended', startDate: co.d, instructor: co.by ? { '@type': 'Person', name: co.by } : undefined })) : undefined }));
 }

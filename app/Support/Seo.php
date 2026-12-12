@@ -68,7 +68,7 @@ class Seo
      *
      * @return array{title: string, description: string, canonical: string, image: ?string, ogTitle: string, ogDescription: string, schema: array}
      */
-    public static function course(Course $course, ?Page $page): array
+    public static function course(Course $course, ?Page $page, ?CourseText $text = null): array
     {
         $url = url('/courses/'.$course->slug);
         $name = $course->title;
@@ -83,7 +83,6 @@ class Seo
             'ogTitle' => $page?->og_title ?: $title,
             'ogDescription' => $page?->og_description ?: $description,
             'schema' => [
-                // courses.blade.php fills in the price and the cohorts once the page's scripts run
                 'courseLd' => array_filter([
                     '@context' => 'https://schema.org',
                     '@type' => 'Course',
@@ -93,7 +92,7 @@ class Seo
                     'url' => $url,
                     'inLanguage' => 'ar',
                     'provider' => ['@type' => 'Organization', 'name' => self::siteName(), 'sameAs' => url('/')],
-                ]),
+                ]) + ($text?->schema() ?? []),
                 'crumbsLd' => [
                     '@context' => 'https://schema.org',
                     '@type' => 'BreadcrumbList',

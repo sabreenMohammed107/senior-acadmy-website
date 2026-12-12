@@ -11,6 +11,7 @@ use App\Models\PastTrainer;
 use App\Models\SuccessStory;
 use App\Models\TimelineEvent;
 use App\Models\Trainer;
+use App\Support\CourseText;
 use App\Support\Seo;
 use App\Support\SiteCache;
 use App\Support\SiteData;
@@ -47,7 +48,26 @@ class PageController extends Controller
 
     public function courses(): View
     {
-        return $this->page('courses', 'courses', 'courses', fn () => $this->data()->coursesPage());
+        // the program cards' links, prices and next cohorts, in the page's own markup (the script draws the cards over it)
+        $slugs = $this->cache()->remember('program-slugs', fn () => $this->data()->courses()->whereNotNull('program_key')->sortBy('card_number')->pluck('slug')->all());
+
+        return $this->page('courses', 'courses', 'courses', fn () => $this->data()->coursesPage(), [
+            'programs' => array_map(fn ($slug) => $this->courseText($slug), array_values($slugs)),
+        ]);
+    }
+
+    /** A course's content for crawlers that do not run the page's scripts (most AI engines'): the partial course-text's data. */
+    protected function courseText(string $slug): array
+    {
+        $data = $this->cache()->remember('course-text.'.$slug, fn () => $this->data()->courseText($slug));
+
+        return [
+            'c' => $data['course'],
+            // worked out on each request, not cached: a cohort starts at midnight
+            'text' => new CourseText($data['course'], $data['schedule'], $data['lead']),
+            'reviews' => $data['reviews'],
+            'contact' => $data['contact'],
+        ];
     }
 
     /**
@@ -58,12 +78,12 @@ class PageController extends Controller
     {
         abort_unless($course->is_active, 404);
 
+        $content = $this->courseText($course->slug);
+
         return $this->page('courses', 'courses', 'courses', fn () => $this->data()->coursesPage(), [
             'course' => $course,
-            // the curriculum's headings, in the page's own markup for crawlers that do not run its scripts
-            'courseParts' => $this->cache()->remember('course-parts.'.$course->slug,
-                fn () => $course->stages()->pluck('title')->all() ?: $course->modules()->pluck('title')->all()),
-            'seo' => Seo::course($course, $this->pageRecord($course->slug)),
+            'courseText' => $content,
+            'seo' => Seo::course($course, $this->pageRecord($course->slug), $content['text']),
         ]);
     }
 

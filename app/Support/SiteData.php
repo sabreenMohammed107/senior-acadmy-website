@@ -256,6 +256,20 @@ class SiteData
             ->where('is_active', true)->orderBy('sort_order')->get();
     }
 
+    /** One listed course with everything its page says, for the markup crawlers read (CourseText). */
+    public function courseText(string $slug): array
+    {
+        $lead = Trainer::where('is_active', true)->orderBy('sort_order')->first();
+
+        return [
+            'course' => $this->course($this->courses()->firstWhere('slug', $slug)),
+            'schedule' => $this->schedule(),
+            'lead' => ['name' => $lead?->name, 'title' => $this->leadInstructor()['title'] ?: $lead?->role, 'years' => $this->leadInstructor()['years']],
+            'reviews' => array_values(array_filter($this->testimonials(), fn ($t) => $t['course'] === $slug)),
+            'contact' => $this->contact(),
+        ];
+    }
+
     protected function course(Course $c): array
     {
         $out = [
