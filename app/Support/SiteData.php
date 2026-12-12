@@ -333,7 +333,7 @@ class SiteData
     /** Data for the full course page (only courses that have one). */
     protected function coursePage(Course $c): ?array
     {
-        if (! $c->syllabus_pdf && $c->highlights->isEmpty() && $c->videos->isEmpty()) {
+        if (! $c->syllabus_pdf && ! $c->intro_video && $c->highlights->isEmpty() && $c->videos->isEmpty()) {
             return null;
         }
         $section = fn (string $name) => $c->highlights->where('section', $name)
@@ -345,6 +345,7 @@ class SiteData
             'outcomes' => $c->page_outcomes ?? [],
             'positions' => $c->page_positions ?? [],
             'salary' => (string) $c->salary,
+            'intro' => (string) $c->intro_video,
             'videos' => $c->videos->map(fn ($v) => [
                 't' => $v->title, 'd' => $v->description, 'img' => $v->image ? media_url($v->image) : '', 'url' => (string) $v->url,
             ])->all(),

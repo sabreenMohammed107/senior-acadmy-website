@@ -170,7 +170,7 @@ $('#lib').onclick = e => {
   const v = V[+b.dataset.v];
   const body = UI.videoPlayer(v.url, v.title)
     || `<div class="vmodal"><div>${infinity()}<b>الفيديو هيتعرض هنا</b><p style="color:#aaa;margin-top:6px">${esc(v.topic)} · ${esc(v.level)} · ${esc(v.dur)}</p></div></div>`;
-  modal(`<h3 style="font-size:22px;font-weight:800;padding-inline-end:40px">${esc(v.title)}</h3>${body}<p style="margin-top:12px;color:var(--gray)">${esc(v.desc)}</p>`).querySelector('.modal-box').classList.add(UI.isFb(v.url) ? 'vtall' : 'wide');
+  modal(`<h3 style="font-size:22px;font-weight:800;padding-inline-end:40px">${esc(v.title)}</h3>${body}<p style="margin-top:12px;color:var(--gray)">${esc(v.desc)}</p>`).querySelector('.modal-box').classList.add('wide');
   if (v.url) UI.track('video_play', { label: v.title });
 };
 renderLib();

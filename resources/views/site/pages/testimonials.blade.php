@@ -464,7 +464,7 @@ if (P.videos.length) {
     <span class="cap"><b>${esc(v.title)}</b><small>${[v.name, cn(v.course)].filter(Boolean).map(esc).join(' · ')}</small></span></button>`).join('');
   $('#vgrid').onclick = e => {
     const b = e.target.closest('[data-v]'); if (!b) return; const v = P.videos[+b.dataset.v];
-    modal(`<h3 style="font-size:20px;font-weight:800;padding-inline-end:40px">${esc(v.title)}</h3>${UI.videoPlayer(v.url, v.title, v.poster)}`).querySelector('.modal-box').classList.add(UI.isFb(v.url) ? 'vtall' : 'wide');
+    modal(`<h3 style="font-size:20px;font-weight:800;padding-inline-end:40px">${esc(v.title)}</h3>${UI.videoPlayer(v.url, v.title, v.poster)}`).querySelector('.modal-box').classList.add('wide');
     UI.track('video_play', { label: v.title });
   };
 }

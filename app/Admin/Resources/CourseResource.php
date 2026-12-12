@@ -73,6 +73,7 @@ class CourseResource extends Resource
 
             Field::file('syllabus_pdf', 'المنهج PDF', 'syllabus')->section('صفحة الكورس'),
             Field::text('syllabus_pdf_size', 'حجم المنهج')->placeholder('47 صفحة · 7 MB'),
+            Field::url('intro_video', 'الفيديو التعريفي')->help('زرار "الفيديو التعريفي" في أول صفحة الكورس. لينك يوتيوب أو فيسبوك أو ملف mp4. فاضي = الزرار مش بيظهر.'),
             Field::text('salary', 'رينج المرتبات')->help('فاضي = القسم مش بيظهر.'),
             Field::text('verify_id', 'رقم تحقق تجريبي')->ltr(),
             Field::textarea('gift_text', 'هدية الحجز', 2),

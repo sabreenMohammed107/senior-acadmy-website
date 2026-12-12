@@ -596,8 +596,19 @@ const RUN = { 'devops-diploma': 'DevOps Engineer ·', 'devops-workshop': 'DevOps
 const go = id => { const el = document.getElementById(id); if (!el) return; el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); };
 function playVideo(v) {
   if (!v.url) { toast('الفيديو ده هينزل قريب'); return; }
-  UI.modal(`<h3 style="font-size:20px;font-weight:800;padding-inline-end:40px">${bidi(v.t)}</h3>${UI.videoPlayer(v.url, v.t, v.img)}`).querySelector('.modal-box').classList.add(UI.isFb(v.url) ? 'vtall' : 'wide');
+  UI.modal(`<h3 style="font-size:20px;font-weight:800;padding-inline-end:40px">${bidi(v.t)}</h3>${UI.videoPlayer(v.url, v.t, v.img)}`).querySelector('.modal-box').classList.add('wide');
   UI.track('video_play', { label: v.t });
+}
+/* the course's intro video, offered in a popup when its page opens: it waits for the viewer to press play
+   (no autoplay) and plays with sound; X, a click outside or Esc closes it, and leaving the course page does too */
+function introPopup(c, url, signal) {
+  const t = 'الفيديو التعريفي: ' + c.title;
+  const m = UI.modal(`<h3 style="font-size:22px;font-weight:900;padding-inline-end:44px">الفيديو التعريفي للكورس</h3><p style="color:var(--gray);margin-top:2px;padding-inline-end:44px">${bidi(c.title)}</p>${UI.videoPlayer(url, t, '', false)}`);
+  m.querySelector('.modal-box').classList.add('wide');
+  const vid = m.querySelector('video');
+  if (vid) vid.addEventListener('play', () => UI.track('video_play', { label: t + ' · popup' }), { once: true });
+  signal.addEventListener('abort', () => m.remove());
+  UI.track('intro_popup', { label: c.id });
 }
 
 let detailAC, detailIO;
@@ -634,7 +645,7 @@ function detail(c) {
    <div class="chero">
     ${s.price ? `<div class="chero-p"><small>السعر</small><b class="js-price"></b><s class="js-old"></s><span class="js-pay"></span></div>` : ''}
     <div class="chero-n">${nextLine}</div>
-    <div class="chero-a"><button class="btn btn-red" type="button" data-go="book" data-track="book_click" data-label="hero">${ic('calendar')}احجز مكانك</button>${P.videos && P.videos[0] ? `<button class="btn btn-ghost" type="button" data-video="0">${ic('play')}الفيديو التعريفي</button>` : ''}${pdfA('btn btn-ghost', 'المنهج PDF')}</div>
+    <div class="chero-a"><button class="btn btn-red" type="button" data-go="book" data-track="book_click" data-label="hero">${ic('calendar')}احجز مكانك</button>${P.intro ? `<button class="btn btn-ghost" type="button" data-intro>${ic('play')}الفيديو التعريفي</button>` : ''}${pdfA('btn btn-ghost', 'المنهج PDF')}</div>
    </div>
   </div></section>`;
 
@@ -812,10 +823,11 @@ function detail(c) {
   };
   const book = () => { const f = $('#enroll'); go(innerWidth <= 900 ? 'enroll' : 'c-price'); if (innerWidth > 900) { f.querySelector('#e-name').focus({ preventScroll: true }); } else setTimeout(() => f.querySelector('#e-name').focus({ preventScroll: true }), 600); };
   V.addEventListener('click', e => {
-    const b = e.target.closest('[data-go],[data-video],[data-opt],[data-cyc],[data-sec],#modsAll,#verTry');
+    const b = e.target.closest('[data-go],[data-video],[data-intro],[data-opt],[data-cyc],[data-sec],#modsAll,#verTry');
     if (!b) return;
     if (b.dataset.go === 'book') book();
     else if (b.dataset.video != null) playVideo(P.videos[+b.dataset.video]);
+    else if (b.dataset.intro != null) playVideo({ url: P.intro, t: 'الفيديو التعريفي: ' + c.title });
     else if (b.dataset.opt) { st.mode = b.dataset.opt; UI.track('price_option', { label: st.mode }); render(); }
     else if (b.dataset.cyc) { st.mode = 'live'; const sel = $('#e-cohort'); sel.value = 'Cycle ' + b.dataset.cyc; st.cyc = sel.value; render(); book(); }
     else if (b.dataset.sec) go(b.dataset.sec);
@@ -831,6 +843,10 @@ function detail(c) {
   }, sig);
   const cs = $('#e-cohort'); if (cs && (up.length || started.length)) st.cyc = cs.value;
   render();
+
+  /* intro video popup: only on a course that has an intro video link */
+  if (P.intro) { const t = setTimeout(() => introPopup(c, P.intro, sig.signal), 700);
+    sig.signal.addEventListener('abort', () => clearTimeout(t)); }
 
   /* verification demo */
   const vf = $('#cver');
