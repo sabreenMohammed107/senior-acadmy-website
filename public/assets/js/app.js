@@ -326,11 +326,9 @@ const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(
 /* a cohort counts as started once it is marked so or its start date has passed */
 const cohortLive = c => c.st === 'started' || c.d < today();
 const egp = n => Math.round(n).toLocaleString('en-US') + ' ج.م';
-/* WhatsApp link with a ready message (same number as the mobile). Every message says it came from the website, so a chat
-   that starts with it is a website lead; with no text, the general site message (D.contact.wa, built on the server). */
-const WA_TAG = '(من الموقع)';
+/* WhatsApp link with a ready message (same number as the mobile); with no text, the general site message (D.contact.wa, built on the server) */
 const wa = text => text
-  ? `https://wa.me/${D.contact.mobileIntl.replace(/\D/g, '')}?text=${encodeURIComponent(/الموقع/.test(text) ? text : text + '\n' + WA_TAG)}`
+  ? `https://wa.me/${D.contact.mobileIntl.replace(/\D/g, '')}?text=${encodeURIComponent(text)}`
   : D.contact.wa;
 /* click tracking: sends to Google Analytics (gtag), Meta Pixel (fbq) or GTM (dataLayer) when one is added to the site */
 function track(name, params = {}) {
