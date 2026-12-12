@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\Article;
 use App\Models\Course;
 use App\Models\Page;
 use Illuminate\Support\Str;
@@ -100,6 +101,58 @@ class Seo
                         ['@type' => 'ListItem', 'position' => 1, 'name' => 'الرئيسية', 'item' => url('/')],
                         ['@type' => 'ListItem', 'position' => 2, 'name' => 'الكورسات', 'item' => url('/courses')],
                         ['@type' => 'ListItem', 'position' => 3, 'name' => $name, 'item' => $url],
+                    ],
+                ],
+            ],
+        ];
+    }
+
+    /** An article's own page: its title, the excerpt as the description, the cover, and BlogPosting data. */
+    public static function article(Article $article): array
+    {
+        $url = url('/blog/'.$article->slug);
+        $title = $article->seo_title ?: $article->title;
+        $description = self::clip($article->excerpt);
+        $image = $article->cover_image ? media_url($article->cover_image) : null;
+        $org = [
+            '@type' => 'EducationalOrganization',
+            '@id' => url('/').'#org',
+            'name' => self::siteName(),
+            'url' => url('/'),
+            'logo' => ['@type' => 'ImageObject', 'url' => media_url(setting('general.mark', 'assets/senior-mark.png'))],
+        ];
+
+        return [
+            'title' => $title.' | '.self::siteName(),
+            'description' => $description,
+            'canonical' => $url,
+            'image' => $image,
+            'ogTitle' => $article->title,
+            'ogDescription' => $description,
+            'ogType' => 'article',
+            'published' => $article->published_at?->toDateString(),
+            'schema' => [
+                'articleLd' => array_filter([
+                    '@context' => 'https://schema.org',
+                    '@type' => 'BlogPosting',
+                    'headline' => $article->title,
+                    'description' => $description,
+                    'image' => $image ? [$image] : null,
+                    'datePublished' => $article->published_at?->toDateString(),
+                    'dateModified' => ($article->updated_at ?? $article->published_at)?->toAtomString(),
+                    'inLanguage' => 'ar',
+                    'articleSection' => $article->tag,
+                    'mainEntityOfPage' => $url,
+                    'author' => $org,
+                    'publisher' => $org,
+                ]),
+                'crumbsLd' => [
+                    '@context' => 'https://schema.org',
+                    '@type' => 'BreadcrumbList',
+                    'itemListElement' => [
+                        ['@type' => 'ListItem', 'position' => 1, 'name' => 'الرئيسية', 'item' => url('/')],
+                        ['@type' => 'ListItem', 'position' => 2, 'name' => 'المقالات التقنية', 'item' => url('/blog')],
+                        ['@type' => 'ListItem', 'position' => 3, 'name' => $article->title, 'item' => $url],
                     ],
                 ],
             ],

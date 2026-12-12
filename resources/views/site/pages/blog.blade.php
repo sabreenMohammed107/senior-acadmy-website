@@ -1,46 +1,9 @@
 @extends('site.layout')
 
+@include('site.partials.blog-style')
 @push('head')
 @verbatim
 <style>
-/* LAYOUT articles in the main column, Senior courses video in the left column (same box as the jobs page);
-   the tech video library runs full width under them; stacks under 960px */
-.tlay{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:28px;align-items:start}
-@media(max-width:960px){.tlay{grid-template-columns:minmax(0,1fr)}}
-.feat{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:20px;margin-bottom:20px}
-.acard{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff;transition:border-color .15s,transform .15s}
-.acard:hover{border-color:var(--red);transform:translateY(-3px)}
-.acard[hidden]{display:none}
-.acard .art{aspect-ratio:16/8;position:relative;background:repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 10px,transparent 10px 20px),linear-gradient(150deg,#26262c,#0e0e10 60%,#5a0000);display:grid;place-items:center;color:rgba(255,255,255,.85)}
-.acard .art .ic{width:64px;height:64px;stroke-width:1.3}
-.acard .art .chip{position:absolute;top:14px;inset-inline-start:14px}
-.acard .tx{padding:18px 20px;display:flex;flex-direction:column;gap:8px;flex:1}
-.acard h3{font-size:19px;font-weight:800;line-height:1.45}
-.acard p{color:var(--gray);font-size:15px;flex:1}
-.acard small{color:var(--mut)}
-.feat .acard:first-child .art{aspect-ratio:16/9}
-.feat .acard:first-child h3{font-size:24px}
-.agrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
-.more3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
-@media(max-width:1100px){.feat{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:900px){.more3{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.agrid,.more3{grid-template-columns:minmax(0,1fr)}}
-.post{max-width:760px}
-.post p{font-size:18px;line-height:1.9;margin-bottom:20px}
-.post pre{direction:ltr;text-align:left;background:var(--black);color:#e6e6e6;padding:20px;border-radius:12px;font:14px/1.7 var(--mono);margin:6px 0 26px;overflow-x:auto}
-.post .meta{color:#b9b5b5}
-.hjump{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
-
-/* left panel: courses video box (shared look with /jobs) */
-.cbox{border:1px solid var(--line);border-radius:18px;background:#fff;padding:14px;display:grid;gap:12px}
-.cbox .cb-h{display:flex;align-items:center;gap:10px;padding:2px 4px 0}
-.cbox .cb-h img{width:30px;height:30px;flex:none}
-.cbox .cb-h b{display:block;font-size:17px;font-weight:900;line-height:1.3}
-.cbox .cb-h small{display:block;color:var(--gray);font-size:13px}
-.cbox .btn{justify-content:center}
-.cbox .cb-lib{display:flex;align-items:center;justify-content:center;gap:6px;color:var(--red);font-weight:800;font-size:14px}
-.cbox .cb-lib .ic{width:18px;height:18px}
-
 /* tech video library */
 .lib-h{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px}
 .lib-h h2{font-size:clamp(26px,3.4vw,36px);font-weight:900;margin-top:10px}
@@ -99,8 +62,11 @@
  <section class="band soft" id="articles"><div class="wrap tlay">
   <div>
    <div class="chips" id="af" style="margin-bottom:24px"></div>
-   <div class="feat" id="feat"></div>
-   <div class="agrid" id="ag"></div>
+   <div class="agrid" id="ag">
+    @foreach ($articles as $a)
+     @include('site.partials.article-card', ['a' => $a, 'eager' => $loop->index < 2])
+    @endforeach
+   </div>
   </div>
   <aside class="sticky" id="side1"></aside>
  </div></section>
@@ -117,33 +83,27 @@
   <div class="lib-cta"><div><b>عايز تكمل الموضوع للآخر؟</b><p>الفيديوهات دي مقدمة. في كورسات Senior بتطبق كل ده على بنية حقيقية مع منتور.</p></div><a class="btn btn-red" href="/courses">شوف الكورسات</a></div>
  </div></section>
 </div>
-<div id="one" hidden></div>
 @endsection
 
 @push('scripts')
 @verbatim
 <script>
 {
-const { ic, esc, fmtDate, infinity, modal } = UI; const D = SD; const $ = s => document.querySelector(s);
-const card = a => `<a class="acard" href="#${a.slug}" data-tag="${esc(a.tag)}"><span class="art">${ic(a.icon)}<span class="chip">${esc(a.tag)}</span></span>
- <span class="tx"><h3>${esc(a.title)}</h3><p>${esc(a.excerpt)}</p><small>${fmtDate(a.date, { day: 'numeric', month: 'long', year: 'numeric' })} · ${a.mins} دقايق قراءة</small></span></a>`;
-const A = D.articles;
-$('#feat').innerHTML = card(A[0]) + `<div style="display:grid;gap:20px">${card(A[1])}</div>`;
-$('#ag').innerHTML = A.slice(2).map(card).join('');
-const tags = ['الكل', ...new Set(A.map(a => a.tag))];
-$('#af').innerHTML = tags.map((t, i) => `<button class="fchip" aria-pressed="${i === 0}">${esc(t)}</button>`).join('');
+const { ic, esc, infinity, modal } = UI; const D = SD; const $ = s => document.querySelector(s);
+/* articles had no address of their own before: /blog#docker-image-size now opens /blog/docker-image-size */
+const old = location.hash.slice(1);
+if (old && [...document.querySelectorAll('.acard')].some(c => c.pathname === '/blog/' + old)) location.replace('/blog/' + old);
+const cards = [...document.querySelectorAll('#ag .acard')];
+const tags = ['الكل', ...new Set(cards.map(c => c.dataset.tag))];
+$('#af').innerHTML = tags.map((t, i) => `<button class="fchip" type="button" aria-pressed="${i === 0}">${esc(t)}</button>`).join('');
 $('#af').onclick = e => {
   const b = e.target.closest('.fchip'); if (!b) return;
   $('#af').querySelectorAll('.fchip').forEach(x => x.setAttribute('aria-pressed', x === b));
-  document.querySelectorAll('#list .acard').forEach(c => c.hidden = !(b.textContent === 'الكل' || c.dataset.tag === b.textContent));
+  cards.forEach(c => c.hidden = !(b.textContent === 'الكل' || c.dataset.tag === b.textContent));
 };
 
 /* left panel: Senior courses promo video (same box as /jobs; video link in data.js → promoVideo) */
-const ytId = UI.ytId;
-const vbox = () => `<div class="cbox"><div class="cb-h"><img src="${esc(SITE.mark)}" alt=""><div><b>اتعلم ده عملي مع Senior</b><small>كورسات DevOps و Cloud أونلاين وحضوري</small></div></div>
-  ${UI.coursePlayer()}<a class="btn btn-red" href="/courses">شوف كل الكورسات</a><a class="cb-lib" href="/blog#library">${ic('play')}مكتبة الفيديوهات التقنية</a></div>`;
-const wireVid = UI.wirePlayer;
-$('#side1').innerHTML = vbox(); wireVid($('#side1'));
+$('#side1').innerHTML = UI.coursesBox(); UI.wirePlayer($('#side1'));
 
 /* tech video library (videos in data.js → techVideos) */
 const V = D.techVideos || [];
@@ -174,23 +134,6 @@ $('#lib').onclick = e => {
   if (v.url) UI.track('video_play', { label: v.title });
 };
 renderLib();
-
-function route() {
-  const a = A.find(x => x.slug === location.hash.slice(1));
-  $('#list').hidden = !!a; $('#one').hidden = !a;
-  if (!a) { document.title = 'تقنية — Senior Academy'; return; }
-  const more = A.filter(x => x !== a).slice(0, 3);
-  $('#one').innerHTML = `<section class="phero band"><div class="wrap post">
-   <div class="crumbs"><a href="/">الرئيسية</a>/<a href="/blog">تقنية</a>/<span>${esc(a.tag)}</span></div>
-   <h1 style="max-width:none">${esc(a.title)}</h1><div class="meta" style="margin-top:14px"><span>${ic('calendar')}${fmtDate(a.date, { day: 'numeric', month: 'long', year: 'numeric' })}</span><span>${ic('clock')}${a.mins} دقايق</span><span>${ic('users')}فريق Senior</span></div></div></section>
-   <section class="band"><div class="wrap tlay"><article class="post"><p style="font-size:20px;font-weight:700">${esc(a.excerpt)}</p>${a.body.map((p, i) => `<p>${esc(p)}</p>${i === 0 && a.code ? `<pre><code>${esc(a.code)}</code></pre>` : ''}`).join('')}
-   <div class="panel" style="background:var(--soft);display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:30px"><div style="flex:1;min-width:220px"><b style="font-size:18px">عايز تتعلم ده عملي؟</b><p style="font-size:16px;margin:4px 0 0">في مسارات Senior بتطبق ده على بنية حقيقية.</p></div><a class="btn btn-red" href="/courses">شوف المسارات</a></div>
-   </article><aside class="sticky">${vbox()}</aside></div></section>
-   <section class="band soft"><div class="wrap"><div class="sec-head"><h2>مقالات تانية</h2></div><div class="more3">${more.map(card).join('')}</div></div></section>`;
-  wireVid($('#one'));
-  document.title = a.title; scrollTo(0, 0);
-}
-addEventListener('hashchange', route); route();
 }
 </script>
 @endverbatim

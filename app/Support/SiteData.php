@@ -2,7 +2,6 @@
 
 namespace App\Support;
 
-use App\Models\Article;
 use App\Models\Client;
 use App\Models\Cohort;
 use App\Models\Course;
@@ -81,13 +80,6 @@ class SiteData
                 ->map(fn ($t) => array_filter([
                     'name' => $t->name, 'role' => $t->role, 'tags' => $t->tags ?? [],
                     'img' => $t->image ? media_url($t->image) : null,
-                ], fn ($v) => $v !== null))->all(),
-            'articles' => Article::where('is_published', true)->orderByDesc('published_at')->orderBy('id')->get()
-                ->map(fn ($a) => array_filter([
-                    'slug' => $a->slug, 'tag' => $a->tag, 'mins' => $a->read_minutes,
-                    'date' => $a->published_at?->format('Y-m-d'), 'title' => $a->title, 'icon' => $a->icon,
-                    'excerpt' => $a->excerpt, 'code' => $a->code_snippet, 'body' => $a->body ?? [],
-                    'img' => $a->cover_image ? media_url($a->cover_image) : null,
                 ], fn ($v) => $v !== null))->all(),
             'jobRoles' => JobRole::orderBy('sort_order')->get()->map(fn ($r) => ['name' => $r->name, 'icon' => $r->icon])->all(),
             'jobs' => JobPost::with('role')->where('is_published', true)->orderByDesc('published_at')->orderBy('id')->get()

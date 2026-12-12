@@ -616,6 +616,9 @@ function showreel(root) {
   setPP(); go(sceneAt(t)); requestAnimationFrame(tick);
 }
 
-window.UI = { courseLen, esc, ic, infinity, fmtDate, stars, avatar, initials, proofLabel, clientLogos, courseRow, storyCard, tCard, rail, modal, toast, demoForm, sendForm, showreel, schedule, today, cohortLive, egp, wa, track, meta, MONTHS, ytId, isFb, videoPlayer, watchIntro, coursePlayer, wirePlayer };
+/* the side box of the blog and of an article: the courses video and where to go next */
+const coursesBox = () => `<div class="cbox"><div class="cb-h"><img src="${esc(SITE.mark)}" alt=""><div><b>اتعلم ده عملي مع Senior</b><small>كورسات DevOps و Cloud أونلاين وحضوري</small></div></div>
+  ${coursePlayer()}<a class="btn btn-red" href="/courses">شوف كل الكورسات</a><a class="cb-lib" href="/blog#library">${ic('play')}مكتبة الفيديوهات التقنية</a></div>`;
+window.UI = { coursesBox, courseLen, esc, ic, infinity, fmtDate, stars, avatar, initials, proofLabel, clientLogos, courseRow, storyCard, tCard, rail, modal, toast, demoForm, sendForm, showreel, schedule, today, cohortLive, egp, wa, track, meta, MONTHS, ytId, isFb, videoPlayer, watchIntro, coursePlayer, wirePlayer };
 shell();
 }

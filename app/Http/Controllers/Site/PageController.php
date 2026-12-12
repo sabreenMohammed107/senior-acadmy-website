@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Site;
 
 use App\Http\Controllers\Controller;
+use App\Models\Article;
 use App\Models\Course;
 use App\Models\GalleryItem;
 use App\Models\Page;
@@ -11,11 +12,13 @@ use App\Models\PastTrainer;
 use App\Models\SuccessStory;
 use App\Models\TimelineEvent;
 use App\Models\Trainer;
+use App\Support\ArticleBody;
 use App\Support\CourseText;
 use App\Support\Seo;
 use App\Support\SiteCache;
 use App\Support\SiteData;
 use Closure;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\View\View;
 
 /**
@@ -110,7 +113,33 @@ class PageController extends Controller
 
     public function blog(): View
     {
-        return $this->page('blog', 'blog', 'blog');
+        return $this->page('blog', 'blog', 'blog', null, ['articles' => $this->articles()]);
+    }
+
+    /** An article's own address (/blog/docker-tutorial): its text is in the page's markup, for search engines. */
+    public function article(Article $article): View
+    {
+        abort_unless($article->is_published, 404);
+
+        // three more to read: the same topic first, then the ones that come after it in the list
+        $all = $this->articles();
+        $at = (int) $all->search(fn (Article $a) => $a->slug === $article->slug);
+        $more = $all->slice($at + 1)->concat($all->slice(0, $at))
+            ->sortBy(fn (Article $a) => $a->tag === $article->tag ? 0 : 1)->take(3);
+
+        return $this->page('blog', 'article', 'blog', null, [
+            'article' => $article,
+            'body' => $this->cache()->remember('article.'.$article->slug, fn () => ArticleBody::render($article)),
+            'more' => $more,
+            'seo' => Seo::article($article),
+        ]);
+    }
+
+    /** @return Collection<int, Article> what the cards show, without the texts */
+    protected function articles(): Collection
+    {
+        return $this->cache()->models(Article::class, 'articles', fn () => Article::listed()
+            ->get(['id', 'slug', 'kind', 'tag', 'title', 'excerpt', 'cover_image', 'read_minutes', 'published_at']));
     }
 
     public function jobs(): View

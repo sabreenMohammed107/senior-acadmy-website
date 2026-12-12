@@ -24,7 +24,10 @@
 <meta name="robots" content="noindex, follow">
 @endif
 <link rel="canonical" href="{{ $canonical }}">
-<meta property="og:type" content="website">
+<meta property="og:type" content="{{ $seo['ogType'] ?? 'website' }}">
+@if (! empty($seo['published']))
+<meta property="article:published_time" content="{{ $seo['published'] }}">
+@endif
 <meta property="og:site_name" content="{{ $siteName }}">
 <meta property="og:url" content="{{ $canonical }}">
 <meta property="og:title" content="{{ $ogTitle }}">

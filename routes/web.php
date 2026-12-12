@@ -13,6 +13,7 @@ Route::controller(PageController::class)->name('site.')->group(function () {
     Route::get('about', 'about')->name('about');
     Route::get('testimonials', 'testimonials')->name('testimonials');
     Route::get('blog', 'blog')->name('blog');
+    Route::get('blog/{article}', 'article')->name('article');
     Route::get('jobs', 'jobs')->name('jobs');
     Route::get('instructor', 'instructor')->name('instructor');
     Route::get('job-seeker', 'jobSeeker')->name('job-seeker');

@@ -1,0 +1,3 @@
+{{-- One article's card: in the blog list and under an article. --}}
+<a class="acard" href="{{ url('/blog/'.$a->slug) }}" data-tag="{{ $a->tag }}"><span class="art">@if ($a->cover_image)<img src="{{ media_url($a->cover_image) }}" alt="{{ $a->title }}" width="1200" height="630" @if (empty($eager)) loading="lazy" @endif decoding="async">@endif</span>
+ <span class="tx"><span class="tg"><span class="chip">{{ $a->tag }}</span>@if ($a->kind === 'lesson')<span class="chip">{{ $a->kindLabel() }}</span>@endif</span><h3>{{ $a->title }}</h3><p>{{ $a->excerpt }}</p><small>{{ $a->published_at?->locale('ar_EG')->translatedFormat('j F Y') }} · {{ $a->read_minutes }} دقايق قراءة</small></span></a>

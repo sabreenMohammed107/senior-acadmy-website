@@ -8,6 +8,7 @@
 return [
     [
         'slug' => 'devops-roadmap-2027',
+        'cover_image' => 'assets/blog/devops-roadmap-2027.webp',
         'tag' => 'Career',
         'icon' => 'map',
         'title' => 'Roadmap الـ DevOps في 2027: تبدأ بإيه وتسيب إيه',
@@ -23,6 +24,7 @@ return [
     ],
     [
         'slug' => 'docker-image-size',
+        'cover_image' => 'assets/blog/docker-image-size.webp',
         'tag' => 'Docker',
         'icon' => 'container',
         'title' => 'صغّر الـ Docker image بتاعك من 1.2GB لـ 60MB',
@@ -48,6 +50,7 @@ ENTRYPOINT ["/app"]',
     ],
     [
         'slug' => 'k8s-probes',
+        'cover_image' => 'assets/blog/k8s-probes.webp',
         'tag' => 'Kubernetes',
         'icon' => 'wheel',
         'title' => 'Liveness ولا Readiness؟ الفرق اللي بيوقع production',
@@ -63,6 +66,7 @@ ENTRYPOINT ["/app"]',
     ],
     [
         'slug' => 'terraform-state',
+        'cover_image' => 'assets/blog/terraform-state.webp',
         'tag' => 'Terraform',
         'icon' => 'layers',
         'title' => 'Terraform state: ليه لازم يكون remote ومقفول',
@@ -78,6 +82,7 @@ ENTRYPOINT ["/app"]',
     ],
     [
         'slug' => 'sre-slo',
+        'cover_image' => 'assets/blog/sre-slo.webp',
         'tag' => 'SRE',
         'icon' => 'chart',
         'title' => 'SLO بلغة بسيطة: إمتى نوقف الـ features ونصلّح',
@@ -93,6 +98,7 @@ ENTRYPOINT ["/app"]',
     ],
     [
         'slug' => 'github-actions-oidc',
+        'cover_image' => 'assets/blog/github-actions-oidc.webp',
         'tag' => 'CI/CD',
         'icon' => 'shield',
         'title' => 'وقّف تخزين AWS keys في GitHub: استخدم OIDC',

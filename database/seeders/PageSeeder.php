@@ -73,8 +73,8 @@ class PageSeeder extends Seeder
                 'hero_subtitle' => 'فيدباك حقيقي من طلاب مسارات DevOps و Cloud، وخريجين اتوظفوا فعلًا. أي حاجة عليها علامة التوثيق ليها لينك للأصل، تقدر تتأكد منه بنفسك.',
             ],
             [
-                'key' => 'blog', 'name' => 'تقنية', 'title' => 'تقنية — Senior Academy',
-                'meta_description' => 'مقالات وفيديوهات DevOps و Cloud بالعربي من فريق Senior Academy: شرح عملي لمشاكل حقيقية بنقابلها في الشغل.',
+                'key' => 'blog', 'name' => 'تقنية', 'title' => 'مقالات ودروس DevOps و Cloud بالعربي — Senior Academy',
+                'meta_description' => 'دروس ومقالات DevOps بالعربي من الصفر: Linux و Docker و Kubernetes و CI/CD و Terraform و Ansible و AWS، بأوامر وأمثلة عملية من فريق Senior Academy.',
                 'hero_title' => 'مقالات وفيديوهات DevOps و Cloud بالعربي',
                 'hero_subtitle' => 'شرح عملي لمشاكل حقيقية بنقابلها في الشغل، من فريق Senior.',
             ],

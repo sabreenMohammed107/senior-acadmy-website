@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Article;
 use App\Models\Setting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -91,5 +92,61 @@ class SitePagesTest extends TestCase
         $label->save();
 
         $this->get('/login')->assertOk()->assertSee('بوابة الطلاب');
+    }
+
+    public function test_each_article_has_its_own_indexable_page(): void
+    {
+        $page = $this->get('/blog/docker-tutorial')->assertOk();
+        $page->assertSee('<title>شرح Docker بالعربي للمبتدئين خطوة بخطوة | Senior Academy</title>', false)
+            ->assertSee('<link rel="canonical" href="'.url('/blog/docker-tutorial').'">', false)
+            ->assertSee('<meta property="og:type" content="article">', false)
+            ->assertSee('<meta property="og:image" content="'.url('/assets/blog/docker-tutorial.webp').'">', false)
+            ->assertSee('"@type":"BlogPosting"', false)
+            ->assertSee('"@type":"BreadcrumbList"', false)
+            ->assertSee('<h2 id="s1">', false)
+            ->assertSee('FROM python:3.13-slim', false)
+            ->assertSee(url('/courses/devops-diploma'), false)
+            ->assertDontSee('noindex', false);
+
+        // the short articles are still plain paragraphs, with the code after the first
+        $this->get('/blog/docker-image-size')->assertOk()->assertSee('FROM golang:1.23 AS build', false);
+
+        $this->get('/blog/no-such-article')->assertNotFound();
+        Article::where('slug', 'docker-tutorial')->first()->update(['is_published' => false]);
+        $this->get('/blog/docker-tutorial')->assertNotFound();
+    }
+
+    public function test_every_article_opens_and_its_links_and_images_exist(): void
+    {
+        $articles = Article::listed()->get();
+        $this->assertCount(26, $articles);
+
+        $list = $this->get('/blog')->assertOk()->getContent();
+        $sitemap = $this->get('/sitemap.xml')->getContent();
+
+        foreach ($articles as $article) {
+            $url = url('/blog/'.$article->slug);
+            $this->assertStringContainsString('href="'.$url.'"', $list);
+            $this->assertStringContainsString('<loc>'.$url.'</loc>', $sitemap);
+            $this->assertFileExists(public_path($article->cover_image));
+
+            $html = $this->get($url)->assertOk()->getContent();
+            $this->assertSame(1, substr_count($html, '<h1'), $article->slug);
+
+            preg_match_all('~\]\((/[^)#]+)\)~', (string) $article->content, $links);
+            foreach (array_unique($links[1]) as $link) {
+                str_starts_with($link, '/assets/')
+                    ? $this->assertFileExists(public_path($link))
+                    : $this->get($link)->assertOk();
+            }
+        }
+    }
+
+    public function test_article_text_cannot_add_markup_or_scripts(): void
+    {
+        $article = Article::where('slug', 'docker-tutorial')->first();
+        $article->update(['content' => "Hi <script>alert(1)</script> [x](javascript:alert(2))\n\n## <b>Title</b>"]);
+
+        $this->get('/blog/docker-tutorial')->assertOk()->assertDontSee('alert(1)</script>', false)->assertDontSee('javascript:alert', false);
     }
 }

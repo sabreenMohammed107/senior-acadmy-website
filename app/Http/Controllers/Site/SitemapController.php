@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Site;
 
 use App\Http\Controllers\Controller;
+use App\Models\Article;
 use App\Models\Course;
 use App\Models\Page;
 use App\Support\SiteCache;
@@ -10,7 +11,7 @@ use Illuminate\Http\Response;
 
 /**
  * /sitemap.xml: every public page Google should index, the three main courses right after the
- * courses page. robots.txt points to it; it is kept in the cache until something is edited.
+ * courses page and every article after the blog. robots.txt points to it; it is kept in the cache until something is edited.
  */
 class SitemapController extends Controller
 {
@@ -42,6 +43,13 @@ class SitemapController extends Controller
                     ->get(['slug', 'updated_at'])
                     ->each(function (Course $c) use (&$urls, $entry) {
                         $urls[] = $entry('/courses/'.$c->slug, $c->updated_at);
+                    });
+            }
+
+            if ($key === 'blog') {
+                Article::listed()->get(['slug', 'updated_at'])
+                    ->each(function (Article $a) use (&$urls, $entry) {
+                        $urls[] = $entry('/blog/'.$a->slug, $a->updated_at);
                     });
             }
         }
