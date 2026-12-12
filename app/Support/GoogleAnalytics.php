@@ -25,14 +25,18 @@ class GoogleAnalytics
         'lead_syllabus' => 'طلب المحتوى',
         'waitlist_submit' => 'قائمة الانتظار',
         'whatsapp_click' => 'ضغط واتساب',
+        'company_quote' => 'عرض سعر لشركة (واتساب)',
         'call_click' => 'ضغط اتصال',
         'syllabus_pdf_download' => 'تحميل ملف الكورس',
         'syllabus_pdf' => 'فتح ملف الكورس',
         'newsletter_signup' => 'اشتراك النشرة',
     ];
 
+    /** The events that open WhatsApp from the site: every wa.me link (whatsapp_click) and the company quote link. */
+    public const WHATSAPP_EVENTS = ['whatsapp_click', 'company_quote'];
+
     /** 1 = today (next to yesterday), hour by hour; GA4 reports count whole days, so there is no rolling 24 hours. */
-    public const PERIODS = [1, 7, 28, 90];
+    public const PERIODS = [1, 3, 7, 28, 90];
 
     protected const API = 'https://analyticsdata.googleapis.com/v1beta/properties/';
 
@@ -65,7 +69,7 @@ class GoogleAnalytics
         }
 
         try {
-            return Cache::remember("ga4.report.{$this->propertyId()}.{$days}", $days === 1 ? now()->addMinutes(10) : now()->addHour(), fn () => $this->build($days));
+            return Cache::remember($this->cacheKey($days), $days === 1 ? now()->addMinutes(10) : now()->addHour(), fn () => $this->build($days));
         } catch (Throwable $e) {
             report($e);
 
@@ -77,8 +81,14 @@ class GoogleAnalytics
     public function refresh(): void
     {
         foreach (self::PERIODS as $days) {
-            Cache::forget("ga4.report.{$this->propertyId()}.{$days}");
+            Cache::forget($this->cacheKey($days));
         }
+    }
+
+    /** v2: the report gained the WhatsApp block, so reports cached before it are not read. */
+    protected function cacheKey(int $days): string
+    {
+        return "ga4.report.v2.{$this->propertyId()}.{$days}";
     }
 
     protected function build(int $days): array
@@ -113,11 +123,33 @@ class GoogleAnalytics
             ['dateRanges' => [$now], 'dimensions' => [['name' => 'newVsReturning']], 'metrics' => $this->metrics(['activeUsers'])],
         ]);
 
+        // WhatsApp: clicks (eventCount) and the people who clicked (totalUsers), from which page and which source
+        $wa = ['filter' => ['fieldName' => 'eventName', 'inListFilter' => ['values' => self::WHATSAPP_EVENTS]]];
+        $third = $this->batch([
+            ['dateRanges' => [$now, $before], 'metrics' => $this->metrics(['eventCount', 'totalUsers']), 'dimensionFilter' => $wa],
+            ['dateRanges' => [$now], 'dimensions' => [['name' => 'pagePath']], 'metrics' => $this->metrics(['eventCount', 'totalUsers']), 'dimensionFilter' => $wa,
+                'orderBys' => [['metric' => ['metricName' => 'eventCount'], 'desc' => true]], 'limit' => 10],
+            ['dateRanges' => [$now], 'dimensions' => [['name' => 'sessionSourceMedium']], 'metrics' => $this->metrics(['eventCount', 'totalUsers']), 'dimensionFilter' => $wa,
+                'orderBys' => [['metric' => ['metricName' => 'eventCount'], 'desc' => true]], 'limit' => 10],
+        ]);
+
         [$summary, $daily, $channels, $sources, $pages] = $first;
         [$devices, $cities, $countries, $events, $newVsReturning] = $second;
+        [$waTotals, $waPages, $waSources] = $third;
 
         // a report over two date ranges labels each row date_range_0 (now) or date_range_1 (before)
         $range = fn (array $row) => ($row['dims']['dateRange'] ?? 'date_range_0') === 'date_range_0' ? 'now' : 'before';
+
+        $whatsapp = ['clicks' => ['now' => 0, 'before' => 0], 'people' => ['now' => 0, 'before' => 0]];
+        foreach ($waTotals as $row) {
+            $whatsapp['clicks'][$range($row)] = (int) $row['mets']['eventCount'];
+            $whatsapp['people'][$range($row)] = (int) $row['mets']['totalUsers'];
+        }
+        $waRows = fn (array $rows, string $dim) => array_map(fn ($r) => [
+            'label' => (string) $r['dims'][$dim], 'clicks' => (int) $r['mets']['eventCount'], 'people' => (int) $r['mets']['totalUsers'],
+        ], $rows);
+        $whatsapp['pages'] = $waRows($waPages, 'pagePath');
+        $whatsapp['sources'] = $waRows($waSources, 'sessionSourceMedium');
 
         $sum = ['now' => array_fill_keys($totals, 0), 'before' => array_fill_keys($totals, 0)];
         foreach ($summary as $row) {
@@ -155,7 +187,24 @@ class GoogleAnalytics
             'countries' => $this->pairs($countries, 'country', 'activeUsers'),
             'newVsReturning' => $this->pairs($newVsReturning, 'newVsReturning', 'activeUsers'),
             'leads' => array_values(array_filter($leads, fn ($l) => $l['now'] || $l['before'])),
+            'whatsapp' => $whatsapp,
         ];
+    }
+
+    /** "النهارده", "آخر 3 أيام", "آخر 28 يوم": Arabic takes the plural for 3–10 only. */
+    public static function periodLabel(int $days): string
+    {
+        return match (true) {
+            $days === 1 => 'النهارده',
+            $days <= 10 => "آخر {$days} أيام",
+            default => "آخر {$days} يوم",
+        };
+    }
+
+    /** An hour of the day (0–23) as Egyptians say it: 12ص, 1ص … 12م, 1م … 11م. */
+    public static function hourLabel(int $hour): string
+    {
+        return ($hour % 12 ?: 12).($hour < 12 ? 'ص' : 'م');
     }
 
     /** Today's rows as every hour from midnight to now (Cairo time, the property's zone), empty hours as 0. */
@@ -169,6 +218,7 @@ class GoogleAnalytics
         $out = [];
         for ($h = 0; $h <= (int) now('Africa/Cairo')->format('G'); $h++) {
             $out[] = [
+                'hour' => $h,
                 'date' => sprintf('%02d:00', $h),
                 'users' => (int) ($byHour[$h]['activeUsers'] ?? 0),
                 'sessions' => (int) ($byHour[$h]['sessions'] ?? 0),

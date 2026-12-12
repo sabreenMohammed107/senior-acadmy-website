@@ -401,7 +401,7 @@ $('#cos').onclick = e => {
 };
 drawHires();
 if (!P.hires.length) $('#hires').hidden = true;
-$('#midwa').href = wa('أهلا، عايز أعرف أنسب كورس ليا');
+$('#midwa').href = wa('السلام عليكم، عايز أعرف أنسب كورس ليا');
 $('#midwa').insertAdjacentHTML('afterbegin', ic('wa'));
 
 /* ---------- feedback wall ---------- */
@@ -526,7 +526,7 @@ if (!TR.length) $('#trainers').hidden = true;
 /* ---------- share your story (demo form) ---------- */
 $('#s-c').innerHTML = opt('', 'اختار') + D.courses.map(c => opt(c.id, c.title)).join('') + opt('other', 'كورس تاني');
 $('#sharefb').href = C.fb; $('#sharefb').innerHTML = ic('fb') + 'اكتب رأيك على فيسبوك';
-$('#sharewa').href = wa('أهلا، حابب أشارك رأيي في الكورس'); $('#sharewa').innerHTML = ic('wa') + 'ابعته على واتساب';
+$('#sharewa').href = wa('السلام عليكم، حابب أشارك رأيي في الكورس'); $('#sharewa').innerHTML = ic('wa') + 'ابعته على واتساب';
 document.querySelector('#sf .up').innerHTML = ic('upload');
 sendForm($('#sf'), 'testimonial', () => { $('#sf').reset(); $('#sf .drop-name').textContent = 'اسحب الصورة هنا أو اضغط للاختيار'; toast('شكرًا! رأيك وصلنا، وهنراجعه وننشره قريب.'); });
 }

@@ -26,6 +26,20 @@ use Illuminate\Support\Collection;
  */
 class SiteData
 {
+    /** The message every general WhatsApp button of the site opens with, so a chat that starts with it is a website lead. */
+    public const WHATSAPP_HELLO = 'السلام عليكم، جاي من موقع Senior Academy وعايز أستفسر عن الكورسات';
+
+    /**
+     * A wa.me link to the site's mobile with a ready message. The site links here rather than to the
+     * contact.whatsapp_url setting (a wa.link short link), which cannot carry a message of its own.
+     */
+    public static function whatsapp(string $text = self::WHATSAPP_HELLO): string
+    {
+        $digits = preg_replace('/\D/', '', (string) setting('contact.mobile_intl'));
+
+        return $digits !== '' ? 'https://wa.me/'.$digits.'?text='.rawurlencode($text) : (string) setting('contact.whatsapp_url');
+    }
+
     protected ?Collection $courses = null;
 
     /** window.SD */
@@ -101,7 +115,7 @@ class SiteData
             ['name' => 'LinkedIn', 'icon' => 'li', 'url' => setting('social.linkedin')],
             ['name' => 'YouTube', 'icon' => 'yt', 'url' => setting('social.youtube')],
             ['name' => 'TikTok', 'icon' => 'tt', 'url' => setting('social.tiktok')],
-            ['name' => 'WhatsApp', 'icon' => 'wa', 'url' => setting('social.whatsapp') ?: $contact['wa']],
+            ['name' => 'WhatsApp', 'icon' => 'wa', 'url' => $contact['wa']],
             ['name' => 'Website', 'icon' => 'globe', 'url' => setting('social.website') ?: $contact['web']],
         ];
 
@@ -404,7 +418,7 @@ class SiteData
             'mobileIntl' => setting('contact.mobile_intl'),
             'office' => setting('contact.office'),
             'officeIntl' => setting('contact.office_intl'),
-            'wa' => setting('contact.whatsapp_url'),
+            'wa' => self::whatsapp(),
             'fb' => setting('social.facebook'),
             'web' => setting('contact.website_url'),
             'webLabel' => setting('contact.website_label'),

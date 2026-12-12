@@ -326,8 +326,12 @@ const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(
 /* a cohort counts as started once it is marked so or its start date has passed */
 const cohortLive = c => c.st === 'started' || c.d < today();
 const egp = n => Math.round(n).toLocaleString('en-US') + ' ج.م';
-/* WhatsApp link with a ready message (same number as the mobile) */
-const wa = text => `https://wa.me/${D.contact.mobileIntl.replace(/\D/g, '')}${text ? '?text=' + encodeURIComponent(text) : ''}`;
+/* WhatsApp link with a ready message (same number as the mobile). Every message says it came from the website, so a chat
+   that starts with it is a website lead; with no text, the general site message (D.contact.wa, built on the server). */
+const WA_TAG = '(من الموقع)';
+const wa = text => text
+  ? `https://wa.me/${D.contact.mobileIntl.replace(/\D/g, '')}?text=${encodeURIComponent(/الموقع/.test(text) ? text : text + '\n' + WA_TAG)}`
+  : D.contact.wa;
 /* click tracking: sends to Google Analytics (gtag), Meta Pixel (fbq) or GTM (dataLayer) when one is added to the site */
 function track(name, params = {}) {
   const p = Object.assign({ page: location.pathname.split('/').pop() + location.hash }, params);
@@ -364,7 +368,7 @@ document.addEventListener('click', e => {
 });
 /* fills the #schedule section (same markup on index.html and courses.html) */
 function schedule() {
-  const S = D.schedule, WA = D.contact.wa, $ = s => document.querySelector(s);
+  const S = D.schedule, $ = s => document.querySelector(s);
   if (!S || !$('#sched')) return;
   $('#skdUpd').textContent = `آخر تحديث: ${S.updated} · ${S.season}`;
   /* running now: the list from the settings + cohorts marked "بدأت" (once, if the list already names that cycle) */
@@ -382,12 +386,12 @@ function schedule() {
       ${c.req ? `<p class="skd-req"><b>المتطلبات:</b> ${esc(c.req)}</p>` : ''}
       ${c.perks && c.perks.length ? `<div class="skd-perks">${c.perks.map(p => `<span>${ic('check')}${esc(p)}</span>`).join('')}</div>` : ''}
      </div>
-     <div class="skd-pay"><small>التكلفة</small><b>${egp(c.price)}</b><span>${esc(c.pay)}</span><a class="btn btn-red" href="${WA}" target="_blank" rel="noopener">${ic('wa')}احجز مكانك</a><a class="skd-more" href="/courses/${esc(c.id)}">تفاصيل الكورس</a></div>
+     <div class="skd-pay"><small>التكلفة</small><b>${egp(c.price)}</b><span>${esc(c.pay)}</span><a class="btn btn-red" href="${wa(`السلام عليكم، عايز أحجز ${c.name} · Cycle ${c.cyc}`)}" target="_blank" rel="noopener">${ic('wa')}احجز مكانك</a><a class="skd-more" href="/courses/${esc(c.id)}">تفاصيل الكورس</a></div>
     </article>`; }).join('');
-  $('#skdSoon').innerHTML = `<h3>جاري تجهيز مواعيدها</h3><div>${(S.soon || []).map(c => `<div class="skd-s skd-${c.t}"><span class="skd-cy" dir="ltr">Cycle ${esc(c.cyc)}</span><b dir="ltr">${esc(c.name)}</b><p>${esc(c.req)} · ${esc(c.mode)}${c.seats ? ' · ' + esc(c.seats) : ''}</p><div><em>${egp(c.price)}</em><a href="${WA}" target="_blank" rel="noopener">احجز مكانك في الدفعة ←</a><a href="#skdRecA">أو اشتري التسجيلات</a></div></div>`).join('')}</div>`;
-  $('#skdRec').innerHTML = (S.recorded || []).map(c => `<a class="skd-r skd-${c.t}" href="${WA}" target="_blank" rel="noopener"><span class="skd-rp">${ic('play')}</span><b dir="ltr">${esc(c.name)}</b><small>${esc(c.ar)}</small><div class="skd-pr"><s>${egp(c.price)}</s><strong>${egp(c.price * (100 - SITE.discount.recorded) / 100)}</strong></div><em>اطلب التسجيلات ${ic('arrow')}</em></a>`).join('');
+  $('#skdSoon').innerHTML = `<h3>جاري تجهيز مواعيدها</h3><div>${(S.soon || []).map(c => `<div class="skd-s skd-${c.t}"><span class="skd-cy" dir="ltr">Cycle ${esc(c.cyc)}</span><b dir="ltr">${esc(c.name)}</b><p>${esc(c.req)} · ${esc(c.mode)}${c.seats ? ' · ' + esc(c.seats) : ''}</p><div><em>${egp(c.price)}</em><a href="${wa(`السلام عليكم، عايز أحجز ${c.name} · Cycle ${c.cyc} (أول ما الحجز يفتح)`)}" target="_blank" rel="noopener">احجز مكانك في الدفعة ←</a><a href="#skdRecA">أو اشتري التسجيلات</a></div></div>`).join('')}</div>`;
+  $('#skdRec').innerHTML = (S.recorded || []).map(c => `<a class="skd-r skd-${c.t}" href="${wa(`السلام عليكم، عايز أشتري تسجيلات ${c.name}`)}" target="_blank" rel="noopener"><span class="skd-rp">${ic('play')}</span><b dir="ltr">${esc(c.name)}</b><small>${esc(c.ar)}</small><div class="skd-pr"><s>${egp(c.price)}</s><strong>${egp(c.price * (100 - SITE.discount.recorded) / 100)}</strong></div><em>اطلب التسجيلات ${ic('arrow')}</em></a>`).join('');
   $('.skd-rec').id = 'skdRecA';
-  $('#skdForm').onclick = waitlistForm; $('#skdWa').href = WA;
+  $('#skdForm').onclick = waitlistForm; $('#skdWa').href = wa('السلام عليكم، عايز أعرف مواعيد الدفعات الجاية');
 }
 
 /* "مش لاقي الميعاد المناسب؟ سجل بياناتك": saved as a "waitlist" request in the admin inbox */

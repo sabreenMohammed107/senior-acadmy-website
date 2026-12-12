@@ -4,7 +4,7 @@
 @php
     $name = setting('general.site_name', 'Senior Academy');
     $mobile = setting('contact.mobile');
-    $wa = setting('contact.whatsapp_url');
+    $wa = \App\Support\SiteData::whatsapp();
     $address = setting('contact.address');
 @endphp
 

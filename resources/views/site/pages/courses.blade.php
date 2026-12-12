@@ -411,7 +411,7 @@ const C = D.contact;
 const $ = s => document.querySelector(s);
 const nextDate = c => c.starts[0];
 /* ===== shared: cohort schedule (mirrors the Facebook schedule post) ===== */
-const S = D.schedule, WA = C.wa, MO = UI.MONTHS, egp = UI.egp;
+const S = D.schedule, MO = UI.MONTHS, egp = UI.egp;
 /* discounts from the admin settings: recorded courses and returning students */
 const DR = SITE.discount.recorded, DS = SITE.discount.returning;
 const byId = id => D.courses.find(c => c.id === id);
@@ -479,7 +479,7 @@ function drawPath(r) {
     return `<div class="pcol${here ? ' here' : done && r ? ' done' : ''}"><span class="no">${r && done ? '✓' : i + 1}</span><span class="lbl">${COL_T[i]}</span>${inner}</div>`; }).join('')}</div>`;
   $('#pthNote').innerHTML = r
     ? `<span>ده مسارك حسب إجاباتك: ابدأ بـ <b dir="ltr">${P[r.k].s}</b>.</span><button class="btn btn-ghost" type="button" id="pthReset">${ic('refresh')}اعرض المسار الكامل</button>`
-    : `<span>مش عارف تبدأ منين؟ ابعتلنا خلفيتك على واتساب ونرشّحلك الكورس المناسب.</span><a class="btn btn-red" href="${WA}" target="_blank" rel="noopener">${ic('wa')}اسألنا على واتساب</a>`;
+    : `<span>مش عارف تبدأ منين؟ ابعتلنا خلفيتك على واتساب ونرشّحلك الكورس المناسب.</span><a class="btn btn-red" href="${UI.wa('السلام عليكم، عايز ترشيح لأنسب كورس ليا')}" target="_blank" rel="noopener">${ic('wa')}اسألنا على واتساب</a>`;
   const rb = $('#pthReset'); if (rb) rb.onclick = () => drawPath(null);
 }
 
@@ -615,7 +615,7 @@ function detail(c) {
   const st = { mode: 'live', ret: false, cyc: '' };
   const cost = () => { const base = st.mode === 'rec' ? recP : s.price; return { base, now: base && (st.mode === 'rec' || st.ret) ? base * (100 - (st.mode === 'rec' ? DR : DS)) / 100 : base }; };
   const payLine = n => { const m = (s.pay || '').match(/(\d+)%[^+]*\+\s*(\d+)%(.*)$/); return m ? `${egp(n * m[1] / 100)} دلوقتي + ${egp(n * m[2] / 100)}${m[3].split('·')[0]}` : (s.pay || ''); };
-  const msg = () => `أهلًا، عايز أحجز ${c.title}${st.mode === 'rec' ? ' · التسجيلات (خصم ' + DR + '%)' : st.cyc ? ' · ' + st.cyc : ''}${st.ret ? ' · ده تاني كورس ليا في Senior' : ''}`;
+  const msg = () => `السلام عليكم، عايز أحجز ${c.title}${st.mode === 'rec' ? ' · التسجيلات (خصم ' + DR + '%)' : st.cyc ? ' · ' + st.cyc : ''}${st.ret ? ' · ده تاني كورس ليا في Senior' : ''}`;
   const head = (id, t, sub) => `<h2 class="blockt" id="${id}">${t}</h2>${sub ? `<p class="blocks">${sub}</p>` : ''}`;
   const nav = [];
   const sec = (id, label, html) => { if (!html) return ''; if (label) nav.push([id, label]); return `<section class="csec" id="${id}">${html}</section>`; };
@@ -729,7 +729,7 @@ function detail(c) {
      ${P.recorded && P.recorded.upgrade ? `<p class="pup js-up" hidden>${ic('refresh')}<span>${bidi(P.recorded.upgrade)}</span></p>` : ''}
      <div class="ptot-a"><button type="button" class="btn btn-red" data-go="book" data-track="book_click" data-label="pricing">احجز مكانك</button><a class="btn wa-btn js-wa" target="_blank" rel="noopener">${ic('wa')}احجز على واتساب برسالة جاهزة</a></div>
     </div>
-    ${P.company ? `<a class="pco" target="_blank" rel="noopener" href="${UI.wa('أهلًا، عايز عرض سعر لـ ' + c.title + ' لشركتي')}" data-track="company_quote">${ic('building')}<span>${bidi(P.company)}</span><b>اطلب عرض سعر ${ic('arrow')}</b></a>` : ''}` : '';
+    ${P.company ? `<a class="pco" target="_blank" rel="noopener" href="${UI.wa('السلام عليكم، عايز عرض سعر لـ ' + c.title + ' لشركتي')}" data-track="company_quote">${ic('building')}<span>${bidi(P.company)}</span><b>اطلب عرض سعر ${ic('arrow')}</b></a>` : ''}` : '';
 
   /* --- certificate + verification demo, bonuses --- */
   let qr = '', x = 20261;
@@ -804,6 +804,7 @@ function detail(c) {
     all('.js-ret').forEach(b => b.checked = st.ret);
     all('.js-up').forEach(e => e.hidden = st.mode !== 'rec');
     all('.js-wa').forEach(a => a.href = UI.wa(msg()));
+    const fl = document.querySelector('.wa-float'); if (fl) fl.href = UI.wa('السلام عليكم، عايز أستفسر عن ' + c.title);
     const m = $('#e-mode'); if (m) m.value = st.mode;
     const cy = V.querySelector('.js-cyc'); if (cy) cy.hidden = st.mode === 'rec';
     const old = V.querySelector('.cp-old'); if (old) { old.hidden = !st.ret; old.querySelectorAll('input').forEach(i => i.required = st.ret); }

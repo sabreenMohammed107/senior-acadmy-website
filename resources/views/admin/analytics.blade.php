@@ -16,7 +16,7 @@
             @foreach ($periods as $p)
                 <a href="{{ route('admin.analytics.index', ['days' => $p]) }}"
                    @class(['rounded-full border px-3 py-1 text-xs font-semibold', 'border-brand-600 bg-brand-600 text-white' => $p === $days, 'border-zinc-200 text-zinc-700 hover:border-brand-600 hover:text-brand-600' => $p !== $days])>
-                    {{ $p === 1 ? 'النهارده' : 'آخر '.$p.' يوم' }}
+                    {{ GA::periodLabel($p) }}
                 </a>
             @endforeach
         </div>
@@ -76,28 +76,59 @@
             @endforeach
         </div>
 
-        {{-- visitors per day --}}
+        {{-- visitors per hour (today) or per day: every bar carries its number and its hour / date --}}
         @php
             $daily = $report['daily'];
+            $hourly = ! empty($report['hourly']);
             $max = max([1, ...array_column($daily, 'users')]);
-            $n = max(1, count($daily));
-            $w = 100 / $n;
+            $n = count($daily);
+            $every = (int) max(1, ceil($n / 15)); // a date under every bar up to ~15 bars, then every 2nd, 3rd…
+            $peak = $daily ? array_search($max, array_column($daily, 'users'), true) : false;
+            foreach ($daily as $i => &$d) {
+                if ($hourly) {
+                    $h = $d['hour'] ?? (int) $d['date'];
+                    $d['label'] = (string) ($h % 12 ?: 12);
+                    $d['sub'] = $h < 12 ? 'ص' : 'م';
+                    $d['title'] = 'من '.GA::hourLabel($h).' لـ '.GA::hourLabel(($h + 1) % 24);
+                } else {
+                    $date = \Illuminate\Support\Carbon::parse($d['date'])->locale('ar');
+                    $d['label'] = $date->format('j/n');
+                    $d['sub'] = $n <= 7 ? $date->dayName : '';
+                    $d['title'] = $date->dayName.' '.$date->format('j/n');
+                }
+                $d['show'] = $hourly || $i % $every === 0 || $i === $n - 1;
+            }
+            unset($d);
         @endphp
         <section class="card mb-6 p-5">
-            <h2 class="mb-4 font-bold">{{ ! empty($report['hourly']) ? 'الزوار ساعة بساعة (النهارده)' : 'الزوار يوم بيوم' }}</h2>
+            <div class="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+                <h2 class="font-bold">{{ $hourly ? 'الزوار ساعة بساعة (النهارده)' : 'الزوار يوم بيوم' }}</h2>
+                @if ($peak !== false && $max > 0)
+                    <span class="text-xs text-zinc-500">{{ $hourly ? 'أعلى ساعة' : 'أعلى يوم' }}: <b class="text-zinc-800">{{ $daily[$peak]['title'] }}</b> · {{ $fmt($max) }} زائر</span>
+                @endif
+            </div>
             @if ($daily)
-                <svg viewBox="0 0 100 40" preserveAspectRatio="none" class="h-48 w-full" role="img" aria-label="الزوار يوم بيوم">
-                    @foreach ($daily as $i => $d)
-                        @php $h = $d['users'] / $max * 38; @endphp
-                        <rect x="{{ $i * $w + $w * 0.15 }}" y="{{ 40 - $h }}" width="{{ $w * 0.7 }}" height="{{ max($h, 0.3) }}" rx="0.4" fill="#a50000" opacity="0.85">
-                            <title>{{ $d['date'] }}: {{ $d['users'] }} زائر · {{ $d['sessions'] }} زيارة</title>
-                        </rect>
+                <div class="flex h-56 items-end gap-px" dir="ltr" role="img" aria-label="{{ $hourly ? 'الزوار ساعة بساعة' : 'الزوار يوم بيوم' }}">
+                    @foreach ($daily as $d)
+                        <div class="group flex h-full min-w-0 flex-1 flex-col items-center justify-end" title="{{ $d['title'] }}: {{ $d['users'] }} زائر · {{ $d['sessions'] }} زيارة">
+                            @if ($d['users'] > 0 && ($n <= 31 || $d['users'] === $max))
+                                <span class="mb-1 text-xs leading-none font-bold text-zinc-700">{{ $d['users'] }}</span>
+                            @endif
+                            <div class="w-[70%] max-w-10 rounded-t bg-brand-600/85 group-hover:bg-brand-600" style="height: {{ max($d['users'] / $max * 88, 0.6) }}%"></div>
+                        </div>
                     @endforeach
-                </svg>
-                <div class="mt-2 flex justify-between text-xs text-zinc-400" dir="ltr">
-                    <span>{{ $daily[0]['date'] }}</span>
-                    <span>{{ ! empty($report['hourly']) ? 'أعلى ساعة' : 'أعلى يوم' }}: {{ $max }} زائر</span>
-                    <span>{{ end($daily)['date'] }}</span>
+                </div>
+                <div class="mt-1 flex gap-px border-t border-zinc-200 pt-1.5" dir="ltr">
+                    @foreach ($daily as $d)
+                        <span class="flex min-w-0 flex-1 flex-col items-center overflow-visible leading-tight whitespace-nowrap">
+                            @if ($d['show'])
+                                <span class="text-xs font-semibold text-zinc-700">{{ $d['label'] }}</span>
+                                @if ($d['sub'])
+                                    <span class="text-[11px] text-zinc-400">{{ $d['sub'] }}</span>
+                                @endif
+                            @endif
+                        </span>
+                    @endforeach
                 </div>
             @else
                 <p class="text-sm text-zinc-500">مفيش بيانات في الفترة دي لسه.</p>
@@ -116,6 +147,52 @@
         @endphp
 
         <div class="grid gap-6 lg:grid-cols-2">
+            {{-- WhatsApp: clicks on any wa.me link of the site (the floating button, course pages, the company quote) --}}
+            @if (isset($report['whatsapp']))
+                @php $wa = $report['whatsapp']; @endphp
+                <section class="card lg:col-span-2">
+                    <h2 class="border-b border-zinc-100 px-5 py-4 font-bold">الضغط على الواتساب من الموقع</h2>
+                    <div class="grid grid-cols-2 gap-px bg-zinc-100">
+                        @foreach (['people' => 'عدد الناس اللي ضغطوا', 'clicks' => 'عدد الضغطات'] as $key => $label)
+                            @php $change = GA::change($wa[$key]['now'], $wa[$key]['before']); @endphp
+                            <div class="bg-white px-5 py-4">
+                                <div class="text-xs text-zinc-500">{{ $label }}</div>
+                                <div class="text-2xl font-extrabold">{{ $fmt($wa[$key]['now']) }}</div>
+                                <div class="text-xs text-zinc-400">{{ $days === 1 ? 'امبارح' : 'الفترة اللي قبلها' }}: {{ $fmt($wa[$key]['before']) }}
+                                    @if (! is_null($change))
+                                        <span @class(['font-bold', 'text-emerald-600' => $change >= 0, 'text-red-600' => $change < 0]) dir="ltr">({{ $change >= 0 ? '+' : '' }}{{ $change }}%)</span>
+                                    @endif
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                    @if ($wa['pages'] || $wa['sources'])
+                        <div class="grid gap-px border-t border-zinc-100 bg-zinc-100 lg:grid-cols-2">
+                            @foreach ([['title' => 'ضغطوا من أنهي صفحة', 'rows' => $wa['pages'], 'path' => true], ['title' => 'جايين من أنهي مصدر', 'rows' => $wa['sources'], 'path' => false]] as $t)
+                                <table class="w-full bg-white text-sm">
+                                    <thead class="text-xs text-zinc-500">
+                                        <tr><th class="px-5 py-2 text-start font-semibold">{{ $t['title'] }}</th><th class="px-5 py-2 text-end font-semibold">ناس</th><th class="px-5 py-2 text-end font-semibold">ضغطات</th></tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-zinc-100">
+                                        @forelse ($t['rows'] as $r)
+                                            <tr>
+                                                <td class="px-5 py-2 font-mono text-xs break-all text-zinc-700" dir="ltr">{{ $t['path'] ? urldecode($r['label']) : GA::label($r['label']) }}</td>
+                                                <td class="px-5 py-2 text-end font-bold">{{ $fmt($r['people']) }}</td>
+                                                <td class="px-5 py-2 text-end text-zinc-500">{{ $fmt($r['clicks']) }}</td>
+                                            </tr>
+                                        @empty
+                                            <tr><td colspan="3" class="px-5 py-4 text-center text-zinc-500">مفيش لسه.</td></tr>
+                                        @endforelse
+                                    </tbody>
+                                </table>
+                            @endforeach
+                        </div>
+                    @else
+                        <p class="border-t border-zinc-100 px-5 py-4 text-sm text-zinc-500">محدش ضغط على الواتساب في الفترة دي لسه.</p>
+                    @endif
+                </section>
+            @endif
+
             {{-- leads --}}
             <section class="card lg:col-span-2">
                 <h2 class="border-b border-zinc-100 px-5 py-4 font-bold">التحويلات (العملاء المحتملين)</h2>
