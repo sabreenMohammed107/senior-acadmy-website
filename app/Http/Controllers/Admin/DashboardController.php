@@ -28,9 +28,9 @@ class DashboardController extends Controller
             ->get();
 
         $latest = FormSubmission::with('course')->latest()->limit(6)->get();
-        $newCount = FormSubmission::where('status', 'new')->count();
+        $unreadCount = FormSubmission::unread()->count();
         $subscribers = NewsletterSubscriber::active()->count();
 
-        return view('admin.dashboard', compact('cards', 'cohorts', 'latest', 'newCount', 'subscribers'));
+        return view('admin.dashboard', compact('cards', 'cohorts', 'latest', 'unreadCount', 'subscribers'));
     }
 }

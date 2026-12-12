@@ -19,7 +19,8 @@
                     <h2 class="text-lg font-extrabold">{{ $s->name ?: '—' }}</h2>
                     <p class="text-xs text-zinc-500">{{ local_time($s->created_at)->format('Y-m-d H:i') }} · {{ $s->created_at->locale('ar')->diffForHumans() }}</p>
                 </div>
-                <div class="ms-auto flex flex-wrap gap-2">
+                <div class="ms-auto flex flex-wrap items-center gap-2">
+                    @include('admin.inbox._read')
                     @if ($s->phone)
                         <a href="tel:{{ preg_replace('/[^0-9+]/', '', $s->phone) }}" class="btn-secondary btn-sm"><x-admin.icon name="phone" class="size-4" /> اتصال</a>
                         <a href="{{ $s->whatsappUrl() }}" target="_blank" rel="noopener" class="btn-secondary btn-sm"><x-admin.icon name="chat" class="size-4" /> واتساب</a>

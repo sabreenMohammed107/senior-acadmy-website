@@ -24,8 +24,8 @@ class InboxController extends Controller
     {
         $submissions = $this->query($request)->with('course')->latest()->paginate(25)->withQueryString();
 
-        // New requests per form type, for the tabs.
-        $newByType = FormSubmission::where('status', 'new')->selectRaw('type, count(*) as n')->groupBy('type')->pluck('n', 'type');
+        // Unread requests per form type, for the tabs.
+        $unreadByType = FormSubmission::unread()->selectRaw('type, count(*) as n')->groupBy('type')->pluck('n', 'type');
 
         // With one form type picked, the table gets a column for each of its fields.
         $rows = $submissions->getCollection();
@@ -38,7 +38,7 @@ class InboxController extends Controller
             'fields' => $fields,
             'withEmail' => $rows->contains(fn ($s) => filled($s->email)),
             'withCourse' => $rows->contains(fn ($s) => $s->course_id),
-            'newByType' => $newByType,
+            'unreadByType' => $unreadByType,
             'courses' => Course::whereIn('id', FormSubmission::whereNotNull('course_id')->select('course_id'))->orderBy('title')->pluck('title', 'id'),
         ]);
     }
@@ -56,6 +56,15 @@ class InboxController extends Controller
         ]));
 
         return back()->with('status', 'اتحفظ.');
+    }
+
+    /** Mark a request as read or unread. */
+    public function read(Request $request, FormSubmission $submission): RedirectResponse
+    {
+        $read = (bool) $request->validate(['read' => ['required', 'boolean']])['read'];
+        $submission->forceFill(['read_at' => $read ? ($submission->read_at ?? now()) : null])->save();
+
+        return back();
     }
 
     public function destroy(FormSubmission $submission): RedirectResponse

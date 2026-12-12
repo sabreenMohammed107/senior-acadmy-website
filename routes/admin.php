@@ -35,6 +35,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::get('export', 'export')->name('export');
             Route::get('{submission}', 'show')->name('show');
             Route::put('{submission}', 'update')->name('update');
+            Route::patch('{submission}/read', 'read')->name('read');
             Route::delete('{submission}', 'destroy')->name('destroy');
             Route::get('{submission}/attachment', 'attachment')->name('attachment');
         });

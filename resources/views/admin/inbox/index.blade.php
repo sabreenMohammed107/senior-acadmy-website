@@ -17,14 +17,14 @@
         @foreach ($tabs as $key => [$label, $icon])
             @php
                 $active = (string) $type === (string) $key;
-                $new = $key === '' ? $newByType->sum() : ($newByType[$key] ?? 0);
+                $unread = $key === '' ? $unreadByType->sum() : ($unreadByType[$key] ?? 0);
             @endphp
             <a href="{{ route('admin.inbox.index', array_filter(['type' => $key])) }}"
                @class(['flex shrink-0 items-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold transition', 'border-brand-600 bg-brand-600 text-white' => $active, 'border-zinc-200 bg-white text-zinc-700 hover:border-brand-600/40' => ! $active])>
                 <x-admin.icon :name="$icon" class="size-4" />
                 {{ $label }}
-                @if ($new)
-                    <span @class(['rounded-full px-1.5 text-xs', 'bg-white/20' => $active, 'bg-brand-50 text-brand-700' => ! $active])>{{ $new }} جديد</span>
+                @if ($unread)
+                    <span @class(['rounded-full px-1.5 text-xs', 'bg-white/20' => $active, 'bg-brand-50 text-brand-700' => ! $active])>{{ $unread }} غير مقروء</span>
                 @endif
             </a>
         @endforeach
@@ -75,6 +75,7 @@
                 <thead class="bg-zinc-50 text-xs font-bold whitespace-nowrap text-zinc-500">
                     <tr>
                         <th class="px-4 py-3 text-start">الاسم</th>
+                        <th class="px-4 py-3 text-start">القراءة</th>
                         <th class="px-4 py-3 text-start">الموبايل</th>
                         @if ($type)
                             @if ($withEmail)
@@ -100,12 +101,9 @@
                             $url = route('admin.inbox.show', $s);
                             $details = $s->details();
                         @endphp
-                        <tr @class(['hover:bg-zinc-50/70', 'bg-brand-50/30' => $s->status === 'new'])>
+                        <tr @class(['hover:bg-zinc-50/70', 'bg-brand-50/30' => ! $s->read_at])>
                             <td class="px-4 py-3">
-                                <a href="{{ $url }}" class="flex items-center gap-2 font-semibold whitespace-nowrap hover:text-brand-600">
-                                    @if ($s->status === 'new')
-                                        <span class="size-2 shrink-0 rounded-full bg-brand-600" title="جديد"></span>
-                                    @endif
+                                <a href="{{ $url }}" @class(['flex items-center gap-2 whitespace-nowrap hover:text-brand-600', 'font-bold' => ! $s->read_at, 'font-medium text-zinc-600' => $s->read_at])>
                                     {{ $s->name ?: '—' }}
                                     @if ($s->attachment)
                                         <x-admin.icon name="paperclip" class="size-4 text-zinc-400" />
@@ -115,6 +113,7 @@
                                     <span class="block text-xs text-zinc-500" dir="ltr" style="text-align:right">{{ $s->email }}</span>
                                 @endif
                             </td>
+                            <td class="px-4 py-3">@include('admin.inbox._read')</td>
                             <td class="px-4 py-3 whitespace-nowrap text-zinc-600" dir="ltr" style="text-align:right">{{ $s->phone }}</td>
                             @if ($type)
                                 @if ($withEmail)
@@ -142,7 +141,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="{{ 4 + ($type ? (int) $withEmail + (int) $withCourse + count($fields) : 2) }}" class="px-4 py-12 text-center text-zinc-500">
+                            <td colspan="{{ 5 + ($type ? (int) $withEmail + (int) $withCourse + count($fields) : 2) }}" class="px-4 py-12 text-center text-zinc-500">
                                 {{ $filtered ? 'مفيش طلبات بالفلاتر دي.' : 'مفيش طلبات لسه. أول ما حد يبعت فورم من الموقع هيظهر هنا.' }}
                             </td>
                         </tr>

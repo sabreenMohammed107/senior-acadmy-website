@@ -161,6 +161,29 @@ class SiteFormsTest extends TestCase
         $this->assertStringContainsString('omar@example.com', $this->sheet($this->get(route('admin.subscribers.export'))));
     }
 
+    public function test_admin_marks_a_request_read_and_unread(): void
+    {
+        $make = fn (string $name) => FormSubmission::create(['type' => 'call', 'name' => $name, 'phone' => '01012345678'])->fresh();
+        [$a, $b] = [$make('Ali'), $make('Badr')];
+
+        $this->patch(route('admin.inbox.read', $a), ['read' => 1])->assertRedirect(route('admin.login'));
+        $this->assertNull($a->fresh()->read_at);
+
+        $this->actingAs($this->admin());
+        $this->get(route('admin.inbox.index'))->assertOk()->assertSee('2 غير مقروء');
+        $this->patch(route('admin.inbox.read', $a), ['read' => 1])->assertRedirect();
+        $this->assertNotNull($a->fresh()->read_at);
+        $this->assertSame('new', $a->fresh()->status, 'reading does not touch the follow-up status');
+        $this->get(route('admin.inbox.index'))->assertSee('1 غير مقروء');
+        $this->get(route('admin.inbox.show', $b))->assertOk();
+        $this->assertNull($b->fresh()->read_at, 'opening a request leaves it as the admin set it');
+
+        $this->patch(route('admin.inbox.read', $a), ['read' => 0])->assertRedirect();
+        $this->assertNull($a->fresh()->read_at);
+        $this->put(route('admin.inbox.update', $b), ['status' => 'in_progress'])->assertRedirect();
+        $this->assertNotNull($b->fresh()->read_at);
+    }
+
     public function test_waitlist_is_saved_and_listed_with_a_column_per_field(): void
     {
         $this->postJson('/forms/waitlist', ['name' => 'Hana', 'phone' => '01012345678'])

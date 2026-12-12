@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Storage;
@@ -63,11 +64,18 @@ class FormSubmission extends Model
 
     protected function casts(): array
     {
-        return ['data' => 'array'];
+        return ['data' => 'array', 'read_at' => 'datetime'];
     }
 
     protected static function booted(): void
     {
+        // A request someone started following up has been read.
+        static::updating(function (self $submission) {
+            if ($submission->isDirty('status') && $submission->status !== 'new') {
+                $submission->read_at ??= now();
+            }
+        });
+
         // The uploaded CV or photo goes with the record.
         static::deleted(function (self $submission) {
             if ($submission->attachment) {
@@ -79,6 +87,12 @@ class FormSubmission extends Model
     public function course(): BelongsTo
     {
         return $this->belongsTo(Course::class);
+    }
+
+    /** @param Builder<self> $query */
+    public function scopeUnread(Builder $query): void
+    {
+        $query->whereNull('read_at');
     }
 
     public function typeLabel(): string
