@@ -7,14 +7,14 @@ use App\Support\SiteData;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/** The site's WhatsApp buttons open a chat with a ready message that says it came from the website. */
+/** The site's WhatsApp buttons open a chat on the site's mobile with a ready message. */
 class SiteWhatsappTest extends TestCase
 {
     use RefreshDatabase;
 
     protected bool $seed = true;
 
-    public function test_the_general_link_is_wa_me_with_the_website_message(): void
+    public function test_the_general_link_is_wa_me_with_the_ready_message(): void
     {
         Setting::where('group', 'contact')->where('key', 'mobile_intl')->first()->update(['value' => '+20 109 087 3748']);
 
@@ -22,7 +22,7 @@ class SiteWhatsappTest extends TestCase
 
         $this->assertStringStartsWith('https://wa.me/201090873748?text=', $link);
         $this->assertSame(SiteData::WHATSAPP_HELLO, rawurldecode(substr($link, strpos($link, '=') + 1)));
-        $this->assertStringContainsString('موقع', SiteData::WHATSAPP_HELLO);
+        $this->assertStringStartsWith('السلام عليكم،', SiteData::WHATSAPP_HELLO);
         $this->assertSame($link, app(SiteData::class)->contact()['wa']);
     }
 

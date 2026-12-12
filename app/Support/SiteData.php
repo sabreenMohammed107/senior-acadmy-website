@@ -26,8 +26,8 @@ use Illuminate\Support\Collection;
  */
 class SiteData
 {
-    /** The message every general WhatsApp button of the site opens with, so a chat that starts with it is a website lead. */
-    public const WHATSAPP_HELLO = 'السلام عليكم، جاي من موقع Senior Academy وعايز أستفسر عن الكورسات';
+    /** The ready message of the site's general WhatsApp buttons (the floating one, footer, contact section). */
+    public const WHATSAPP_HELLO = 'السلام عليكم، عايز أستفسر عن كورسات Senior Academy';
 
     /**
      * A wa.me link to the site's mobile with a ready message. The site links here rather than to the
