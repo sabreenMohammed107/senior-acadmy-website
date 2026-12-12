@@ -37,7 +37,7 @@ class VideoWatch extends Model
 
     protected static function booted(): void
     {
-        // "زائر 12": the number of the visitor's first row, and the form they already sent, if any.
+        // Rows of one browser share a number (not shown), and carry the form it already sent, if any.
         static::created(function (self $watch) {
             $first = self::where('visitor', $watch->visitor)->orderBy('id')->first();
             $form = self::where('visitor', $watch->visitor)->whereNotNull('form_submission_id')->latest('id')->value('form_submission_id');

@@ -108,10 +108,10 @@
                                 <td class="px-4 py-3 text-xs text-zinc-500" dir="ltr" style="text-align:right">{{ local_time($v->created_at)->format('j/n · H:i') }}</td>
                                 <td class="px-4 py-3 font-semibold">
                                     @if ($v->submission)
-                                        <a href="{{ route('admin.inbox.show', $v->submission) }}" class="hover:text-brand-600">{{ $v->submission->name ?: 'زائر '.$v->visitor_no }}</a>
+                                        <a href="{{ route('admin.inbox.show', $v->submission) }}" class="hover:text-brand-600">{{ $v->submission->name ?: 'زائر' }}</a>
                                         <span class="block text-xs font-normal text-zinc-500" dir="ltr" style="text-align:right">{{ $v->submission->phone }}</span>
                                     @else
-                                        زائر {{ $v->visitor_no }}
+                                        زائر
                                     @endif
                                     @if ($v->is_staff)<span class="rounded-full bg-zinc-100 px-2 py-0.5 text-xs text-zinc-500" title="مش محسوبة في الأرقام">أدمن</span>@endif
                                 </td>
@@ -140,6 +140,6 @@
         </section>
         @if ($visits->hasPages())<div class="mt-4">{{ $visits->links() }}</div>@endif
 
-        <p class="mt-6 text-xs leading-6 text-zinc-400">"اتفرج" هو الوقت اللي الفيديو كان شغال فيه فعلًا، من غير الوقوف والأجزاء اللي اتخطاها. "زائر" رقم للمتصفح مش للشخص، وبيتحول لاسمه لو بعت فورم. "كمّلوه" يعني شاف 90% أو أكتر. مشاهداتك وإنت داخل كأدمن بتظهر في القايمة ومش محسوبة في الأرقام.</p>
+        <p class="mt-6 text-xs leading-6 text-zinc-400">"اتفرج" هو الوقت اللي الفيديو كان شغال فيه فعلًا، من غير الوقوف والأجزاء اللي اتخطاها. "زائر" بيتحول لاسم الشخص لو بعت فورم من نفس المتصفح. "كمّلوه" يعني شاف 90% أو أكتر. مشاهداتك وإنت داخل كأدمن بتظهر في القايمة ومش محسوبة في الأرقام.</p>
     @endif
 @endsection
