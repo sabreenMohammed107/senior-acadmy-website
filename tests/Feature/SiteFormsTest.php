@@ -115,6 +115,36 @@ class SiteFormsTest extends TestCase
         $this->assertNull(FormSubmission::sole()->page);
     }
 
+    public function test_the_source_of_a_request_is_kept_and_shown_to_the_admin(): void
+    {
+        $this->postJson('/forms/enrollment', [
+            'name' => 'Nour', 'phone' => '01012345678', 'course' => 'devops-diploma', 'source' => " google / cpc /\n search-courses ",
+        ])->assertOk();
+
+        $s = FormSubmission::sole();
+        $this->assertSame('google / cpc / search-courses', $s->data['source']);
+
+        $this->actingAs($this->admin());
+        $this->get(route('admin.inbox.show', $s))->assertOk()->assertSeeInOrder(['جاي منين', 'google / cpc / search-courses']);
+        $this->get(route('admin.inbox.index', ['type' => 'enrollment']))->assertOk()->assertSeeInOrder(['جاي منين', 'google / cpc / search-courses']);
+        $sheet = $this->sheet($this->get(route('admin.inbox.export'))->assertOk());
+        $this->assertStringContainsString('جاي منين', $sheet);
+        $this->assertStringContainsString('google / cpc / search-courses', $sheet);
+    }
+
+    public function test_a_bad_source_never_stops_a_request(): void
+    {
+        foreach ([['x'], '', "\x00 ", str_repeat('ا', 400)] as $source) {
+            $this->postJson('/forms/call', ['name' => 'Ali', 'phone' => '01012345678', 'source' => $source])->assertOk();
+        }
+
+        [$array, $empty, $control, $long] = FormSubmission::orderBy('id')->get()->all();
+        $this->assertArrayNotHasKey('source', $array->data);
+        $this->assertArrayNotHasKey('source', $empty->data);
+        $this->assertArrayNotHasKey('source', $control->data);
+        $this->assertSame(120, mb_strlen($long->data['source']));
+    }
+
     public function test_newsletter_subscribing_again_merges_topics(): void
     {
         $this->postJson('/forms/newsletter', ['email' => 'Sara@Example.com', 'topics' => ['news'], 'source' => 'footer'])->assertOk();

@@ -50,6 +50,10 @@ class FormController extends Controller
             $data['course_other'] = 'كورس تاني';
         }
 
+        if ($source = $this->source($request->input('source'))) {
+            $data['source'] = $source;
+        }
+
         $file = $request->file('cv') ?? $request->file('photo');
 
         $submission = FormSubmission::create([
@@ -196,6 +200,14 @@ class FormController extends Controller
         $page = is_string($page) ? $page : '';
 
         return preg_match('#^/(?!/)[^\s]*$#', $page) ? Str::limit($page, 250, '') : null;
+    }
+
+    /** Where the visitor came from (leadSource in app.js): an ad's utm tags or a site. Never a reason to refuse the form. */
+    protected function source(mixed $source): ?string
+    {
+        $source = is_string($source) ? trim((string) preg_replace('/[\p{C}\s]+/u', ' ', $source)) : '';
+
+        return $source === '' ? null : Str::limit($source, 120, '');
     }
 
     protected function course(?string $slug): ?Course

@@ -58,6 +58,7 @@ class FormSubmission extends Model
         'experience' => 'المعرفة السابقة بالمجال',
         'interests' => 'مهتم بكورسات',
         'message' => 'ملاحظات',
+        'source' => 'جاي منين',
     ];
 
     protected $fillable = ['type', 'name', 'email', 'phone', 'course_id', 'data', 'attachment', 'status', 'notes', 'page', 'ip'];

@@ -272,6 +272,8 @@ function sendForm(form, type, done, extra = {}) {
     body.set('page', location.pathname + location.hash);
     /* a visitor who was offered an intro video: their visits in the admin get this form's name */
     const who = keep('localStorage', 'sa-visitor'); if (who) body.set('visitor', who);
+    /* where they came from (an ad, a site), shown with the request in the admin */
+    const from = leadSource(); if (from) body.set('source', from);
     /* a course lead is a Meta "Lead": the server sends it too (Conversions API) with this same event_id */
     const lead = LEAD_FORMS.includes(type) ? eventId() : null;
     if (lead) body.set('event_id', lead);
@@ -439,20 +441,33 @@ function videoPlayer(url, title = '', poster = '', auto = true, api = false) {
    A visit ends after 30 idle minutes. The visitor is a random ID in this browser, never a name. */
 const keep = (area, key, val) => { try { const s = window[area]; if (val === undefined) return JSON.parse(s.getItem(key)); s.setItem(key, JSON.stringify(val)); } catch { /* storage blocked */ } return null; };
 let visitNow = null;
+/* where this page was opened from: the ad's utm tags, else the ad click ID, else the site that linked here.
+   ad = it was a paid click. An fbclid alone is on every Facebook link, so it is not one. */
+function landing() {
+  const q = new URLSearchParams(location.search), here = location.hostname.replace(/^www\./, '');
+  let ref = ''; try { ref = new URL(document.referrer).hostname.replace(/^(www|l|lm|m)\./, ''); } catch { /* direct */ }
+  const utm = ['utm_source', 'utm_medium', 'utm_campaign'].map(k => q.get(k)).filter(Boolean).join(' / ');
+  const google = ['gclid', 'gbraid', 'wbraid'].some(k => q.get(k));
+  return { src: (utm || (google ? 'google / ads' : q.get('fbclid') ? 'facebook' : ref === here ? '' : ref)).slice(0, 120),
+    ad: google || /^(cpc|ppc|paid)/i.test(q.get('utm_medium') || '') };
+}
 function visit() {
   const now = Date.now();
   let v = visitNow || keep('sessionStorage', 'sa-visit');
   if (!v || now - v.at > 18e5) {
-    /* where this visit came from: the ad's utm tags, else the site that linked here */
-    const q = new URLSearchParams(location.search), here = location.hostname.replace(/^www\./, '');
-    let ref = ''; try { ref = new URL(document.referrer).hostname.replace(/^(www|l|lm|m)\./, ''); } catch { /* direct */ }
-    const utm = ['utm_source', 'utm_medium', 'utm_campaign'].map(k => q.get(k)).filter(Boolean).join(' / ');
-    v = { id: eventId(), src: (utm || (q.get('fbclid') ? 'facebook' : q.get('gclid') ? 'google / ads' : ref === here ? '' : ref)).slice(0, 120), watches: {} };
+    v = { id: eventId(), src: landing().src, watches: {} };
   }
   v.at = now; visitNow = v; keep('sessionStorage', 'sa-visit', v);
   return v;
 }
 visit();
+/* the last ad they clicked is remembered for 30 days: many people see the ad, leave, and book another day */
+const AD_DAYS = 30;
+{ const l = landing(); if (l.ad) keep('localStorage', 'sa-ad', { src: l.src, at: Date.now() }); }
+function leadSource() {
+  const ad = keep('localStorage', 'sa-ad');
+  return ad && ad.src && Date.now() - ad.at < AD_DAYS * 864e5 ? ad.src : visit().src;
+}
 const visitorId = () => { let id = keep('localStorage', 'sa-visitor'); if (!id) { id = eventId(); keep('localStorage', 'sa-visitor', id); } return id; };
 let visitor = null;
 function sendWatch(w) {
