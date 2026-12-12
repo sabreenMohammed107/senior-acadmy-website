@@ -3,6 +3,7 @@
 use App\Http\Controllers\Site\FormController;
 use App\Http\Controllers\Site\PageController;
 use App\Http\Controllers\Site\SitemapController;
+use App\Http\Controllers\Site\VideoWatchController;
 use Illuminate\Support\Facades\Route;
 
 Route::controller(PageController::class)->name('site.')->group(function () {
@@ -24,6 +25,9 @@ Route::controller(PageController::class)->name('site.')->group(function () {
 Route::permanentRedirect('devops-diploma', '/courses/devops-diploma')->name('site.devops-diploma');
 
 Route::get('sitemap.xml', SitemapController::class)->name('sitemap');
+
+// How long a visit watched a course's intro video (watchIntro in app.js); before the forms, whose {type} would catch it.
+Route::post('forms/video', VideoWatchController::class)->middleware('throttle:watches')->name('forms.video');
 
 // The site's forms post here (see sendForm in public/assets/js/app.js).
 Route::controller(FormController::class)->prefix('forms')->name('forms.')->middleware('throttle:forms')->group(function () {

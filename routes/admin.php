@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AnalyticsController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\InboxController;
+use App\Http\Controllers\Admin\IntroVideoController;
 use App\Http\Controllers\Admin\ResourceController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\SubscriberController;
@@ -21,6 +22,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::get('analytics', [AnalyticsController::class, 'index'])->name('analytics.index');
         Route::post('analytics/refresh', [AnalyticsController::class, 'refresh'])->middleware('throttle:6,1')->name('analytics.refresh');
+
+        // How long visitors watched each course's intro video (before the {resource} routes).
+        Route::get('intro-videos/{course?}', IntroVideoController::class)->where('course', implode('|', array_keys(\App\Models\VideoWatch::COURSES)))->name('intro-videos');
 
         Route::get('settings/{group?}', [SettingsController::class, 'edit'])->name('settings.edit');
         Route::put('settings/{group}', [SettingsController::class, 'update'])->name('settings.update');

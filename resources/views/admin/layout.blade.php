@@ -34,6 +34,7 @@
                     ['route' => 'admin.dashboard', 'active' => request()->routeIs('admin.dashboard'), 'icon' => 'home', 'label' => 'الرئيسية'],
                     ['route' => 'admin.inbox.index', 'active' => request()->routeIs('admin.inbox.*'), 'icon' => 'inbox', 'label' => 'الطلبات', 'badge' => \App\Models\FormSubmission::where('status', 'new')->count()],
                     ['route' => 'admin.analytics.index', 'active' => request()->routeIs('admin.analytics.*'), 'icon' => 'chart', 'label' => 'إحصائيات الموقع'],
+                    ['route' => 'admin.intro-videos', 'active' => request()->routeIs('admin.intro-videos'), 'icon' => 'play', 'label' => 'الفيديوهات التعريفية'],
                     ['route' => 'admin.subscribers.index', 'active' => request()->routeIs('admin.subscribers.*'), 'icon' => 'mail', 'label' => 'مشتركين النشرة'],
                     ['route' => 'admin.settings.edit', 'active' => request()->routeIs('admin.settings.*'), 'icon' => 'cog', 'label' => 'إعدادات الموقع'],
                 ];

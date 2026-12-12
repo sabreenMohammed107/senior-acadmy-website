@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Models\FormSubmission;
 use App\Models\NewsletterSubscriber;
 use App\Models\User;
+use App\Models\VideoWatch;
 use Closure;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
@@ -22,7 +23,7 @@ use Illuminate\Support\Str;
 class SiteCache
 {
     /** Models that never show on the public pages: changing them leaves the cache alone. */
-    public const IGNORE = [FormSubmission::class, NewsletterSubscriber::class, User::class];
+    public const IGNORE = [FormSubmission::class, NewsletterSubscriber::class, User::class, VideoWatch::class];
 
     protected const VERSION = 'site.version';
 

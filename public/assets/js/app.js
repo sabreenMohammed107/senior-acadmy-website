@@ -270,6 +270,8 @@ function sendForm(form, type, done, extra = {}) {
     const data = Object.fromEntries(body);
     Object.entries(typeof extra === 'function' ? extra() : extra).forEach(([k, v]) => v != null && body.set(k, v));
     body.set('page', location.pathname + location.hash);
+    /* a visitor who was offered an intro video: their visits in the admin get this form's name */
+    const who = keep('localStorage', 'sa-visitor'); if (who) body.set('visitor', who);
     /* a course lead is a Meta "Lead": the server sends it too (Conversions API) with this same event_id */
     const lead = LEAD_FORMS.includes(type) ? eventId() : null;
     if (lead) body.set('event_id', lead);
@@ -354,6 +356,7 @@ document.addEventListener('click', e => {
   const name = a.dataset.track || (a.href.startsWith('tel:') ? 'call_click' : 'whatsapp_click');
   const label = (a.dataset.label || a.textContent).trim().slice(0, 60);
   track(name, { label });
+  if (wa) watchWhatsapp();
   /* a WhatsApp link is a Meta "Contact": from the pixel and, through the server, from the Conversions API */
   if (wa && typeof window.fbq === 'function') {
     const id = eventId(), course = pageCourse();
@@ -422,14 +425,94 @@ function waitlistForm() {
 const ytId = u => (u.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/) || [])[1];
 const isFb = u => /^https?:\/\/(?:www\.|m\.|web\.)?(?:facebook\.com|fb\.watch)\//i.test(u || '');
 /* one player for every video link: YouTube, a Facebook video/reel or an .mp4 file, all in a landscape 16:9 frame.
-   auto = false waits for the viewer to press play (never muted, so it plays with sound) */
-function videoPlayer(url, title = '', poster = '', auto = true) {
+   auto = false waits for the viewer to press play (never muted, so it plays with sound); api = true lets watchIntro measure a YouTube video */
+function videoPlayer(url, title = '', poster = '', auto = true, api = false) {
   const u = String(url || '').trim(), yt = u && ytId(u);
-  if (yt) return `<div class="vplayer"><iframe src="https://www.youtube-nocookie.com/embed/${esc(yt)}?rel=0${auto ? '&autoplay=1' : '&playsinline=1'}" title="${esc(title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`;
+  if (yt) return `<div class="vplayer"><iframe src="https://www.youtube-nocookie.com/embed/${esc(yt)}?rel=0${auto ? '&autoplay=1' : '&playsinline=1'}${api ? '&enablejsapi=1&origin=' + encodeURIComponent(location.origin) : ''}" title="${esc(title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`;
   if (isFb(u)) return `<div class="vplayer"><iframe src="https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(u)}&show_text=false&autoplay=${auto}&width=1280&height=720" title="${esc(title)}" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share; fullscreen" allowfullscreen scrolling="no"></iframe></div>
     <p class="vsrc"><a href="${esc(u)}" target="_blank" rel="noopener">شوفه على فيسبوك ↗</a></p>`;
   if (u) return `<div class="vplayer"><video src="${esc(u)}"${poster ? ` poster="${esc(poster)}"` : ''} controls ${auto ? 'autoplay' : 'preload="metadata"'} playsinline></video></div>`;
   return '';
+}
+/* ---------- how long a visit watches a course's intro video ----------
+   Totals per visit and course go to the server (VideoWatchController) for the admin page "الفيديوهات التعريفية".
+   A visit ends after 30 idle minutes. The visitor is a random ID in this browser, never a name. */
+const keep = (area, key, val) => { try { const s = window[area]; if (val === undefined) return JSON.parse(s.getItem(key)); s.setItem(key, JSON.stringify(val)); } catch { /* storage blocked */ } return null; };
+let visitNow = null;
+function visit() {
+  const now = Date.now();
+  let v = visitNow || keep('sessionStorage', 'sa-visit');
+  if (!v || now - v.at > 18e5) {
+    /* where this visit came from: the ad's utm tags, else the site that linked here */
+    const q = new URLSearchParams(location.search), here = location.hostname.replace(/^www\./, '');
+    let ref = ''; try { ref = new URL(document.referrer).hostname.replace(/^(www|l|lm|m)\./, ''); } catch { /* direct */ }
+    const utm = ['utm_source', 'utm_medium', 'utm_campaign'].map(k => q.get(k)).filter(Boolean).join(' / ');
+    v = { id: eventId(), src: (utm || (q.get('fbclid') ? 'facebook' : q.get('gclid') ? 'google / ads' : ref === here ? '' : ref)).slice(0, 120), watches: {} };
+  }
+  v.at = now; visitNow = v; keep('sessionStorage', 'sa-visit', v);
+  return v;
+}
+visit();
+const visitorId = () => { let id = keep('localStorage', 'sa-visitor'); if (!id) { id = eventId(); keep('localStorage', 'sa-visitor', id); } return id; };
+let visitor = null;
+function sendWatch(w) {
+  const b = new FormData();
+  visit(); // still here: keeps the visit alive and stores its totals
+  visitor = visitor || visitorId();
+  Object.entries({ _token: document.querySelector('meta[name=csrf-token]')?.content || '', visit: w.visit, visitor, source: w.src, course: w.course, video: w.video,
+    seconds: Math.round(w.seconds), seen: w.seen.length, position: Math.round(w.pos), duration: Math.round(w.duration), played: w.played ? 1 : 0, whatsapp: w.wa ? 1 : 0 }).forEach(([k, x]) => b.set(k, x));
+  if (navigator.sendBeacon) navigator.sendBeacon('/forms/video', b);
+}
+/* a WhatsApp click anywhere on the site, in a visit that was offered an intro video */
+function watchWhatsapp() { Object.values(visit().watches).forEach(w => { if (!w.wa) { w.wa = 1; sendWatch(w); } }); }
+let ytApi;
+const loadYt = () => ytApi = ytApi || new Promise(done => {
+  if (window.YT && window.YT.Player) { done(window.YT); return; }
+  const prev = window.onYouTubeIframeAPIReady;
+  window.onYouTubeIframeAPIReady = () => { if (prev) prev(); done(window.YT); };
+  const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(s);
+});
+/* m: the modal holding the player, made by videoPlayer(..., api = true) */
+function watchIntro(m, course, url) {
+  const video = ytId(url || ''), frame = m.querySelector('iframe');
+  if (!video || !frame) return;
+  const v = visit(), key = course + ':' + video;
+  const w = v.watches[key] = v.watches[key] || { visit: v.id, src: v.src, course, video, seconds: 0, seen: [], pos: 0, duration: 0, played: 0, wa: 0 };
+  const seen = new Set(w.seen);
+  let player = null, playing = false, last = 0, at = 0, sent = 0, timer = 0;
+  const save = () => { w.seen = [...seen]; sent = performance.now(); sendWatch(w); };
+  /* called every second while playing, and on each change of state: adds what really played since the last call */
+  const measure = () => {
+    const pos = player.getCurrentTime() || 0, now = performance.now(), rate = player.getPlaybackRate() || 1, step = pos - last;
+    /* a jump forward (or back) is a seek, not watching */
+    if (playing && step > 0 && step <= (now - at) / 1000 * rate + 1.5) {
+      w.seconds += step / rate; w.pos = pos;
+      for (let s = Math.floor(last); s < Math.floor(pos); s++) seen.add(s);
+    }
+    w.duration = player.getDuration() || w.duration; last = pos; at = now;
+  };
+  const stop = () => { clearInterval(timer); removeEventListener('pagehide', leave); document.removeEventListener('visibilitychange', leave); if (playing) { playing = false; save(); } };
+  const leave = e => { if (playing && (e.type === 'pagehide' || document.visibilityState === 'hidden')) { measure(); save(); } };
+  const tick = () => {
+    if (!m.isConnected) { stop(); return; }
+    if (!playing) return;
+    measure();
+    if (performance.now() - sent > 15000) save();
+  };
+  addEventListener('pagehide', leave); document.addEventListener('visibilitychange', leave);
+  timer = setInterval(tick, 1000);
+  save();
+  loadYt().then(YT => {
+    if (!m.isConnected) return;
+    player = new YT.Player(frame, { events: { onStateChange: e => {
+      if (!m.isConnected) return;
+      const on = e.data === YT.PlayerState.PLAYING;
+      if (on === playing) return;
+      measure(); playing = on;
+      if (on) w.played = 1;
+      if (on || e.data !== YT.PlayerState.BUFFERING) save();
+    } } });
+  });
 }
 function coursePlayer() {
   const VIDEO = (D.promoVideo || '').trim(), yt = VIDEO && ytId(VIDEO);
@@ -518,6 +601,6 @@ function showreel(root) {
   setPP(); go(sceneAt(t)); requestAnimationFrame(tick);
 }
 
-window.UI = { courseLen, esc, ic, infinity, fmtDate, stars, avatar, initials, proofLabel, clientLogos, courseRow, storyCard, tCard, rail, modal, toast, demoForm, sendForm, showreel, schedule, today, cohortLive, egp, wa, track, meta, MONTHS, ytId, isFb, videoPlayer, coursePlayer, wirePlayer };
+window.UI = { courseLen, esc, ic, infinity, fmtDate, stars, avatar, initials, proofLabel, clientLogos, courseRow, storyCard, tCard, rail, modal, toast, demoForm, sendForm, showreel, schedule, today, cohortLive, egp, wa, track, meta, MONTHS, ytId, isFb, videoPlayer, watchIntro, coursePlayer, wirePlayer };
 shell();
 }

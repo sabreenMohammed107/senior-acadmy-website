@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Course;
 use App\Models\FormSubmission;
 use App\Models\NewsletterSubscriber;
+use App\Models\VideoWatch;
 use App\Support\MetaConversions;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -51,7 +52,7 @@ class FormController extends Controller
 
         $file = $request->file('cv') ?? $request->file('photo');
 
-        FormSubmission::create([
+        $submission = FormSubmission::create([
             'type' => $type,
             'name' => $valid['name'] ?? null,
             'email' => isset($valid['email']) ? Str::lower($valid['email']) : null,
@@ -62,6 +63,7 @@ class FormController extends Controller
             'page' => $this->page($request->input('page')),
             'ip' => $request->ip(),
         ]);
+        VideoWatch::linkForm($request->input('visitor'), $submission);
 
         if (in_array($type, self::LEAD_TYPES, true)) {
             app(MetaConversions::class)->send($request, 'Lead', MetaConversions::eventId($request->input('event_id')), [

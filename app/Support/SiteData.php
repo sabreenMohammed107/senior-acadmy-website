@@ -18,6 +18,7 @@ use App\Models\SuccessStory;
 use App\Models\Testimonial;
 use App\Models\Trainer;
 use App\Models\Video;
+use App\Models\VideoWatch;
 use Illuminate\Support\Collection;
 
 /**
@@ -346,6 +347,7 @@ class SiteData
             'positions' => $c->page_positions ?? [],
             'salary' => (string) $c->salary,
             'intro' => (string) $c->intro_video,
+            'watch' => isset(VideoWatch::COURSES[$c->slug]), // measure how long the intro video is watched
             'videos' => $c->videos->map(fn ($v) => [
                 't' => $v->title, 'd' => $v->description, 'img' => $v->image ? media_url($v->image) : '', 'url' => (string) $v->url,
             ])->all(),

@@ -594,17 +594,21 @@ const daysTo = d => Math.ceil((Date.parse(d) - Date.parse(UI.today())) / 864e5);
 const RV = { 'devops-diploma': ['DevOps Diploma', 'DevOps Engineer Diploma'], 'aws-pro': ['AWS SAA'], 'kubernetes': ['Kubernetes CKA'], 'rhcsa': ['Linux & Bash'], 'linux': ['Linux & Bash'], 'observability': ['Observability'], 'azure': ['Azure'] };
 const RUN = { 'devops-diploma': 'DevOps Engineer ·', 'devops-workshop': 'DevOps Workshop', 'aws-pro': 'AWS Cloud', 'rhcsa': 'Linux System Admin' };
 const go = id => { const el = document.getElementById(id); if (!el) return; el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); };
-function playVideo(v) {
+/* intro = the course's id when v is its watched intro video: how long it plays is measured (UI.watchIntro) */
+function playVideo(v, intro) {
   if (!v.url) { toast('الفيديو ده هينزل قريب'); return; }
-  UI.modal(`<h3 style="font-size:20px;font-weight:800;padding-inline-end:40px">${bidi(v.t)}</h3>${UI.videoPlayer(v.url, v.t, v.img)}`).querySelector('.modal-box').classList.add('wide');
+  const m = UI.modal(`<h3 style="font-size:20px;font-weight:800;padding-inline-end:40px">${bidi(v.t)}</h3>${UI.videoPlayer(v.url, v.t, v.img, true, !!intro)}`);
+  m.querySelector('.modal-box').classList.add('wide');
+  if (intro) UI.watchIntro(m, intro, v.url);
   UI.track('video_play', { label: v.t });
 }
 /* the course's intro video, offered in a popup when its page opens: it waits for the viewer to press play
    (no autoplay) and plays with sound; X, a click outside or Esc closes it, and leaving the course page does too */
 function introPopup(c, url, signal) {
   const t = 'الفيديو التعريفي: ' + c.title;
-  const m = UI.modal(`<h3 style="font-size:22px;font-weight:900;padding-inline-end:44px">الفيديو التعريفي للكورس</h3><p style="color:var(--gray);margin-top:2px;padding-inline-end:44px">${bidi(c.title)}</p>${UI.videoPlayer(url, t, '', false)}`);
+  const m = UI.modal(`<h3 style="font-size:22px;font-weight:900;padding-inline-end:44px">الفيديو التعريفي للكورس</h3><p style="color:var(--gray);margin-top:2px;padding-inline-end:44px">${bidi(c.title)}</p>${UI.videoPlayer(url, t, '', false, !!c.page.watch)}`);
   m.querySelector('.modal-box').classList.add('wide');
+  if (c.page.watch) UI.watchIntro(m, c.id, url);
   const vid = m.querySelector('video');
   if (vid) vid.addEventListener('play', () => UI.track('video_play', { label: t + ' · popup' }), { once: true });
   signal.addEventListener('abort', () => m.remove());
@@ -826,8 +830,8 @@ function detail(c) {
     const b = e.target.closest('[data-go],[data-video],[data-intro],[data-opt],[data-cyc],[data-sec],#modsAll,#verTry');
     if (!b) return;
     if (b.dataset.go === 'book') book();
-    else if (b.dataset.video != null) playVideo(P.videos[+b.dataset.video]);
-    else if (b.dataset.intro != null) playVideo({ url: P.intro, t: 'الفيديو التعريفي: ' + c.title });
+    else if (b.dataset.video != null) { const v = P.videos[+b.dataset.video]; playVideo(v, P.watch && UI.ytId(v.url) && UI.ytId(v.url) === UI.ytId(P.intro) ? c.id : ''); }
+    else if (b.dataset.intro != null) playVideo({ url: P.intro, t: 'الفيديو التعريفي: ' + c.title }, P.watch ? c.id : '');
     else if (b.dataset.opt) { st.mode = b.dataset.opt; UI.track('price_option', { label: st.mode }); render(); }
     else if (b.dataset.cyc) { st.mode = 'live'; const sel = $('#e-cohort'); sel.value = 'Cycle ' + b.dataset.cyc; st.cyc = sel.value; render(); book(); }
     else if (b.dataset.sec) go(b.dataset.sec);
