@@ -38,8 +38,8 @@ class Scholarships
             'short' => 'Flutter',
             'icon' => 'rocket',
             'pitch' => 'تبني تطبيق موبايل كامل بإيدك: الشاشات بـ Flutter، ووراها Backend كامل: REST APIs وقاعدة بيانات. وتطلع بأكتر من 10 مشاريع على GitHub باسمك.',
-            'facts' => ['6 أسابيع', '240 ساعة', '25 مكان: 50% بنات و 50% شباب'],
-            'iso' => 'P6W',
+            'facts' => ['8 أسابيع', '320 ساعة', '25 مكان: 50% بنات و 50% شباب'],
+            'iso' => 'P8W',
             'tools' => ['flutter.svg' => 'Flutter', 'dart.svg' => 'Dart', 'mysql.svg' => 'MySQL', 'figma.svg' => 'Figma', 'androidstudio.svg' => 'Android Studio', 'git.svg' => 'Git', 'github.svg' => 'GitHub'],
             'weeks' => [
                 ['الأسبوع 1', 'Dart و Git: أساس اللغة والشغل في فريق'],
@@ -48,6 +48,7 @@ class Scholarships
                 ['الأسبوع 4', 'REST APIs كاملة: تسجيل دخول وصلاحيات وحماية وتوثيق، ونشر على سيرفر'],
                 ['الأسبوع 5', 'الربط: Bloc و Dio والإشعارات والخرائط، لحد Google Play'],
                 ['الأسبوع 6', 'مشاريع كاملة ومشروع التخرج مع فريقك'],
+                ['أسبوع 7 و 8', 'مهارات شخصية و CV وإنترفيوهات'],
             ],
             'need' => 'أساسيات برمجة بأي لغة (في اختبار قبل القبول)، ولابتوب يشغّل Android Studio، ويفضل رامات 16 جيجا.',
             'jobs' => 'Flutter Developer · Mobile App Developer · Junior Full Stack · Backend / API Developer',

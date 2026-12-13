@@ -139,9 +139,9 @@
  <ul>
   <li><b>101</b> <span>اتخرجوا من 4 دفعات</span></li>
   <li><b>93%</b> <span>نسبة حضور صيف 2026</span></li>
-  <li><b>39</b> <span>بدأوا شغل أو تدريب عملي</span></li>
+  <li><b>63</b> <span>بدأوا شغل أو تدريب عملي</span></li>
  </ul>
- <p>الأرقام من أول دفعة في أكتوبر 2025 لحد 25 نوفمبر 2026، لدفعات DevOps و System Administration.</p>
+ <p>الأرقام لدفعات DevOps و System Administration من أكتوبر 2025، ورقم الشغل والتدريب العملي محدّث في ديسمبر 2026.</p>
 </div></section>
 
 <section class="band alt" id="story"><div class="wrap">
