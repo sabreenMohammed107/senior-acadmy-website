@@ -136,7 +136,7 @@ class SitePagesTest extends TestCase
     public function test_every_article_opens_and_its_links_and_images_exist(): void
     {
         $articles = Article::listed()->get();
-        $this->assertCount(26, $articles);
+        $this->assertCount(30, $articles);
 
         $list = $this->get('/blog')->assertOk()->getContent();
         $sitemap = $this->get('/sitemap.xml')->getContent();

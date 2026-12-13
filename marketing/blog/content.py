@@ -97,6 +97,19 @@ SIZES = svg('<rect x="20" y="20" width="200" height="290" rx="20" fill="#f1e4e3"
 OIDC = svg(node(120, 10, 260, 'GitHub Actions') + link(250, 72, 250, 124) + label(270, 106, 'OIDC token', 18, '#5d5757', 'start') + node(120, 128, 260, 'AWS STS', True)
            + link(250, 190, 250, 242) + label(270, 224, 'temporary keys', 18, '#5d5757', 'start') + node(120, 246, 260, 'IAM role'), 310)
 
+_PRICE = [('21', 'weeks'), ('154', 'hours'), ('6', 'projects'), ('?', 'EGP / hour')]
+PRICE = '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:18px">' + ''.join(
+    f'<div class="box{" on" if i == 3 else ""}" style="padding:30px 8px"><b style="font-size:56px">{n}</b><small>{t}</small></div>' for i, (n, t) in enumerate(_PRICE)) + '</div>'
+
+FORK = svg(node(130, 10, 240, 'Linux + Networking') + link(190, 74, 120, 122) + link(310, 74, 380, 122)
+           + node(10, 126, 220, 'DevOps', True, 74) + node(270, 126, 220, 'AWS Cloud', False, 74)
+           + label(120, 236, 'Docker · K8s · CI/CD', 17, '#5d5757') + label(380, 236, 'VPC · EC2 · IAM', 17, '#5d5757'), 260)
+
+CHECKS = '<div style="display:grid;gap:15px;direction:rtl">' + ''.join(
+    f'<div class="card" style="padding:17px 24px;font:800 27px/1.5 Cairo;display:flex;gap:16px;align-items:center{s}"><span style="color:{c}">{m}</span>{t}</div>' for m, c, t, s in [
+        ('✓', '#1b7a3d', 'تطبيق كل أسبوع', ''), ('✓', '#1b7a3d', 'حد بيراجع اللابات', ''), ('✓', '#1b7a3d', 'مشاريع على ' + E('GitHub'), ''),
+        ('✗', '#fff', '"وظيفة مضمونة"', ';background:#A50000;border-color:#A50000;color:#fff')]) + '</div>'
+
 COVERS = {
     'what-is-devops': dict(tag='DevOps', h1=f'يعني إيه<br><em>{E("DevOps")}</em>؟', icons=['linux', 'git', 'docker', 'kubernetes', 'terraform'], vis=LOOP),
     'devops-engineer-career': dict(tag='Career', h1=f'مهندس <em>{E("DevOps")}</em><br>بيعمل إيه؟', vis=STAIRS, icons=['linux', 'docker', 'jenkins', 'terraform', 'kubernetes']),
@@ -148,6 +161,13 @@ COVERS = {
     'aws-for-devops': dict(tag='AWS', h1=f'أهم خدمات <em>{E("AWS")}</em><br>لمهندس {E("DevOps")}', icons=['amazonwebservices'], vis=AWSGRID),
     'prometheus-grafana-tutorial': dict(tag='Monitoring', h1=f'شرح <em>{E("Prometheus")}</em><br>و <em>{E("Grafana")}</em>', icons=['prometheus', 'grafana'], vis=CHART),
     'argocd-gitops-tutorial': dict(tag='GitOps', h1=f'شرح {E("GitOps")}<br>و <em>{E("ArgoCD")}</em>', icons=['argocd', 'git', 'kubernetes'], vis=SYNC),
+    # before choosing a course
+    'devops-course-price-egypt': dict(tag='Career', h1=f'كورس <em>{E("DevOps")}</em><br>بكام في مصر؟', vis=PRICE, icons=['linux', 'docker', 'kubernetes', 'jenkins', 'terraform']),
+    'devops-or-aws-first': dict(tag='Career', h1=f'أبدأ <em>{E("DevOps")}</em><br>ولا <em>{E("AWS")}</em>؟', vis=FORK, icons=['kubernetes', 'jenkins', 'amazonwebservices']),
+    'how-to-choose-devops-course': dict(tag='Career', h1=f'إزاي تختار<br>كورس <em>{E("DevOps")}</em>؟', vis=CHECKS, icons=['linux', 'docker', 'kubernetes', 'ansible', 'terraform']),
+    'devops-without-programming': dict(
+        tag='Career', h1=f'<em>{E("DevOps")}</em><br>محتاج برمجة؟', icons=['linux', 'docker', 'ansible'],
+        vis=term('check-disk.sh', 'limit=85', 'used=$(df / | ...)', '', '<span class="p">if</span> [ $used -ge $limit ]', '<span class="p">then</span>', '  echo <span class="r">"Disk is full"</span>', '<span class="p">fi</span>')),
     # the six short articles
     'devops-roadmap-2027': dict(tag='Career', h1=f'<em>{E("Roadmap")}</em><br>الـ {E("DevOps")} في 2027', icons=['linux', 'git', 'docker', 'terraform', 'kubernetes'], vis=ROADMAP),
     'docker-image-size': dict(tag='Docker', h1=f'صغّر الـ<br><em>{E("Docker image")}</em>', icons=['docker'], vis=SIZES),
@@ -220,4 +240,16 @@ DIAGRAMS = {
         ('النتيجة', ['Grafana<small>رسومات</small>', 'Alertmanager<small>Slack أو إيميل</small>'])]),
     'argocd-gitops-tutorial': dict(h='مسار GitOps', steps=[
         ('الكود', 'commit جديد'), ('CI', 'يبني ويرفع الـ image'), ('Config repo', 'رقم الـ image الجديد'), ('ArgoCD', 'يلاحظ الفرق'), ('Kubernetes', 'يتحدث بالتدريج')]),
+    'devops-course-price-egypt': dict(h='قارن بين أي كورسين في 4 خطوات', steps=[
+        ('سعر الساعة', 'السعر على عدد الساعات'), ('التطبيق', 'كام ساعة بإيدك؟'), ('المراجعة', 'مين بيبص على شغلك؟'), ('المشاريع', 'هتطلع بإيه على GitHub؟')]),
+    'devops-or-aws-first': dict(h='المشترك والمختلف', cols=[
+        ('DevOps', ['Docker و Kubernetes', 'Jenkins و ArgoCD', 'Ansible', 'Prometheus']),
+        ('مشترك', ['!Linux', '!الشبكات', '!Infrastructure as Code', '!الأمان']),
+        ('AWS Cloud', ['VPC و IAM', 'EC2 و RDS', 'Lambda', 'CloudFormation'])]),
+    'how-to-choose-devops-course': dict(h='تلات حاجات تفرق الكورس الكويس', cols=[
+        ('تطبيق', ['!لاب كل أسبوع', 'على جهازك', 'وعلى cloud حقيقي']), ('مراجعة', ['!mentor يشوف شغلك', 'رد على أسئلتك', 'امتحانات']),
+        ('مشاريع', ['!على GitHub بتاعك', 'تقدر تشرحها', 'تتحط في الـ CV'])]),
+    'devops-without-programming': dict(h='تبدأ منين على حسب خلفيتك؟', cols=[
+        ('مبرمج', ['!Linux', 'الشبكات', 'Docker']), ('شبكات أو دعم فني', ['!Bash', 'Git', 'Docker']),
+        ('مجال مختلف', ['!أساسيات الشبكات', 'Linux', 'Bash'])]),
 }
