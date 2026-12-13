@@ -18,7 +18,7 @@ class FormSubmission extends Model
         'job_seeker' => ['CV باحث عن شغل', 'briefcase'],
         'testimonial' => ['رأي طالب', 'trophy'],
         'waitlist' => ['مستني ميعاد جديد', 'calendar'],
-        'scholarship' => ['طلب منحة EFE', 'academic'],
+        'scholarship' => ['طلب منحة EFE Egypt', 'academic'],
     ];
 
     public const STATUSES = [

@@ -161,7 +161,7 @@ class SettingsSeeder extends Seeder
             'scholarships' => [
                 ['published', '0', 'boolean', 'الصفحة شغالة للزوار (لو مقفولة: الأدمن بس يقدر يفتحها، ومش بتظهر في القائمة ولا في الـ sitemap)'],
                 ['open_flutter', '1', 'boolean', 'التقديم مفتوح: Full Stack Flutter'],
-                ['open_devops', '0', 'boolean', 'التقديم مفتوح: DevOps (لو مقفول: تسجيل اهتمام للدفعة الجاية)'],
+                ['open_devops', '1', 'boolean', 'التقديم مفتوح: DevOps (لو مقفول: تسجيل اهتمام للدفعة الجاية)'],
                 ['open_sysadmin', '0', 'boolean', 'التقديم مفتوح: System Administration & Cloud (لو مقفول: تسجيل اهتمام للدفعة الجاية)'],
                 ['notice', '', 'text', 'سطر تنبيه فوق الفورم (مثلًا: التقديم لحد يوم كذا). فاضي = مش بيظهر'],
                 ['admin_fee', '300', 'number', 'الرسوم الإدارية بالجنيه (مش بترجع)'],

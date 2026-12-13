@@ -48,8 +48,8 @@
         ['موقفي من التجنيد واضح', 'للشباب. البنات يعلّموا عليها على طول'],
     ];
     $clips = [
-        ['story-exam', 'الامتحان العملي: ولا صوت'],
-        ['story-cake', 'تورتة مفاجأة لـ م. جمال'],
+        ['story-exam', 'الامتحان العملي في القاعة'],
+        ['story-cake', 'احتفال الدفعة مع م. جمال'],
         ['story-present', 'عرض مشاريع System Admin، 2026'],
     ];
 @endphp
@@ -92,14 +92,15 @@
 </div></section>
 
 <section class="band" id="tracks"><div class="wrap">
- <div class="head"><h2>3 منح. اختار اللي شبهك</h2><p class="sc-lead">كلهم حضور في القاعة في مدينة نصر، من الأحد للخميس، وبتفرغ كامل.</p></div>
+ <div class="head"><h2>3 منح. اختار المسار المناسب ليك</h2><p class="sc-lead">كلهم حضور في القاعة في مدينة نصر، من الأحد للخميس، وبتفرغ كامل.</p></div>
  <div class="sc-tracks">
  @foreach ([...$open, ...array_diff(array_keys($tracks), $open)] as $key)
   @php
       $t = $tracks[$key];
       $on = in_array($key, $open, true);
+      $wide = $on || count($tracks) - count($open) === 1; // a closed track alone fills its row too
   @endphp
-  <article class="sc-tr{{ $on ? ' on' : '' }}" id="{{ $key }}"><div class="in">
+  <article class="sc-tr{{ $on ? ' on' : '' }}{{ $wide ? ' wide' : '' }}" id="{{ $key }}"><div class="in">
    <div>
     <span class="sc-st{{ $on ? ' go' : '' }}">{{ $on ? 'التقديم مفتوح دلوقتي' : 'سجّل اهتمامك بالدفعة الجاية' }}</span>
     <h3>{{ $t['name'] }}</h3>
@@ -110,15 +111,15 @@
      <div><dt>محتاج تكون عارف إيه</dt><dd>{{ $t['need'] }}</dd></div>
      @if ($t['who'])<div><dt>مع مين</dt><dd>{{ $t['who'] }}</dd></div>@endif
     </dl>
-    @if ($on)
-    <div class="acts"><a class="btn btn-red" href="#apply" data-pick="{{ $key }}">قدّم على منحة {{ $t['short'] }}</a><a class="btn btn-ghost" href="{{ Scholarships::whatsapp($key) }}" target="_blank" rel="noopener" data-label="منحة: {{ $t['short'] }}"><span data-ic="wa"></span>اسأل عنها</a></div>
+    @if ($wide)
+    <div class="acts"><a class="btn btn-red" href="#apply" data-pick="{{ $key }}">{{ $on ? 'قدّم على منحة '.$t['short'] : 'سجّل اهتمامك' }}</a><a class="btn btn-ghost" href="{{ Scholarships::whatsapp($key) }}" target="_blank" rel="noopener" data-label="منحة: {{ $t['short'] }}"><span data-ic="wa"></span>اسأل عنها</a></div>
     @endif
    </div>
-   @if ($on)
+   @if ($wide)
    <ol class="sc-weeks">@foreach ($t['weeks'] as [$w, $d])<li><b>{{ $w }}</b><span>{{ $d }}</span></li>@endforeach</ol>
    @else
    <details><summary>هتتعلم إيه بالترتيب</summary><ol class="sc-weeks">@foreach ($t['weeks'] as [$w, $d])<li><b>{{ $w }}</b><span>{{ $d }}</span></li>@endforeach</ol></details>
-   <div class="acts"><a class="btn btn-red" href="#apply" data-pick="{{ $key }}">سجّل اهتمامك</a><a class="btn btn-ghost" href="{{ Scholarships::whatsapp($key) }}" target="_blank" rel="noopener" data-label="منحة: {{ $t['short'] }}"><span data-ic="wa"></span>اسأل عنها</a></div>
+   <div class="acts"><a class="btn btn-red" href="#apply" data-pick="{{ $key }}">{{ $on ? 'قدّم على منحة '.$t['short'] : 'سجّل اهتمامك' }}</a><a class="btn btn-ghost" href="{{ Scholarships::whatsapp($key) }}" target="_blank" rel="noopener" data-label="منحة: {{ $t['short'] }}"><span data-ic="wa"></span>اسأل عنها</a></div>
    @endif
   </div></article>
  @endforeach
@@ -126,19 +127,31 @@
 </div></section>
 
 <section class="band alt" id="story"><div class="wrap">
- <div class="head"><h2>الحكاية من أول يوم لحد الصورة</h2><p class="sc-lead">كل الصور دي من دفعات المنحة نفسها في 2025 و 2026.</p></div>
+ <div class="head"><h2>الحكاية من أول يوم لحد الصورة</h2><p class="sc-lead">كل الصور من دفعات منحة EFE Egypt في 2025 و 2026.</p></div>
  <div class="sc-album">
-  <figure class="sc-ph w7">{{ $pic('day-one', 'دفعة المنحة في أول أسبوع في قاعة Senior Academy') }}<figcaption><b>أول أسبوع: محدش يعرف حد</b><span>كله قاعد مؤدب، وكله فاكر إنه أقل واحد في القاعة.</span></figcaption></figure>
-  <figure class="sc-ph w5">{{ $pic('class-focus', 'متدربات ومتدربين مركزين في المعمل') }}<figcaption><b>وبعدين تبدأ المعافرة</b><span>حاجة مش شغالة، ومش عارف ليه، والساعة لسه 11 الصبح.</span></figcaption></figure>
-  <figure class="sc-ph w4 tall">{{ $pic('mentor', 'المنتور بيساعد متدرب على اللابتوب') }}<figcaption><b>بس مش بتقف لوحدك</b><span>في منتور بيلف على الكل لحد ما تشتغل معاك.</span></figcaption></figure>
-  <figure class="sc-ph w8">{{ $pic('class-devops', 'متدربو منحة DevOps في امتحان عملي', '(max-width:760px) 92vw, 830px') }}<figcaption><b>يوم الامتحان العملي</b><span>اليوم الوحيد اللي القاعة فيه ساكتة تمامًا.</span></figcaption></figure>
-  <figure class="sc-ph w6">{{ $pic('interview', 'قعدة فردية بين المدرب والمتدرب') }}<figcaption><b>قعدة على انفراد</b><span>إيه الناقص عندك، وهتقول إيه في الإنترفيو.</span></figcaption></figure>
-  <figure class="sc-ph w6">{{ $pic('project-k8s', 'متدرب بيعرض مشروع التخرج قدام الحضور، وجنبه لافتة EFE Egypt') }}<figcaption><b>المايك معاك</b><span>تشرح مشروعك إنت، قدام ناس جاية تسأل.</span></figcaption></figure>
-  <figure class="sc-ph w12">{{ $pic('cohort-2025', 'دفعة منحة DevOps 2025 بالشهادات في حفل التخرج', '(max-width:760px) 92vw, 1240px') }}<figcaption><b>والصورة اللي كلنا مستنيينها</b><span>نفس الناس اللي ماكانوش يعرفوا بعض من 9 أسابيع.</span></figcaption></figure>
+  <figure class="sc-ph w7">{{ $pic('day-one', 'متدربو منحة EFE Egypt في أول أسبوع في قاعة Senior Academy، 2026') }}<figcaption><b>أول أسبوع: بداية الدفعة</b><span>خريجين من كليات مختلفة، جمعهم هدف واحد وفريق واحد.</span></figcaption></figure>
+  <figure class="sc-ph w5">{{ $pic('class-focus', 'متدربات ومتدربين مركزين في المعمل، 2026') }}<figcaption><b>التطبيق العملي</b><span>كل متدرب على جهازه، بينفّذ بنفسه خطوة بخطوة.</span></figcaption></figure>
+  <figure class="sc-ph w4 tall">{{ $pic('mentor', 'المنتور بيساعد متدرب على اللابتوب، 2026') }}<figcaption><b>متابعة عن قرب</b><span>المنتور جنبك في المعمل، يوجّهك لحد ما توصل للحل.</span></figcaption></figure>
+  <figure class="sc-ph w8">{{ $pic('class-devops', 'متدربو منحة DevOps في الامتحان العملي، 2026', '(max-width:760px) 92vw, 830px') }}<figcaption><b>يوم الامتحان العملي</b><span>تركيز كامل، وفرصة تثبت فيها إنك تقدر تطبّق اللي اتعلمته.</span></figcaption></figure>
+  <figure class="sc-ph w6">{{ $pic('interview', 'جلسة فردية بين المدرب والمتدرب، 2026') }}<figcaption><b>جلسة فردية مع المدرب</b><span>تعرف نقط قوتك، وإيه اللي محتاج تطوّره، وتستعد للإنترفيو.</span></figcaption></figure>
+  <figure class="sc-ph w6">{{ $pic('project-2026', 'متدربة بتعرض مشروع التخرج، وجنبها لافتة EFE Egypt، 2026') }}<figcaption><b>تعرض مشروعك بنفسك</b><span>تشرح اللي بنيته قدام الحضور، وترد على أسئلتهم.</span></figcaption></figure>
+  <figure class="sc-ph w12">{{ $pic('cohort-2025', 'دفعة منحة DevOps 2025 بالشهادات في حفل التخرج', '(max-width:760px) 92vw, 1240px') }}<figcaption><b>يوم التخرج</b><span>نهاية رحلة من الالتزام والمجهود، وبداية الطريق المهني. دفعة DevOps، ديسمبر 2025.</span></figcaption></figure>
  </div>
 </div></section>
 
-<section class="band" id="videos"><div class="wrap">
+<section class="band" id="cohorts-2026"><div class="wrap">
+ <div class="head"><h2>دفعات 2026</h2><p class="sc-lead">متدربين DevOps و System Administration مع EFE Egypt، في القاعة وفي عرض المشاريع.</p></div>
+ <div class="sc-album">
+  <figure class="sc-ph w7">{{ $pic('cohort-devops-2026', 'صورة جماعية لدفعة منحة DevOps 2026 في القاعة') }}<figcaption><b>دفعة 2026 · DevOps</b></figcaption></figure>
+  <figure class="sc-ph w5">{{ $pic('cohort-sysadmin-2026', 'صورة جماعية لدفعة منحة System Administration 2026') }}<figcaption><b>دفعة 2026 · System Administration</b></figcaption></figure>
+  <figure class="sc-ph w5">{{ $pic('team-2026', 'متدربين DevOps بيشتغلوا مع بعض، 2026') }}<figcaption><b>شغل جماعي في المعمل</b></figcaption></figure>
+  <figure class="sc-ph w7">{{ $pic('project-team-2026', 'فريق بيعرض مشروع التخرج في منحة System Administration 2026') }}<figcaption><b>فريق بيعرض مشروع التخرج</b></figcaption></figure>
+  <figure class="sc-ph w7">{{ $pic('group-devops-2026', 'متدربين DevOps مع م. جمال محمد، 2026') }}<figcaption><b>متدربين DevOps مع م. جمال محمد</b></figcaption></figure>
+  <figure class="sc-ph w5">{{ $pic('group-sysadmin-2026', 'مجموعة من متدربي منحة System Administration 2026') }}<figcaption><b>متدربين System Administration</b></figcaption></figure>
+ </div>
+</div></section>
+
+<section class="band alt" id="videos"><div class="wrap">
  <div class="head"><h2>شوفها وهي بتحصل</h2></div>
  <div class="sc-vids">
   <figure class="sc-vid main"><video controls preload="none" playsinline poster="{{ asset('assets/videos/devops-graduation-day-efe-2025.jpg') }}"><source src="{{ asset('assets/videos/devops-graduation-day-efe-2025.mp4') }}" type="video/mp4"></video><figcaption>يوم مشاريع التخرج، دفعة DevOps 2025</figcaption></figure>
@@ -148,7 +161,7 @@
  </div>
 </div></section>
 
-<section class="band alt" id="now"><div class="wrap">
+<section class="band" id="now"><div class="wrap">
  <div class="head"><h2>كانوا في الصورة. ودلوقتي هنا</h2><p class="sc-lead">دوس على أي اسم تشوف اللي منشور على حسابه على LinkedIn.</p></div>
  <div class="sc-ppl">
  @foreach ($stories as [$company, $name, $role, $cohort, $file])
@@ -157,12 +170,12 @@
  </div>
 </div></section>
 
-<section class="band" id="fair"><div class="wrap sc-fair">
+<section class="band alt" id="fair"><div class="wrap sc-fair">
  <div><h2>المرة دي الشركات هي اللي جت</h2><p class="sc-lead">في ختام دفعة 2025 الخريجين قعدوا مع مسؤولي التوظيف وجهًا لوجه في معرض توظيف. كل واحد بالـ CV بتاعه، ومشروعه، وكلام اتدرب عليه قبلها.</p></div>
  <div class="ph3">{{ $pic('jobfair-1', 'خريجة في مقابلة مع شركة توظيف في معرض التوظيف 2025', '(max-width:1000px) 30vw, 240px') }}{{ $pic('jobfair-2', 'خريج في مقابلة مع شركة تقنية في معرض التوظيف 2025', '(max-width:1000px) 30vw, 240px') }}{{ $pic('jobfair-3', 'خريجة بتتكلم مع مسؤولي توظيف في معرض التوظيف 2025', '(max-width:1000px) 30vw, 240px') }}</div>
 </div></section>
 
-<section class="band alt" id="money"><div class="wrap sc-deal">
+<section class="band" id="money"><div class="wrap sc-deal">
  <div>
   <h2>هتدفع إيه بالظبط</h2>
   <p class="sc-lead">كل جنيه مكتوب هنا قبل ما تقدّم.</p>
@@ -185,7 +198,7 @@
  </div>
 </div></section>
 
-<section class="band" id="steps"><div class="wrap">
+<section class="band alt" id="steps"><div class="wrap">
  <div class="head"><h2>من الفورم لحد أول يوم</h2></div>
  <ol class="sc-steps">
   <li><b>تملا الفورم</b><p>حوالي 3 دقايق من الموبايل. مفيش دفع هنا.</p></li>
@@ -195,7 +208,7 @@
  </ol>
 </div></section>
 
-<section class="band alt" id="apply"><div class="wrap">
+<section class="band" id="apply"><div class="wrap">
  <div class="head"><h2>قدّم على مكانك في الصورة</h2><p class="sc-lead">طلبك بيوصل لفريق المنح عندنا على طول. مش هنطلب منك أي فلوس في الفورم.</p></div>
  <div class="sc-apply">
   <aside class="sc-me" id="sc-me" aria-hidden="true">
@@ -229,7 +242,7 @@
  </div>
 </div></section>
 
-<section class="band" id="faq"><div class="wrap">
+<section class="band alt" id="faq"><div class="wrap">
  <div class="head"><h2>أسئلة بتتسأل كل يوم</h2></div>
  <div class="sc-faq">@foreach (Scholarships::faq() as [$q, $answer])<details><summary>{{ $q }}</summary><p>{{ $answer }}</p></details>@endforeach</div>
  <div class="sc-cta" style="margin-top:32px"><a class="btn wa-btn" href="{{ $wa }}" target="_blank" rel="noopener" data-label="منح: الأسئلة"><span data-ic="wa"></span>سؤالك مش هنا؟ ابعته واتساب</a></div>

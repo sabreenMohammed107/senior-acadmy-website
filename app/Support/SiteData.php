@@ -127,7 +127,7 @@ class SiteData
             'footer' => [
                 'description' => setting('footer.description'),
                 'academy' => setting('footer.academy_links', []),
-                'tracks' => setting('footer.track_links', []),
+                'tracks' => $this->footerTracks(),
                 'addressShort' => setting('contact.address_short'),
                 'nlTitle' => setting('footer.newsletter_title'),
                 'nlSubtitle' => setting('footer.newsletter_subtitle'),
@@ -152,9 +152,20 @@ class SiteData
             return $nav;
         }
         $at = collect($nav)->search(fn ($n) => ($n['url'] ?? '') === '/courses');
-        array_splice($nav, $at === false ? count($nav) : $at + 1, 0, [['url' => '/scholarships', 'label' => 'منح EFE', 'key' => 'scholarships']]);
+        array_splice($nav, $at === false ? count($nav) : $at + 1, 0, [['url' => '/scholarships', 'label' => Scholarships::NAME, 'key' => 'scholarships']]);
 
         return $nav;
+    }
+
+    /** The footer's courses column; the scholarships page opens it while it is switched on. */
+    protected function footerTracks(): array
+    {
+        $links = setting('footer.track_links', []);
+        if (! Scholarships::published() || collect($links)->contains('url', '/scholarships')) {
+            return $links;
+        }
+
+        return [['url' => '/scholarships', 'label' => Scholarships::NAME, 'icon' => 'award'], ...$links];
     }
 
     /* ---------- window.PAGE: data a page's own script reads ---------- */

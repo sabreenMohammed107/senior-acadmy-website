@@ -53,10 +53,11 @@ html[data-mode=light] .efe-w,html[data-mode=dark] .efe-c{display:none!important}
 /* tracks */
 .sc-tracks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 .sc-tr{border:1.5px solid var(--l);border-radius:20px;padding:clamp(22px,2.8vw,36px);background:var(--p)}
-.sc-tr.on{grid-column:1/-1;border:2.5px solid #a50000}
+.sc-tr.wide{grid-column:1/-1}
+.sc-tr.on{border:2.5px solid #a50000}
 .sc-tr .in,.sc-tr .in>div{display:flex;flex-direction:column;gap:16px}
 .sc-tr .in{height:100%}
-.sc-tr.on .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(22px,4vw,56px)}
+.sc-tr.wide .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(22px,4vw,56px)}
 .sc-tr h3{font-size:clamp(23px,2.5vw,34px);font-weight:900;line-height:1.25;direction:ltr;text-align:right}
 .sc-st{align-self:flex-start;border-radius:8px;padding:5px 12px;font-size:14px;font-weight:800;background:var(--as);color:var(--a)}
 .sc-st.go{background:#a50000;color:#fff}
@@ -69,7 +70,7 @@ html[data-mode=light] .efe-w,html[data-mode=dark] .efe-c{display:none!important}
 .sc-weeks{list-style:none;margin:0;padding:0}
 .sc-weeks li{display:grid;grid-template-columns:88px minmax(0,1fr);gap:12px;padding:11px 0;border-top:1px solid var(--l);font-size:15.5px;line-height:1.7}
 .sc-weeks li b{color:var(--a)}
-.sc-tr.on .sc-weeks li:first-child{border-top:0}
+.sc-tr.wide .sc-weeks li:first-child{border-top:0}
 .sc-tr details summary{cursor:pointer;font-weight:800;color:var(--a);padding:6px 0}
 .sc-tr .acts{display:flex;flex-flow:row wrap!important;gap:10px!important;margin-top:auto;padding-top:6px}
 
@@ -189,7 +190,7 @@ html[data-mode=light] .efe-w,html[data-mode=dark] .efe-c{display:none!important}
  .sc-gap{grid-template-columns:auto 1fr;place-content:stretch;justify-items:start;align-items:center;gap:0 14px;text-align:right;margin-inline:5vw;padding:14px 18px}
  .sc-gap svg{width:46px;grid-row:span 2}
  .sc-gap b{align-self:end}.sc-gap span{align-self:start}
- .sc-tracks,.sc-tr.on .in{grid-template-columns:minmax(0,1fr)}
+ .sc-tracks,.sc-tr.wide .in{grid-template-columns:minmax(0,1fr)}
  .sc-album{gap:12px}
  .sc-ph[class]{grid-column:1/-1;height:auto;aspect-ratio:5/4}
  .sc-ph.tall{aspect-ratio:1/1.1}

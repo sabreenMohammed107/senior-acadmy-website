@@ -5,7 +5,7 @@ use App\Support\SiteCache;
 use Illuminate\Database\Migrations\Migration;
 
 /*
- * The scholarships page with EFE Egypt (/scholarships), edited under الإعدادات ← منح EFE.
+ * The scholarships page with EFE Egypt (/scholarships), edited under الإعدادات ← منحة EFE Egypt.
  * It comes switched off. Switching it on adds it to the menu and the sitemap.
  */
 return new class extends Migration

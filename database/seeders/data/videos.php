@@ -9,7 +9,7 @@ return [
     [
         'section' => 'home',
         'kind' => 'Graduation',
-        'title' => 'يوم مشروع التخرج: دبلومة DevOps مع EFE',
+        'title' => 'يوم مشروع التخرج: دبلومة DevOps مع EFE Egypt',
         'duration' => '0:55',
         'icon' => 'rocket',
         'url' => '/assets/videos/devops-graduation-day-efe-2025.mp4',
@@ -264,7 +264,7 @@ return [
     [
         'section' => 'proof',
         'course' => 'devops-diploma',
-        'title' => 'يوم مشروع التخرج: دبلومة DevOps مع EFE',
+        'title' => 'يوم مشروع التخرج: دبلومة DevOps مع EFE Egypt',
         'duration' => '0:55',
         'url' => '/assets/videos/devops-graduation-day-efe-2025.mp4',
         'poster' => 'assets/videos/devops-graduation-day-efe-2025.jpg',

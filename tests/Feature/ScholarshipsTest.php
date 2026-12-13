@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\FormSubmission;
 use App\Models\Setting;
 use App\Models\User;
+use App\Support\SiteData;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -35,7 +36,7 @@ class ScholarshipsTest extends TestCase
     {
         $this->get('/scholarships')->assertNotFound();
         $this->get('/sitemap.xml')->assertOk()->assertDontSee('/scholarships');
-        $this->get('/')->assertOk()->assertDontSee('منح EFE');
+        $this->get('/')->assertOk()->assertDontSee('منحة EFE Egypt');
         $this->actingAs(User::factory()->create(['is_admin' => false]))->get('/scholarships')->assertNotFound();
 
         $this->actingAs($this->admin())->get('/scholarships')->assertOk()->assertSee('noindex, follow', false);
@@ -54,6 +55,18 @@ class ScholarshipsTest extends TestCase
         $this->get('/sitemap.xml')->assertSee('<loc>'.url('/scholarships').'</loc>', false);
         // the menu is JSON in the page (window.SITE)
         $this->get('/')->assertSee('"key":"scholarships"', false);
+        // and the footer has it under the same name
+        $site = app(SiteData::class)->site();
+        $this->assertSame(['/scholarships', 'منحة EFE Egypt'], [$site['footer']['tracks'][0]['url'], $site['footer']['tracks'][0]['label']]);
+    }
+
+    public function test_flutter_and_devops_take_applications_and_the_name_is_always_efe_egypt(): void
+    {
+        $this->set('published', '1');
+
+        $html = $this->get('/scholarships')->assertOk()->getContent();
+        $this->assertSame(2, substr_count($html, 'التقديم مفتوح دلوقتي'));
+        $this->assertDoesNotMatchRegularExpression('/(?<![A-Za-z])EFE(?!(?: |%20)Egypt)/', $html);
     }
 
     public function test_the_fees_are_written_on_the_page_from_the_settings(): void
@@ -78,12 +91,12 @@ class ScholarshipsTest extends TestCase
 
         $this->actingAs($this->admin())->get(route('admin.inbox.index', ['type' => 'scholarship']))->assertOk()->assertSee('Sara Mahmoud');
         $this->get(route('admin.inbox.show', $s))->assertOk()->assertSee('الموقف من التجنيد');
-        $this->get(route('admin.settings.edit', 'scholarships'))->assertOk()->assertSee('منح EFE');
+        $this->get(route('admin.settings.edit', 'scholarships'))->assertOk()->assertSee('منحة EFE Egypt');
     }
 
     public function test_a_closed_track_takes_interest_in_the_next_cohort(): void
     {
-        $this->postJson('/forms/scholarship', ['track' => 'devops'] + self::ANSWERS)->assertOk();
+        $this->postJson('/forms/scholarship', ['track' => 'sysadmin'] + self::ANSWERS)->assertOk();
 
         $this->assertSame('مهتم بالدفعة الجاية', FormSubmission::sole()->data['intent']);
     }
