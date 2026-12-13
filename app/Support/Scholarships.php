@@ -34,7 +34,8 @@ class Scholarships
             'who' => 'م. جمال محمد و م. عبد الرحمن أحمد',
         ],
         'flutter' => [
-            'name' => 'Full Stack Flutter Mobile Applications',
+            'name' => 'Agentic AI Flutter Full Stack Mobile Apps',
+            'lines' => ['Agentic AI', 'Flutter Full Stack Mobile Apps'],
             'short' => 'Flutter',
             'icon' => 'rocket',
             'pitch' => 'تبني تطبيق موبايل كامل بإيدك: الشاشات بـ Flutter، ووراها Backend كامل: REST APIs وقاعدة بيانات. وتطلع بأكتر من 10 مشاريع على GitHub باسمك.',

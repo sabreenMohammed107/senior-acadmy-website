@@ -89,7 +89,7 @@
  <div class="sc-t-top">
   <div class="tx">
    <span class="sc-st{{ $on ? ' go' : '' }}">{{ $on ? 'التقديم مفتوح دلوقتي' : 'سجّل اهتمامك بالدفعة الجاية' }}</span>
-   <h2><bdi>{{ $t['name'] }}</bdi></h2>
+   <h2>@foreach ($t['lines'] ?? [$t['name']] as $line)<bdi>{{ $line }}</bdi>{{ ' ' }}@endforeach</h2>
    <div class="sc-facts">@foreach ($t['facts'] as $f)<span>{{ $f }}</span>@endforeach</div>
    <p class="sc-lead">{{ $t['pitch'] }}</p>
    <div class="sc-cta"><a class="btn btn-red" href="#apply" data-pick="{{ $key }}">{{ $on ? 'قدّم على منحة '.$t['short'] : 'سجّل اهتمامك' }}</a><a class="btn btn-ghost" href="{{ Scholarships::whatsapp($key) }}" target="_blank" rel="noopener" data-label="منحة: {{ $t['short'] }}"><span data-ic="wa"></span>اسأل عنها</a></div>

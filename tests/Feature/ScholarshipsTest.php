@@ -50,7 +50,7 @@ class ScholarshipsTest extends TestCase
             ->assertDontSee('noindex', false)
             ->assertSee('"@type":"FAQPage"', false)
             ->assertSee('"@type":"EducationalOccupationalProgram"', false)
-            ->assertSee('Full Stack Flutter Mobile Applications')
+            ->assertSee('Agentic AI Flutter Full Stack Mobile Apps')
             ->assertSee('https://wa.me/201038680905?text=', false);
         $this->get('/sitemap.xml')->assertSee('<loc>'.url('/scholarships').'</loc>', false);
         // the menu is JSON in the page (window.SITE)
@@ -84,7 +84,7 @@ class ScholarshipsTest extends TestCase
 
         $s = FormSubmission::sole();
         $this->assertSame(['scholarship', 'Sara Mahmoud', 'sara@example.com', '/scholarships'], [$s->type, $s->name, $s->email, $s->page]);
-        $this->assertSame('Full Stack Flutter Mobile Applications', $s->data['track']);
+        $this->assertSame('Agentic AI Flutter Full Stack Mobile Apps', $s->data['track']);
         $this->assertSame('تقديم', $s->data['intent']);
         $this->assertArrayNotHasKey('consent', $s->data);
         $this->assertSame('القاهرة', $s->details()['المحافظة']);
