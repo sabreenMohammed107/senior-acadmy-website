@@ -101,7 +101,7 @@ class ScholarshipsTest extends TestCase
         $this->get('/scholarships')->assertOk()
             ->assertSee('id="devops"', false)->assertSee('id="flutter"', false)->assertDontSee('id="sysadmin"', false)
             ->assertSeeInOrder(['id="devops"', '25 مكان', 'id="flutter"', '25 مكان', 'م. أمير محمد'], false)
-            ->assertDontSee('سجّل اهتمامك');
+            ->assertDontSee('سجّل اهتمامك')->assertDontSee('Laravel');
         $this->postJson('/forms/scholarship', ['track' => 'sysadmin'] + self::ANSWERS)->assertStatus(422)->assertJsonValidationErrors('track');
 
         $this->set('open_sysadmin', '1');
