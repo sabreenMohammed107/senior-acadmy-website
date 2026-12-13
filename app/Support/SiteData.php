@@ -219,7 +219,8 @@ class SiteData
                 ->map(fn (SuccessStory $s) => array_filter([
                     'name' => $s->name, 'title' => $s->title, 'company' => $s->company,
                     'course' => $slugs[$s->course_id] ?? null, 'date' => $s->date, 'cohort' => $s->cohort,
-                    'linkedin' => $s->linkedin, 'photo' => $s->photo ? media_url($s->photo) : null,
+                    'linkedin' => $s->linkedin, 'proof' => $s->proof ? media_url($s->proof) : null,
+                    'photo' => $s->photo ? media_url($s->photo) : null,
                     'logo' => $s->logo ? media_url($s->logo) : null, 'before' => $s->before, 'months' => $s->months,
                     'featured' => $s->is_featured ?: null, 'why' => $s->why, 'journey' => $s->journey,
                     'project' => $s->project, 'interview' => $s->interview, 'quote' => $s->quote,

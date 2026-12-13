@@ -64,13 +64,13 @@ class PageSeeder extends Seeder
             ],
             [
                 'key' => 'testimonials', 'name' => 'آراء الطلاب', 'title' => 'آراء الطلاب وقصص النجاح — Senior Academy',
-                'meta_description' => 'فيدباك طلاب Senior Academy الموثق بلينك للأصل، وخريجين اتوظفوا في شركات زي VOIS و IBM و Huawei بلينك LinkedIn، وصور حقيقية من قاعاتنا ودفعاتنا.',
+                'meta_description' => 'آراء طلاب Senior Academy بالسكرين شوت الأصلي، وخريجين اشتغلوا في شركات زي VOIS و IBM و Huawei، وشهادات دولية وصور حقيقية من قاعاتنا ودفعاتنا.',
                 'og_title' => 'طلابنا بيحكوا — Senior Academy',
                 'og_description' => 'فيدباك موثق، وخريجين اتوظفوا، وصور حقيقية من جوه سينيور.',
                 'og_image' => 'assets/photos/grad-2.jpg',
                 'og_locale' => 'ar_EG',
                 'hero_title' => 'طلابنا بيحكوا',
-                'hero_subtitle' => 'فيدباك حقيقي من طلاب مسارات DevOps و Cloud، وخريجين اتوظفوا فعلًا. أي حاجة عليها علامة التوثيق ليها لينك للأصل، تقدر تتأكد منه بنفسك.',
+                'hero_subtitle' => 'آراء حقيقية من طلاب مسارات DevOps و Cloud، وخريجين اشتغلوا في شركات كبيرة. دوس على علامة التوثيق وهتشوف السكرين شوت الأصلي بنفسك.',
             ],
             [
                 'key' => 'blog', 'name' => 'تقنية', 'title' => 'مقالات ودروس DevOps و Cloud بالعربي — Senior Academy',

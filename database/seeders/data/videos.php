@@ -275,6 +275,7 @@ return [
         'title' => 'أحلى فيدباك لينا: "ربنا يخليكي لينا يا ست الكل"',
         'duration' => '4:02',
         'url' => 'https://www.facebook.com/seniorsteps.tech/videos/1330332509178552/',
+        'poster' => 'assets/videos/feedback-set-elkol.jpg',
         'sort_order' => 2,
     ],
     [
@@ -282,6 +283,7 @@ return [
         'title' => 'Hero Spotlight: Amir Elkhateeb',
         'duration' => '0:15',
         'url' => 'https://www.facebook.com/seniorsteps.tech/videos/971819905924063/',
+        'poster' => 'assets/videos/spotlight-amir-elkhateeb.jpg',
         'sort_order' => 3,
     ],
     [
@@ -289,6 +291,7 @@ return [
         'title' => 'Hero Spotlight: Omar Tokal',
         'duration' => '0:15',
         'url' => 'https://www.facebook.com/seniorsteps.tech/videos/1355328146582292/',
+        'poster' => 'assets/videos/spotlight-omar-tokal.jpg',
         'sort_order' => 4,
     ],
     [

@@ -16,7 +16,7 @@ foreach ((require __DIR__.'/about_proof.php')['settings'] as $row) {
 // screenshot file => [course slug or null, tags]. No course where the review isn't about one course.
 $extra = [
     'li-marc-anwer' => [null, ['instructor']],
-    'li-mostafa-ashraf' => ['devops-diploma', ['instructor']],
+    'li-mostafa-ashraf' => ['devops-diploma', ['instructor', 'support']],
     'li-mohamed-hosny' => [null, ['instructor']],
     'fb-mostafa-gomaa' => [null, ['instructor']],
     'fb-elrayes' => ['devops-diploma', ['instructor']],
@@ -52,13 +52,19 @@ $extra = [
     'fb-omar-mahgoub' => ['devops-diploma', ['instructor']],
 ];
 
+// screenshot file => what this page says about the person, where the About page's words don't suit a student's card
+$people = [
+    'fb-anon-853' => ['name' => 'عضو مجهول الاسم'],
+    'li-sami-hajji' => ['role' => 'متابع من فلسطين'],
+];
+
 $rows = [];
 foreach ($quotes as $i => $q) {
     if ($q['name'] === 'Mohammed Emam') {
         continue;
     }
     [$course, $tags] = $extra[pathinfo($q['proof'], PATHINFO_FILENAME)] ?? [null, ['instructor']];
-    $rows[] = [
+    $rows[] = ($people[pathinfo($q['proof'], PATHINFO_FILENAME)] ?? []) + [
         'name' => $q['name'],
         'role' => $q['meta'],
         'course' => $course,

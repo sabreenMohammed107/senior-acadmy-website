@@ -21,6 +21,23 @@ class SitePagesTest extends TestCase
             ->mapWithKeys(fn ($url) => [$url => [$url]])->all();
     }
 
+    public function test_every_review_on_the_testimonials_page_has_a_proof_that_exists(): void
+    {
+        $proof = app(\App\Support\SiteData::class)->proof();
+
+        $this->assertNotEmpty($proof['feedback']);
+        foreach ([...$proof['feedback'], ...$proof['hires']] as $row) {
+            if (isset($row['proof'])) {
+                $this->assertFileExists(public_path(ltrim(parse_url($row['proof'], PHP_URL_PATH), '/')), $row['name']);
+            }
+        }
+        $this->assertSame([], array_column(array_filter($proof['feedback'], fn ($f) => empty($f['proof'])), 'name'));
+        $this->assertStringEndsWith('story-omar-tokal.jpg', collect($proof['hires'])->firstWhere('name', 'Omar Tokal')['proof']);
+        foreach ($proof['videos'] as $video) {
+            $this->assertArrayHasKey('poster', $video, $video['title']);
+        }
+    }
+
     #[DataProvider('pages')]
     public function test_public_page_renders(string $url): void
     {

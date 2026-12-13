@@ -13,6 +13,8 @@
 html[data-mode=light] .pstats div{border-color:var(--line);background:#fff}
 html[data-mode=light] .pstats b{color:var(--ink)}
 html[data-mode=light] .pstats span,html[data-mode=light] .prate{color:var(--gray)}
+/* the jump links stop below the fixed header */
+.band[id]{scroll-margin-top:48px}
 .jump{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
 
 /* how we verify */
@@ -38,6 +40,7 @@ html[data-mode=light] .pstats span,html[data-mode=light] .prate{color:var(--gray
 .cos button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font:800 14px Cairo,sans-serif;color:var(--ink);cursor:pointer;direction:ltr}
 .cos button img{height:24px;width:auto;max-width:70px;object-fit:contain}
 .cos button b{font:700 12px var(--mono);background:var(--soft);color:var(--red);border-radius:99px;padding:1px 8px}
+.cos .cosmore{border-style:dashed;color:var(--red);direction:rtl}
 .cos button[aria-pressed=true]{border-color:var(--red);background:var(--red);color:#fff}
 .cos button[aria-pressed=true] b{background:rgba(255,255,255,.2);color:#fff}
 @media(max-width:560px){.cos,#albums,.themes{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}.cos button,#albums .fchip,.themes>*{flex:none}}
@@ -57,6 +60,8 @@ html[data-mode=light] .pstats span,html[data-mode=light] .prate{color:var(--gray
 .hcard .jr s{text-decoration-color:var(--red2)}.hcard .jr .ic{width:14px;height:14px;color:var(--red2)}
 .hcard footer{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:10px;font-size:13px;color:var(--mut)}
 .hcard .tverify{margin:0}
+button.tverify{border:0;background:none;padding:0;font-family:inherit;cursor:pointer;text-align:start}
+button.tverify:hover{text-decoration:underline}
 
 /* featured stories */
 .cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:18px;margin-bottom:40px}
@@ -199,7 +204,7 @@ html[data-mode=light] .pstats span,html[data-mode=light] .prate{color:var(--gray
  <div class="sec-head"><div><span class="chip">من الكورس للشهادة</span><h2 style="margin-top:12px">{{ setting('about.certs_title') }}</h2><p>شهادات دولية حقيقية خدها متدربين عندنا. دوس على أي شهادة وهتشوفها زي ما هي.</p></div></div>
  <div class="tcerts">
 @foreach ($certs as $c)
-  <a class="tcert" href="{{ media_url($c['proof'] ?? '') }}" target="_blank" rel="noopener"><img src="{{ media_url($c['proof'] ?? '') }}" alt="{{ $c['cert'] ?? '' }}" loading="lazy"><div><b>{{ $c['cert'] ?? '' }}</b><span>{{ $c['name'] ?? '' }}</span></div></a>
+  <a class="tcert" data-proof data-cap="{{ ($c['cert'] ?? '').' · '.($c['name'] ?? '') }}" href="{{ media_url($c['proof'] ?? '') }}" target="_blank" rel="noopener"><img src="{{ media_url($c['proof'] ?? '') }}" alt="{{ $c['cert'] ?? '' }}" loading="lazy"><div><b>{{ $c['cert'] ?? '' }}</b><span>{{ $c['name'] ?? '' }}</span></div></a>
 @endforeach
  </div>
 </div></section>
@@ -211,7 +216,7 @@ html[data-mode=light] .pstats span,html[data-mode=light] .prate{color:var(--gray
 </div></section>
 
 <section class="band soft" id="wall"><div class="wrap">
- <div class="sec-head"><div><h2>حائط الفيدباك</h2><p>الفيدباك زي ما الطلاب كتبوه. اللي عليه علامة التوثيق ليه لينك للبوست أو الكومنت الأصلي.</p></div></div>
+ <div class="sec-head"><div><h2>حائط الفيدباك</h2><p>كلام الطلاب والمتابعين زي ما كتبوه على Facebook و LinkedIn و WhatsApp. دوس على اللينك اللي تحت أي رأي وهتشوف السكرين شوت الأصلي.</p></div></div>
  <div class="themes" id="themes"></div>
  <div class="tools">
   <label class="search"><span class="sr-only">دور في الفيدباك</span><span id="sic"></span><input type="search" id="q" placeholder="دور في الفيدباك: اسم، كورس، كلمة…"></label>
@@ -235,7 +240,7 @@ html[data-mode=light] .pstats span,html[data-mode=light] .prate{color:var(--gray
    <p>{{ $p['question'] ?? '' }}</p>
    <div class="v"><span>{{ $p['label'] ?? '' }}</span><b>{{ $p['value'] ?? '' }}%</b></div>
    <i><s style="width:{{ min(100, (int) ($p['value'] ?? 0)) }}%"></s></i>
-   <footer><span>{{ $p['votes'] ?? '' }} صوت</span>@if (! empty($p['proof']))<a href="{{ media_url($p['proof']) }}" target="_blank" rel="noopener">شوف التصويت ↗</a>@endif</footer>
+   <footer><span>{{ $p['votes'] ?? '' }} صوت</span>@if (! empty($p['proof']))<a data-proof data-cap="{{ $p['question'] ?? '' }}" href="{{ media_url($p['proof']) }}" target="_blank" rel="noopener">شوف التصويت</a>@endif</footer>
   </div>
 @endforeach
  </div>
@@ -243,7 +248,7 @@ html[data-mode=light] .pstats span,html[data-mode=light] .prate{color:var(--gray
 @endif
 
 <section class="band" id="videos" hidden><div class="wrap">
- <div class="sec-head"><div><h2>بالفيديو</h2><p>طلابنا بيحكوا تجربتهم بنفسهم.</p></div></div>
+ <div class="sec-head"><div><h2>بالفيديو</h2><p>لحظات من التخرج والكلاس، وخريجين بنحتفل بيهم.</p></div></div>
  <div class="vgrid" id="vgrid"></div>
 </div></section>
 
@@ -259,7 +264,7 @@ html[data-mode=light] .pstats span,html[data-mode=light] .prate{color:var(--gray
 </div></section>
 
 <section class="band" id="trainers"><div class="wrap">
- <div class="sec-head"><div><h2>الطلاب بيقولوا إيه عن المدربين</h2><p>اللي بيشرحوا في سينيور شغالين في المجال، والطلاب بيحكوا عنهم.</p></div><a class="btn btn-ghost sm" href="/about#trainers">فريق التدريب كله</a></div>
+ <div class="sec-head"><div><h2 id="trh">الطلاب بيقولوا إيه عن المدربين</h2><p>اللي بيشرحوا في سينيور شغالين في المجال، والطلاب بيحكوا عنهم.</p></div><a class="btn btn-ghost sm" href="/about#trainers">فريق التدريب كله</a></div>
  <div class="trs" id="trs"></div>
 </div></section>
 
@@ -302,7 +307,15 @@ const count = (a, f) => a.reduce((m, x) => { [].concat(f(x)).filter(Boolean).for
 const dlabel = d => { if (!d) return ''; const [y, m] = d.split('-'); return m ? `${MONTHS[+m - 1]} ${y}` : y; };
 const norm = s => String(s || '').toLowerCase().replace(/[ً-ْـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه');
 const hname = h => h.name || 'خريج من سينيور';
-const verify = (url, source) => url ? `<a class="tverify" href="${esc(url)}" target="_blank" rel="noopener">${proofLabel(url, source).join('')}</a>` : '';
+/* most proofs are screenshots: they open in the lightbox and say so. A proof that is a real link still opens the post itself. */
+const isShot = url => /\.(jpe?g|png|webp)(\?|$)/i.test(url);
+const FROM = { facebook: ['fb', 'Facebook'], linkedin: ['li', 'LinkedIn'], whatsapp: ['wa', 'WhatsApp'], google: ['globe', 'Google'] };
+const verify = (url, source, cap = '') => {
+  if (!url) return '';
+  if (!isShot(url)) return `<a class="tverify" href="${esc(url)}" target="_blank" rel="noopener">${proofLabel(url, source).join('')}</a>`;
+  const [i, from] = FROM[source] || ['verified', ''];
+  return `<button type="button" class="tverify" data-proof="${esc(url)}" data-cap="${esc(cap)}">${ic(i)}${from ? `السكرين شوت من ${from}` : 'شوف السكرين شوت'}</button>`;
+};
 const img = (src, alt, w, h, cls = '') => `<img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" decoding="async"${w ? ` width="${w}" height="${h}"` : ''}${cls ? ` class="${cls}"` : ''}>`;
 const TAGS = PAGE.tags;
 const TYPES = PAGE.types;
@@ -343,10 +356,18 @@ function lightbox(items, i) {
   UI.track('proof_lightbox', { label: items[i].cap || '' });
 }
 
+/* every screenshot on the page opens here; next and previous go through the ones shown in the same block */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-proof]'); if (!b) return;
+  e.preventDefault();
+  const all = [...(b.closest('.wall,.hgrid,.tcerts,.cpolls')?.querySelectorAll('[data-proof]') || [b])];
+  lightbox(all.map(x => ({ src: x.dataset.proof || x.href, cap: x.dataset.cap })), all.indexOf(b));
+});
+
 /* ---------- hero numbers (all counted from the data, nothing typed by hand) ---------- */
 const FBv = P.feedback.filter(f => f.proof), COS = count(P.hires, h => h.company);
 /* a number shows only once it is big enough to mean something (a "1" in the hero hurts more than it helps) */
-$('#pstats').innerHTML = [[FBv.length, 'فيدباك موثق بلينك للأصل'], [P.hires.length, 'خريج اتوظف'], [COS.size, 'شركة اشتغلوا فيها'], [P.gallery.length, 'صورة من جوه سينيور']]
+$('#pstats').innerHTML = [[FBv.length, 'رأي موثق بالسكرين شوت'], [P.hires.length, 'خريج اتوظف'], [COS.size, 'شركة اشتغلوا فيها'], [P.gallery.length, 'صورة من جوه سينيور']]
   .filter(([n]) => n >= 5).map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join('');
 const rated = P.feedback.filter(f => f.stars);
 if (rated.length >= 10) {
@@ -358,17 +379,18 @@ $('#jump').innerHTML = [['#hires', 'اتوظفوا فين', P.hires.length], ['#
 
 /* ---------- how we verify ---------- */
 $('#trust').innerHTML = [
-  [FBv.length, 'verified', 'علامة التوثيق ليها أصل', 'أي رأي عليه العلامة دي، دوس عليها وهتروح للبوست أو الكومنت الحقيقي.'],
-  [P.hires.some(h => h.linkedin), 'li', 'الوظايف بلينك LinkedIn', 'الخريج اللي عليه علامة LinkedIn تقدر تفتح أكونته وتتأكد من شغله.'],
+  [FBv.length, 'verified', 'كل رأي ومعاه أصله', 'تحت الرأي هتلاقي السكرين شوت بتاع الكومنت أو الرسالة زي ما اتكتبت. دوس عليه وقارن بنفسك.'],
+  [P.hires.some(h => h.linkedin || h.proof), 'li', 'الوظايف من LinkedIn', 'الخريج اللي عليه علامة LinkedIn، دوس عليها وهتشوف وظيفته وشركته زي ما هي على أكونته.'],
   [P.gallery.length, 'users', 'صور حقيقية من عندنا', 'القاعات والمدربين والطلاب في الصور دي بتوعنا، مش صور stock.']
 ].filter(x => x[0]).map(([, i, t, d]) => `<div>${ic(i)}<div><b>${t}</b><p>${d}</p></div></div>`).join('');
-$('#fbp').innerHTML = `<div class="fbp-head">${ic('fb')}<div><b>الفيدباك على صفحتنا الرسمية</b><small>شوف آراء الطلاب بنفسك على منشوراتنا على فيسبوك</small></div></div>
- ${C.fbPosts.map(p => `<a class="btn btn-ghost sm" href="${p.url}" target="_blank" rel="noopener">${ic('verified')}${esc(p.sub || p.title)}</a>`).join('')}
+$('#fbp').innerHTML = `<div class="fbp-head">${ic('fb')}<div><b>الفيدباك على صفحتنا الرسمية</b><small>شوف آراء الطلاب وتقييماتهم بنفسك على فيسبوك</small></div></div>
+ ${C.fbPosts.filter((p, k, a) => a.findIndex(x => x.url === p.url) === k).map(p => `<a class="btn btn-ghost sm" href="${p.url}" target="_blank" rel="noopener">${ic('verified')}${esc(p.sub || p.title)}</a>`).join('')}
  <a class="btn btn-red sm" href="${C.fb}" target="_blank" rel="noopener">${ic('fb')}${esc(SITE.fbLabel)}</a>`;
 
 /* ---------- success stories ---------- */
-$('#hires-sub').innerHTML = P.hires.length ? `${P.hires.length} خريج اشتغلوا في ${COS.size} شركة، منهم ${[...COS].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([c]) => `<bdi>${esc(c)}</bdi>`).join(' و ')}.` : '';
-const featured = P.hires.filter(h => h.featured);
+$('#hires-sub').innerHTML = P.hires.length ? `${P.hires.length} خريج اشتغلوا في ${COS.size} شركة، منها ${[...COS].slice(0, 4).map(([c]) => `<bdi>${esc(c)}</bdi>`).join(' و ')}.` : '';
+/* a featured graduate gets the big card only when there is a story or a photo to show in it */
+const featured = P.hires.filter(h => h.featured && (h.cover || h.why || h.journey || h.project || h.interview || h.quote));
 $('#cases').innerHTML = featured.map((h, k) => `<article class="case">
   <figure>${h.cover ? img(h.cover, hname(h)) : ''}</figure>
   <div><small>${esc(cn(h.course))}${h.months ? ` · اتوظف بعد ${h.months} شهور` : ''}</small><b style="font-size:20px">${esc(hname(h))}</b>
@@ -385,18 +407,24 @@ $('#cases').onclick = e => {
    <div style="margin-top:16px">${verify(h.linkedin, 'linkedin')}</div></div>`).querySelector('.modal-box').classList.add('wide');
 };
 
-const hCard = h => `<article class="hcard${h.linkedin ? ' ok' : ''}">
+const hCard = h => `<article class="hcard${h.linkedin || h.proof ? ' ok' : ''}">
   <header>${avatar({ name: hname(h), img: h.photo })}<div><b>${esc(hname(h))}</b><div class="ttl">${esc(h.title)}</div></div></header>
   <div class="co">${h.logo ? img(h.logo, h.company) : ''}<span>${esc(h.company)}</span></div>
   ${h.before || h.months ? `<div class="jr">${h.before ? `<s>${esc(h.before)}</s>${ic('arrow')}<span dir="ltr">${esc(h.title)}</span>` : ''}${h.months ? `<span>· اتوظف بعد ${h.months} شهور</span>` : ''}</div>` : ''}
-  <footer><span>${esc(cn(h.course))}${h.date ? ' · ' + dlabel(h.date) : ''}</span>${verify(h.linkedin, 'linkedin')}</footer></article>`;
+  <footer><span>${esc(cn(h.course))}${h.date ? ' · ' + dlabel(h.date) : ''}</span>${verify(h.linkedin || h.proof, 'linkedin', `${hname(h)} · ${h.title} @ ${h.company}`)}</footer></article>`;
+/* graduates with a proof come first */
+const HIRES = [...P.hires].sort((a, b) => !!(b.linkedin || b.proof) - !!(a.linkedin || a.proof));
 const logoOf = co => (P.hires.find(h => h.company === co && h.logo) || {}).logo;
+const COMAX = 8;
 let coSel = '';
 $('#cos').innerHTML = `<button aria-pressed="true" data-co="">الكل <b>${P.hires.length}</b></button>` + [...COS].sort((a, b) => b[1] - a[1])
-  .map(([co, n]) => `<button aria-pressed="false" data-co="${esc(co)}">${logoOf(co) ? img(logoOf(co), '') : ''}${esc(co)} <b>${n}</b></button>`).join('');
-const drawHires = () => paged($('#hgrid'), $('#hmore'), 12, P.hires.filter(h => !coSel || h.company === coSel), hCard);
+  .map(([co, n], k) => `<button aria-pressed="false" data-co="${esc(co)}"${k >= COMAX ? ' hidden' : ''}>${logoOf(co) ? img(logoOf(co), '') : ''}${esc(co)} <b>${n}</b></button>`).join('')
+  + (COS.size > COMAX ? `<button class="cosmore" data-more>كل الشركات <b>+${COS.size - COMAX}</b></button>` : '');
+const drawHires = () => paged($('#hgrid'), $('#hmore'), 12, HIRES.filter(h => !coSel || h.company === coSel), hCard);
 $('#cos').onclick = e => {
-  const b = e.target.closest('button'); if (!b) return; coSel = b.dataset.co;
+  const b = e.target.closest('button'); if (!b) return;
+  if ('more' in b.dataset) { b.remove(); $('#cos').querySelectorAll('[hidden]').forEach(x => x.hidden = false); return; }
+  coSel = b.dataset.co;
   $('#cos').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); drawHires();
 };
 drawHires();
@@ -413,7 +441,8 @@ fill('#fc', 'كل الكورسات', count(FB, f => f.course), cn);
 fill('#ft', 'كل الأنواع', count(FB, f => f.type), k => TYPES[k] || k);
 fill('#fy', 'كل السنين', new Map([...count(FB, f => f.date && f.date.slice(0, 4))].sort((a, b) => b[0].localeCompare(a[0]))), k => k);
 $('#sic').outerHTML = ic('search');
-const tagCount = [...count(FB, f => f.tags || [])].sort((a, b) => b[1] - a[1]);
+/* a theme only one person mentioned is not something "students keep talking about" */
+const tagCount = [...count(FB, f => f.tags || [])].filter(([, n]) => n > 1).sort((a, b) => b[1] - a[1]);
 if (tagCount.length) $('#themes').innerHTML = `<span>أكتر حاجة الطلاب بيتكلموا عنها:</span>` + tagCount.map(([t, n]) => `<button class="fchip" aria-pressed="false" data-tag="${esc(t)}"><bdi>${esc(TAGS[t] || t)}</bdi><span class="n">${n}</span></button>`).join('');
 const shots = () => FB.filter(f => f.shot);
 const fCard = f => {
@@ -423,7 +452,7 @@ const fCard = f => {
    ${f.stars ? stars(f.stars) : ''}${f.text ? `<p>${esc(f.text)}</p>` : ''}${shot}
    ${(f.tags || []).length ? `<div class="tags">${f.tags.map(t => `<span>${esc(TAGS[t] || t)}</span>`).join('')}</div>` : ''}
    <footer>${avatar({ name: f.name || 'طالب', img: f.photo })}<div><b>${esc(f.name || 'طالب في سينيور')}</b><small>${[f.role, cn(f.course), dlabel(f.date)].filter(Boolean).map(esc).join(' · ')}</small></div></footer>
-   ${verify(f.proof, f.source)}</article>`;
+   ${verify(f.proof, f.source, [f.name, f.role].filter(Boolean).join(' · '))}</article>`;
 };
 const match = f => (!F.course || f.course === F.course) && (!F.type || f.type === F.type) && (!F.year || (f.date || '').startsWith(F.year))
   && (!F.tag || (f.tags || []).includes(F.tag))
@@ -515,15 +544,17 @@ const plain = n => norm(n).replace(/^م\.?\s*/, '').replace(/^(مهندس|eng\.?
 const aboutT = t => FB.filter(f => f.instructor && plain(f.instructor) === plain(t.name) && f.text);
 const TR = D.trainers.filter(t => t.img || aboutT(t).length);
 $('#trs').innerHTML = TR.map(t => {
-  const about = aboutT(t), q = about[0];
+  /* a short review about the trainer, not the one that already opens the wall */
+  const about = aboutT(t), q = about.find(f => f !== FB[0] && f.type === 'instructor' && f.text.length <= 180) || about[0];
   return `<article class="tr">${t.img ? img(t.img, t.name) : avatar(t)}<div><b>${esc(t.name)}</b><div class="role">${esc(t.role)}</div>
     <div class="chips">${(t.tags || []).map(x => `<span class="chip" dir="ltr">${esc(x)}</span>`).join('')}</div>
     ${q ? `<blockquote>${esc(q.text.length > 180 ? q.text.slice(0, 180) + '…' : q.text)}<small>${esc(q.name || '')}${about.length > 1 ? ` · و${about.length - 1} رأي تاني` : ''}</small></blockquote>` : ''}
     </div></article>`;
 }).join('');
+if (TR.length === 1) $('#trh').textContent = `الطلاب بيقولوا إيه عن ${TR[0].name}`;
 if (!TR.length) $('#trainers').hidden = true;
 
-/* ---------- share your story (demo form) ---------- */
+/* ---------- share your story ---------- */
 $('#s-c').innerHTML = opt('', 'اختار') + D.courses.map(c => opt(c.id, c.title)).join('') + opt('other', 'كورس تاني');
 $('#sharefb').href = C.fb; $('#sharefb').innerHTML = ic('fb') + 'اكتب رأيك على فيسبوك';
 $('#sharewa').href = wa('السلام عليكم، دي تجربتي مع Senior Academy: '); $('#sharewa').innerHTML = ic('wa') + 'ابعته على واتساب';
