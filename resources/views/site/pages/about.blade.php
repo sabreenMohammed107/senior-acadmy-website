@@ -184,10 +184,9 @@
 .sa-st .shot img{max-width:100%;max-height:100%;object-fit:contain;display:block}
 .sa-st .ft{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;font-size:13px;color:#5c5c5c}
 .sa-st .ft b{color:#a50000;font-weight:800}
-.sa-st.draft:hover{transform:none;box-shadow:none}
-.sa-st .shot.dr{border:1.5px dashed #d9cfc9;background:repeating-linear-gradient(-45deg,#fbf9f6 0 12px,#f6f2ee 12px 24px);flex-direction:column;gap:8px;text-align:center;padding:16px;color:#6b6660}
-.sa-st .shot.dr b{font-size:13px;font-weight:900;color:#a50000;letter-spacing:.5px}
-.sa-st .shot.dr span{font-size:14px;font-weight:700;line-height:1.7}
+/* a graduate without a screenshot yet: a short card, nothing to open */
+.sa-st.plain{align-self:start}
+.sa-st.plain:hover{transform:none;box-shadow:none}
 .sa-st .was{margin:0 20px 2px;font-size:13px;color:#9a9a9a;text-align:right}
 .sa-st .was s{color:#9a9a9a}
 .sa-st .was em{font-style:normal;display:inline-block;margin-right:6px;padding:1px 8px;border-radius:99px;background:#121212;color:#fff;font-size:11px;font-weight:700}
@@ -454,12 +453,12 @@
  <div id="stories">
   <div class="sa-sts-h">
    <div><p class="sa-eb">قصص نجاح</p><h3>{{ $stories->count() }} خريج… من القاعة لأول شغل</h3></div>
-   <p>الكارت اللي فيه screenshot بيفتح الإثبات من LinkedIn كامل. والكارت المكتوب عليه "مسودة" اسمه في جدول التعيينات الرسمي، والـ screenshot بتاعه بيتجهّز.</p>
+   <p>الكارت اللي فيه screenshot بيفتح الإثبات من LinkedIn كامل. وباقي الأسماء من جدول التعيينات الرسمي عندنا.</p>
   </div>
   <div @class(['sa-sts', 'folded' => $stories->count() > 12]) id="sts">
 @foreach ($stories as $s)
 @php $tag = $s->proof ? 'a' : 'div'; @endphp
-   <{{ $tag }} @class(['sa-st', 'draft' => ! $s->proof]) @if ($s->proof) href="{{ media_url($s->proof) }}" target="_blank" rel="noopener" @endif>
+   <{{ $tag }} @class(['sa-st', 'plain' => ! $s->proof]) @if ($s->proof) href="{{ media_url($s->proof) }}" target="_blank" rel="noopener" @endif>
     <div class="hd">
      <span class="n" aria-hidden="true">{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
      <div class="who"><b>{{ $s->name ?: 'خريج من سينيور' }}</b><span dir="ltr">{{ $s->title }}</span></div>
@@ -472,7 +471,6 @@
     <div class="shot"><img src="{{ media_url($s->proof) }}" alt="إثبات: {{ $s->name }} · {{ $s->title }} في {{ $s->company }}" loading="lazy"></div>
     <div class="ft"><span>LinkedIn</span><b>شوف الإثبات ↗</b></div>
 @else
-    <div class="shot dr"><b>مسودة</b><span>الـ screenshot من LinkedIn بيتجهّز</span></div>
     <div class="ft"><span>من جدول التعيينات الرسمي · ديسمبر 2026</span></div>
 @endif
    </{{ $tag }}>
