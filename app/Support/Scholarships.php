@@ -19,7 +19,7 @@ class Scholarships
             'short' => 'DevOps',
             'icon' => 'infinity',
             'pitch' => 'من أول أمر في Linux لحد Pipeline كاملة بتبني وتنشر لوحدها. شغل عملي كل يوم في المعمل، ومشاريع حقيقية تحطها في الـ CV.',
-            'facts' => ['8 أسابيع', '320 ساعة', '15 مشروع عملي'],
+            'facts' => ['8 أسابيع', '320 ساعة', '15 مشروع عملي', '25 مكان: 50% بنات و 50% شباب'],
             'iso' => 'P8W',
             'tools' => ['linux.webp' => 'Linux', 'git.svg' => 'Git', 'docker.svg' => 'Docker', 'jenkins.svg' => 'Jenkins', 'gitlab.svg' => 'GitLab CI', 'ansible.svg' => 'Ansible', 'terraform.svg' => 'Terraform', 'openshift.svg' => 'Red Hat OpenShift', 'aws.svg' => 'AWS'],
             'weeks' => [
@@ -38,7 +38,7 @@ class Scholarships
             'short' => 'Flutter',
             'icon' => 'rocket',
             'pitch' => 'تبني تطبيق موبايل كامل بإيدك: الشاشات بـ Flutter، والسيرفر وقاعدة البيانات بـ Laravel، وتطلع بأكتر من 10 مشاريع على GitHub باسمك.',
-            'facts' => ['6 أسابيع', '240 ساعة', '25 مكان'],
+            'facts' => ['6 أسابيع', '240 ساعة', '25 مكان: 50% بنات و 50% شباب'],
             'iso' => 'P6W',
             'tools' => ['flutter.svg' => 'Flutter', 'dart.svg' => 'Dart', 'laravel.svg' => 'Laravel', 'mysql.svg' => 'MySQL', 'figma.svg' => 'Figma', 'androidstudio.svg' => 'Android Studio', 'git.svg' => 'Git', 'github.svg' => 'GitHub'],
             'weeks' => [
@@ -51,7 +51,7 @@ class Scholarships
             ],
             'need' => 'أساسيات برمجة بأي لغة (في اختبار قبل القبول)، ولابتوب يشغّل Android Studio، ويفضل رامات 16 جيجا.',
             'jobs' => 'Flutter Developer · Mobile App Developer · Junior Full Stack · Laravel Backend',
-            'who' => null,
+            'who' => 'م. أمير محمد',
         ],
         'sysadmin' => [
             'name' => 'System Administration & Cloud',
