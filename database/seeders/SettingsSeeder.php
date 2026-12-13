@@ -158,6 +158,17 @@ class SettingsSeeder extends Seeder
                 ['same_as', "https://www.facebook.com/seniorsteps.tech\nhttps://g.page/r/Cdb4hPKXaahIEBM", 'textarea', 'روابط تانية بتاعتنا لجوجل (sameAs): بروفايل Google Business وصفحات زيادة، لينك في كل سطر'],
             ],
 
+            'scholarships' => [
+                ['published', '0', 'boolean', 'الصفحة شغالة للزوار (لو مقفولة: الأدمن بس يقدر يفتحها، ومش بتظهر في القائمة ولا في الـ sitemap)'],
+                ['open_flutter', '1', 'boolean', 'التقديم مفتوح: Full Stack Flutter'],
+                ['open_devops', '0', 'boolean', 'التقديم مفتوح: DevOps (لو مقفول: تسجيل اهتمام للدفعة الجاية)'],
+                ['open_sysadmin', '0', 'boolean', 'التقديم مفتوح: System Administration & Cloud (لو مقفول: تسجيل اهتمام للدفعة الجاية)'],
+                ['notice', '', 'text', 'سطر تنبيه فوق الفورم (مثلًا: التقديم لحد يوم كذا). فاضي = مش بيظهر'],
+                ['admin_fee', '300', 'number', 'الرسوم الإدارية بالجنيه (مش بترجع)'],
+                ['deposit', '1000', 'number', 'تأمين الجدية بالجنيه (بيرجع في الآخر)'],
+                ['whatsapp', '+201038680905', 'text', 'رقم واتساب المنح (غير رقم الأكاديمية)'],
+            ],
+
             'footer' => [
                 ['description', 'أكاديمية متخصصة في DevOps و Cloud. بندرّب أفراد وفرق شركات بـ labs حقيقية ومدربين شغالين في المجال.', 'textarea', 'وصف الأكاديمية'],
                 ['academy_links', [

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Article;
 use App\Models\Course;
 use App\Models\Page;
+use App\Support\Scholarships;
 use App\Support\SiteCache;
 use Illuminate\Http\Response;
 
@@ -36,6 +37,10 @@ class SitemapController extends Controller
         $urls = [];
         foreach (self::PAGES as $key => $path) {
             $urls[] = $entry($path, $pages[$key] ?? null);
+
+            if ($key === 'home' && Scholarships::published()) {
+                $urls[] = $entry('/scholarships', null);
+            }
 
             if ($key === 'courses') {
                 // the main courses (featured 1, 2, 3) first, then the rest in the site's order

@@ -120,7 +120,7 @@ class SiteData
             'mark' => media_url(setting('general.mark')),
             'home' => url('/'),
             'login' => ['url' => url('/login'), 'label' => setting('general.login_label', 'دخول الطلاب')],
-            'nav' => setting('navigation.main', []),
+            'nav' => $this->nav(),
             'more' => setting('navigation.more', []),
             'fbLabel' => setting('contact.facebook_label'),
             'social' => array_values(array_filter($social, fn ($x) => filled($x['url']))),
@@ -142,6 +142,19 @@ class SiteData
                 'recorded' => (int) setting('schedule.recorded_discount', 20),
             ],
         ];
+    }
+
+    /** The main menu; the scholarships page joins it, after the courses, while it is switched on. */
+    protected function nav(): array
+    {
+        $nav = setting('navigation.main', []);
+        if (! Scholarships::published() || collect($nav)->contains('url', '/scholarships')) {
+            return $nav;
+        }
+        $at = collect($nav)->search(fn ($n) => ($n['url'] ?? '') === '/courses');
+        array_splice($nav, $at === false ? count($nav) : $at + 1, 0, [['url' => '/scholarships', 'label' => 'منح EFE', 'key' => 'scholarships']]);
+
+        return $nav;
     }
 
     /* ---------- window.PAGE: data a page's own script reads ---------- */

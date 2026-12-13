@@ -14,6 +14,7 @@ use App\Models\TimelineEvent;
 use App\Models\Trainer;
 use App\Support\ArticleBody;
 use App\Support\CourseText;
+use App\Support\Scholarships;
 use App\Support\Seo;
 use App\Support\SiteCache;
 use App\Support\SiteData;
@@ -155,6 +156,22 @@ class PageController extends Controller
     public function jobSeeker(): View
     {
         return $this->page('job-seeker', 'job-seeker', 'seeker', fn () => $this->data()->jobSeekerPage());
+    }
+
+    /** The scholarships run with EFE Egypt. Off (404) until the admin switches it on; an admin can preview it before that. */
+    public function scholarships(): View
+    {
+        $published = Scholarships::published();
+        abort_unless($published || auth()->user()?->is_admin, 404);
+
+        return $this->page('scholarships', 'scholarships', 'scholarships', null, ['seo' => [
+            'title' => 'منح EFE Egypt الممولة: Flutter و DevOps و System Admin | '.setting('general.site_name', 'Senior Academy'),
+            'description' => 'منح تدريب ممولة بالكامل من EFE Egypt مع Senior Academy في مدينة نصر: Full Stack Flutter و DevOps و System Administration & Cloud. شوف الشروط والرسوم وقدّم أونلاين.',
+            'image' => asset('assets/scholarships/og.jpg'),
+            'ogTitle' => 'صورة التخرج الجاية ناقصها حد. يمكن إنت؟',
+            'noindex' => ! $published,
+            'schema' => Scholarships::schema(),
+        ]]);
     }
 
     public function login(): View

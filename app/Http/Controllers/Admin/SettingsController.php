@@ -30,6 +30,7 @@ class SettingsController extends Controller
         'schedule' => 'جدول الدفعات',
         'about' => 'صفحة من نحن',
         'testimonials' => 'صفحة الآراء',
+        'scholarships' => 'منح EFE',
         'forms' => 'اختيارات الفورمز',
         'seo' => 'التتبع (Analytics)',
     ];

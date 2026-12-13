@@ -24,6 +24,7 @@ class GoogleAnalytics
         'lead_call' => 'طلب مكالمة',
         'lead_syllabus' => 'طلب المحتوى',
         'waitlist_submit' => 'قائمة الانتظار',
+        'scholarship_submit' => 'تقديم على منحة EFE',
         'whatsapp_click' => 'ضغط واتساب',
         'company_quote' => 'عرض سعر لشركة (واتساب)',
         'call_click' => 'ضغط اتصال',

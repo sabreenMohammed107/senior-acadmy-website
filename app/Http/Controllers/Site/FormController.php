@@ -8,11 +8,13 @@ use App\Models\FormSubmission;
 use App\Models\NewsletterSubscriber;
 use App\Models\VideoWatch;
 use App\Support\MetaConversions;
+use App\Support\Scholarships;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 /**
  * Saves what visitors send from the site's forms. The pages post here with fetch (see sendForm in app.js).
@@ -25,8 +27,17 @@ class FormController extends Controller
 
     private const CV = ['required', 'file', 'mimes:pdf,doc,docx', 'max:5120'];
 
+    /** The answers the scholarship form offers (the page draws them from here). */
+    public const SCHOLARSHIP = [
+        'city' => ['القاهرة', 'الجيزة', 'محافظة تانية'],
+        'military' => ['أديت الخدمة', 'إعفاء نهائي', 'مؤجل أو لسه مش محدد', 'لا ينطبق (للبنات)'],
+        'full_time' => ['أيوه، متفرغ', 'لأ، شغال أو بدرس'],
+        'laptop' => ['أيوه', 'لأ'],
+        'level' => ['لسه ببدأ', 'ذاكرت الأساسيات', 'عملت مشاريع بنفسي'],
+    ];
+
     /** The forms that are a lead for a course: each one is a "Lead" event for Meta (the pixel sends the same one). */
-    public const LEAD_TYPES = ['enrollment', 'syllabus', 'call', 'waitlist'];
+    public const LEAD_TYPES = ['enrollment', 'syllabus', 'call', 'waitlist', 'scholarship'];
 
     public function store(Request $request, string $type): JsonResponse
     {
@@ -48,6 +59,10 @@ class FormController extends Controller
         }
         if ($request->input('course') === 'other') {
             $data['course_other'] = 'كورس تاني';
+        }
+
+        if ($type === 'scholarship') {
+            $data = ['intent' => Scholarships::isOpen($data['track']) ? 'تقديم' : 'مهتم بالدفعة الجاية', 'track' => Scholarships::TRACKS[$data['track']]['name']] + $data;
         }
 
         if ($source = $this->source($request->input('source'))) {
@@ -75,7 +90,7 @@ class FormController extends Controller
             ], [
                 'content_category' => $type,
                 'content_ids' => $course ? [$course->slug] : [],
-                'content_name' => $course?->title,
+                'content_name' => $course?->title ?? $data['track'] ?? null,
             ]);
         }
 
@@ -191,6 +206,19 @@ class FormController extends Controller
                 'interests' => ['nullable', 'array'], 'interests.*' => ['string', 'max:120'],
                 'message' => ['nullable', 'string', 'max:2000'],
             ],
+            // /scholarships: the conditions EFE Egypt asks about; nobody is refused here, the team screens the requests.
+            'scholarship' => [
+                'track' => ['required', 'in:'.implode(',', array_keys(Scholarships::TRACKS))],
+                'name' => self::NAME, 'phone' => self::PHONE,
+                'email' => ['required', 'email', 'max:190'],
+                'age' => ['required', 'integer', 'between:16,60'],
+                'faculty' => ['required', 'string', 'max:160'],
+                'grad_year' => ['required', 'integer', 'between:1990,'.(now()->year + 5)],
+                ...array_map(fn (array $options) => ['required', Rule::in($options)], self::SCHOLARSHIP),
+                'link' => ['nullable', 'url:http,https', 'max:255'],
+                'why' => ['nullable', 'string', 'max:1500'],
+                'consent' => ['accepted'],
+            ],
         };
     }
 
@@ -226,6 +254,8 @@ class FormController extends Controller
             'old_name' => 'الاسم اللي سجلت بيه', 'old_phone' => 'الموبايل اللي سجلت بيه',
             'study' => 'الدراسة الحالية', 'current_job' => 'الوظيفة الحالية', 'experience' => 'المعرفة السابقة بالمجال',
             'interests' => 'الكورسات', 'message' => 'الملاحظات',
+            'track' => 'المنحة', 'age' => 'السن', 'faculty' => 'الكلية والتخصص', 'grad_year' => 'سنة التخرج', 'city' => 'محل السكن',
+            'military' => 'الموقف من التجنيد', 'full_time' => 'التفرغ', 'laptop' => 'اللابتوب', 'level' => 'المستوى', 'why' => 'ليه المنحة دي',
         ];
     }
 }

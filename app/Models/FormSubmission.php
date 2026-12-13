@@ -18,6 +18,7 @@ class FormSubmission extends Model
         'job_seeker' => ['CV باحث عن شغل', 'briefcase'],
         'testimonial' => ['رأي طالب', 'trophy'],
         'waitlist' => ['مستني ميعاد جديد', 'calendar'],
+        'scholarship' => ['طلب منحة EFE', 'academic'],
     ];
 
     public const STATUSES = [
@@ -28,6 +29,9 @@ class FormSubmission extends Model
 
     /** Labels of the extra answers kept in "data", in display order. */
     public const FIELDS = [
+        'track' => 'المنحة',
+        'intent' => 'نوع الطلب',
+        'age' => 'السن',
         'mode' => 'طريقة الاشتراك',
         'cohort' => 'الدفعة',
         'returning' => 'طالب قديم (خصم)',
@@ -54,10 +58,17 @@ class FormSubmission extends Model
         'text' => 'الرأي',
         'about' => 'عن نفسه',
         'study' => 'الدراسة الحالية',
+        'faculty' => 'الكلية والتخصص',
+        'grad_year' => 'سنة التخرج',
+        'military' => 'الموقف من التجنيد',
+        'full_time' => 'متفرغ طول المنحة',
+        'laptop' => 'عنده لابتوب مناسب',
+        'level' => 'مستواه في المجال',
         'current_job' => 'الوظيفة الحالية',
         'experience' => 'المعرفة السابقة بالمجال',
         'interests' => 'مهتم بكورسات',
         'message' => 'ملاحظات',
+        'why' => 'ليه المنحة دي',
         'source' => 'جاي منين',
     ];
 

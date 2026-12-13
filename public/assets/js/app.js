@@ -342,7 +342,7 @@ function track(name, params = {}) {
   if (typeof window.fbq === 'function') window.fbq('trackCustom', name, p);
 }
 /* Meta standard events (the pixel is on the page only when the admin set its ID). id = the event_id the server sends too. */
-const LEAD_FORMS = ['enrollment', 'syllabus', 'call', 'waitlist'];
+const LEAD_FORMS = ['enrollment', 'syllabus', 'call', 'waitlist', 'scholarship'];
 const eventId = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 12));
 function meta(name, params = {}, id) {
   if (typeof window.fbq !== 'function') return;

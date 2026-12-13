@@ -17,6 +17,7 @@ Route::controller(PageController::class)->name('site.')->group(function () {
     Route::get('jobs', 'jobs')->name('jobs');
     Route::get('instructor', 'instructor')->name('instructor');
     Route::get('job-seeker', 'jobSeeker')->name('job-seeker');
+    Route::get('scholarships', 'scholarships')->name('scholarships');
     Route::get('login', 'login')->name('login');
     Route::get('privacy-policy', 'privacy')->name('privacy');
     Route::get('terms', 'terms')->name('terms');

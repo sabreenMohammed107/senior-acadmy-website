@@ -1,0 +1,161 @@
+<?php
+
+namespace App\Support;
+
+/**
+ * The scholarships run with EFE Egypt (/scholarships): the tracks, the questions and the settings of the page.
+ * The texts of the page are in its view; what changes between cohorts (is the page on, which track takes
+ * applications, the fees, the WhatsApp number) is edited under الإعدادات ← منح EFE.
+ */
+class Scholarships
+{
+    /** track key => what the page, the form and the inbox show. "open" is the admin setting scholarships.open_{key}. */
+    public const TRACKS = [
+        'flutter' => [
+            'name' => 'Full Stack Flutter Mobile Applications',
+            'short' => 'Flutter',
+            'icon' => 'rocket',
+            'pitch' => 'تبني تطبيق موبايل كامل بإيدك: الشاشات بـ Flutter، والسيرفر وقاعدة البيانات بـ Laravel، وتطلع بأكتر من 10 مشاريع على GitHub باسمك.',
+            'facts' => ['6 أسابيع', '240 ساعة', '25 مكان'],
+            'iso' => 'P6W',
+            'weeks' => [
+                ['الأسبوع 1', 'Dart و Git: أساس اللغة والشغل في فريق'],
+                ['الأسبوع 2', 'واجهات Flutter: من تصميم Figma لتطبيق شغال'],
+                ['الأسبوع 3', 'قواعد البيانات و Laravel'],
+                ['الأسبوع 4', 'REST APIs: حماية وتوثيق ونشر على سيرفر'],
+                ['الأسبوع 5', 'الربط: Bloc و Dio والإشعارات والخرائط، لحد Google Play'],
+                ['الأسبوع 6', 'مشاريع كاملة ومشروع التخرج مع فريقك'],
+            ],
+            'need' => 'أساسيات برمجة بأي لغة (في اختبار قبل القبول)، ولابتوب يشغّل Android Studio، ويفضل رامات 16 جيجا.',
+            'jobs' => 'Flutter Developer · Mobile App Developer · Junior Full Stack · Laravel Backend',
+            'who' => null,
+        ],
+        'devops' => [
+            'name' => 'DevOps Engineer',
+            'short' => 'DevOps',
+            'icon' => 'infinity',
+            'pitch' => 'من Linux لحد Pipeline كاملة بتبني وتنشر لوحدها. 15 مشروع عملي ومعمل مفتوح كل يوم.',
+            'facts' => ['8 أسابيع', '320 ساعة'],
+            'iso' => 'P8W',
+            'weeks' => [
+                ['أسبوعين', 'Linux و Git و Docker و Jenkins و GitLab CI و Ansible و Terraform'],
+                ['أسبوع', 'OpenShift (محتوى DO180 و DO280)'],
+                ['أسبوع', 'AWS: محتوى Cloud Practitioner و Solutions Architect'],
+                ['أسبوعين', 'ورشة المشاريع: 15 مشروع'],
+                ['أسبوعين', 'مهارات شخصية و CV وإنترفيوهات'],
+            ],
+            'need' => 'معرفة كويسة بـ Linux وأساسيات برمجة، ويفضل Python.',
+            'jobs' => 'DevOps Engineer · SRE · Cloud Engineer · Infrastructure Engineer',
+            'who' => 'م. جمال محمد و م. عبد الرحمن أحمد',
+        ],
+        'sysadmin' => [
+            'name' => 'System Administration & Cloud',
+            'short' => 'SysAdmin & Cloud',
+            'icon' => 'layers',
+            'pitch' => 'السيرفرات والشبكات اللي كل شركة محتاجة حد يشغّلها. من Active Directory لحد Azure.',
+            'facts' => ['7 أسابيع', '280 ساعة'],
+            'iso' => 'P7W',
+            'weeks' => [
+                ['أسبوع', 'الشبكات (Network+) والـ Virtualization'],
+                ['أسبوع', 'Red Hat Linux'],
+                ['أسبوعين', 'Windows Server و Active Directory'],
+                ['أسبوع', 'Microsoft Azure (محتوى AZ-104)'],
+                ['أسبوعين', 'مهارات شخصية و CV وإنترفيوهات'],
+            ],
+            'need' => 'أساسيات كمبيوتر وشبكات، واستعداد تتعلم من الأول.',
+            'jobs' => 'System Administrator · IT Support · Cloud Administrator · Infrastructure Engineer',
+            'who' => 'م. عزت علي، ومعاه م. عمر حسن',
+        ],
+    ];
+
+    /** The page is off until it is switched on in the settings; a signed-in admin can always open it. */
+    public static function published(): bool
+    {
+        return (bool) setting('scholarships.published', false);
+    }
+
+    public static function isOpen(string $track): bool
+    {
+        return isset(self::TRACKS[$track]) && (bool) setting('scholarships.open_'.$track, false);
+    }
+
+    public static function adminFee(): int
+    {
+        return (int) setting('scholarships.admin_fee', 300);
+    }
+
+    public static function deposit(): int
+    {
+        return (int) setting('scholarships.deposit', 1000);
+    }
+
+    /** The scholarships have their own WhatsApp number, not the academy's. */
+    public static function whatsapp(?string $track = null): string
+    {
+        $about = $track ? 'منحة '.self::TRACKS[$track]['name'] : 'المنح المتاحة';
+        $text = "السلام عليكم، وصلت لكم من صفحة منح EFE على موقع Senior Academy. ممكن تفاصيل {$about} وخطوات التقديم؟";
+
+        return 'https://wa.me/'.self::whatsappNumber().'?text='.rawurlencode($text);
+    }
+
+    public static function whatsappNumber(): string
+    {
+        return preg_replace('/\D+/', '', (string) setting('scholarships.whatsapp', '+201038680905'));
+    }
+
+    /** @return list<array{0: string, 1: string}> question => answer, on the page and in its FAQPage data */
+    public static function faq(): array
+    {
+        $fee = number_format(self::adminFee());
+        $deposit = number_format(self::deposit());
+
+        return [
+            ['المنحة مجانية فعلًا؟', "تكلفة التدريب نفسها ممولة بالكامل، ومش بتدفع فيها حاجة. اللي بتدفعه {$fee} جنيه رسوم إدارية مش بترجع، و{$deposit} جنيه تأمين جدية بيرجعلك في آخر المنحة لو التزمت بالحضور والشروط لحد النهاية."],
+            ['لازم أكون خريج حاسبات أو هندسة؟', 'المنحة لخريجي الحاسبات والهندسة والاتصالات أو أي تخصص تقني مكافئ. لو تخصصك قريب ومش متأكد، ابعتلنا على واتساب قبل ما تقدّم.'],
+            ['ينفع أقدّم وأنا شغال؟', 'لأ. المنحة محتاجة تفرغ كامل: من الأحد للخميس، حوالي 8 ساعات في اليوم، والحضور لازم ما يقلّش عن 90%.'],
+            ['التدريب أونلاين؟', 'لأ، حضور في القاعة في مدينة نصر. علشان كده التقديم لسكان القاهرة والجيزة.'],
+            ['هتوظفوني بعد المنحة؟', 'محدش يقدر يضمنلك وظيفة، وإحنا مش هنقولك كده. اللي بنعمله إننا بنجهزك بمشاريع و CV وإنترفيوهات تجريبية، ونقربك من الشركات. الباقي مجهودك.'],
+            ['قدّمت، إيه اللي هيحصل بعد كده؟', 'بنراجع طلبك الأول. لو مناسب بنكلمك على الموبايل أو واتساب علشان اختبار تقني حوالي نص ساعة، ومقابلة تقنية ومقابلة إنجليزي، وبعدها النتيجة.'],
+            ['ينفع أقدّم على أكتر من منحة؟', 'قدّم على المنحة الأقرب ليك بس. في المقابلة، لو شفنا إن مسار تاني مناسب ليك أكتر هنقولك.'],
+        ];
+    }
+
+    /** @return array<string, array<string, mixed>> the page's JSON-LD */
+    public static function schema(): array
+    {
+        $url = url('/scholarships');
+        $programs = [];
+        foreach (self::TRACKS as $key => $t) {
+            $programs['program-'.$key.'-ld'] = [
+                '@context' => 'https://schema.org',
+                '@type' => 'EducationalOccupationalProgram',
+                'name' => 'منحة '.$t['name'],
+                'description' => $t['pitch'],
+                'url' => $url.'#'.$key,
+                'timeToComplete' => $t['iso'],
+                'educationalProgramMode' => 'full-time',
+                'programPrerequisites' => $t['need'],
+                'provider' => ['@type' => 'EducationalOrganization', '@id' => url('/').'#org', 'name' => Seo::siteName(), 'url' => url('/')],
+                'funder' => ['@type' => 'Organization', 'name' => 'EFE Egypt', 'alternateName' => 'Education For Employment - Egypt'],
+            ];
+        }
+
+        return $programs + [
+            'faqLd' => [
+                '@context' => 'https://schema.org',
+                '@type' => 'FAQPage',
+                'mainEntity' => array_map(fn (array $q) => [
+                    '@type' => 'Question', 'name' => $q[0], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $q[1]],
+                ], self::faq()),
+            ],
+            'crumbsLd' => [
+                '@context' => 'https://schema.org',
+                '@type' => 'BreadcrumbList',
+                'itemListElement' => [
+                    ['@type' => 'ListItem', 'position' => 1, 'name' => 'الرئيسية', 'item' => url('/')],
+                    ['@type' => 'ListItem', 'position' => 2, 'name' => 'منح EFE Egypt', 'item' => $url],
+                ],
+            ],
+        ];
+    }
+}
