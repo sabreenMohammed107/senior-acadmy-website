@@ -6,7 +6,7 @@ icon: cloud
 title: أبدأ DevOps ولا AWS؟ الفرق بينهم وتختار على أساس إيه
 seo_title: أبدأ DevOps ولا AWS؟ الفرق وتختار إزاي
 excerpt: الفرق بين مسار DevOps ومسار AWS Cloud بالعربي: كل واحد بيتعلم إيه، وبيشتغل إيه، وتبدأ بأنهي على حسب خلفيتك وهدفك.
-published_at: 2026-12-13
+published_at: 2026-10-25
 ---
 **لو مش عارف تختار، ابدأ DevOps**، لأنه بيعدّيك على الصورة كلها من Linux لحد الـ Cloud، وبعدها تعرف تتخصص في إيه. ابدأ AWS الأول لو معاك أساس Linux وشبكات كويس، وهدفك وظيفة Cloud Engineer أو شهادة AWS Solutions Architect.
 

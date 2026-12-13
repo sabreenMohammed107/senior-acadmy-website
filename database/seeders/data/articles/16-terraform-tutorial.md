@@ -6,7 +6,7 @@ icon: layers
 title: شرح Terraform بالعربي: ابني أول سيرفر على AWS بالكود
 seo_title: شرح Terraform بالعربي للمبتدئين على AWS
 excerpt: يعني إيه Infrastructure as Code، وإزاي تكتب providers و resources و variables و outputs، وتستخدم plan و apply بأمان، وتنظّم مشروعك.
-published_at: 2026-12-13
+published_at: 2026-05-14
 ---
 لو عملت سيرفر من الـ AWS Console بعشرين ضغطة، هتعرف تعمل واحد زيه بالظبط بعد شهر؟ Terraform بيخليك تكتب البنية كلها في ملفات، وتراجعها في Git، وتعيد إنشاءها بنفس الشكل كل مرة. ده معنى **Infrastructure as Code**.
 

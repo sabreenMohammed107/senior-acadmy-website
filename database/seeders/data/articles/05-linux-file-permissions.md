@@ -6,7 +6,7 @@ icon: lock
 title: شرح صلاحيات الملفات في Linux: chmod و chown من غير تخمين
 seo_title: شرح chmod و chown وصلاحيات Linux بالعربي
 excerpt: افهم rwx والأرقام 755 و644 و600، وإزاي تحل Permission denied من غير chmod 777، مع أمثلة على SSH و Nginx و Docker.
-published_at: 2026-12-13
+published_at: 2025-12-10
 ---
 رسالة `Permission denied` هتقابلك من أول يوم. الحل السريع المنتشر هو `chmod 777`، وده بيفتح الملف لكل الناس على السيرفر. بعد الدرس ده هتعرف تحلها صح في أقل من دقيقة.
 

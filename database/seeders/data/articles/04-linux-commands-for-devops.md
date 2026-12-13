@@ -6,7 +6,7 @@ icon: terminal
 title: أوامر Linux الأساسية لمهندس DevOps بأمثلة عملية
 seo_title: أهم أوامر Linux لمهندس DevOps بالأمثلة
 excerpt: أوامر Linux اللي هتستخدمها كل يوم على السيرفر: الملفات، البحث، اللوجز، العمليات، الشبكة والـ services، مع تمرين تشخيص كامل.
-published_at: 2026-12-13
+published_at: 2026-11-11
 ---
 كل أداة في DevOps تقريبًا شغالة على Linux. الـ container عبارة عن process على Linux، والـ Kubernetes node سيرفر Linux. عشان كده الدرس ده هو أول خطوة، ومش محتاج تحفظه: افتح terminal وجرّب كل أمر.
 

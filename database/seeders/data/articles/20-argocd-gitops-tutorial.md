@@ -6,7 +6,7 @@ icon: branch
 title: شرح GitOps و ArgoCD بالعربي: خلي Git يدير الـ Kubernetes بتاعك
 seo_title: شرح GitOps و ArgoCD بالعربي عملي
 excerpt: يعني إيه GitOps، وإزاي تسطّب ArgoCD وتنشر أول Application، وتفهم sync و drift و self-heal، وتعمل rollback بـ git revert.
-published_at: 2026-12-13
+published_at: 2026-03-10
 ---
 مين غيّر عدد النسخ في production امبارح؟ لو الإجابة "مش عارفين"، إنت محتاج GitOps. الفكرة إن Git هو المصدر الوحيد للحقيقة، وفيه أداة جوه الـ cluster بتخلي الواقع زي اللي مكتوب.
 

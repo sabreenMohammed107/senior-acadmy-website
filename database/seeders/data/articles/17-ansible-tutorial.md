@@ -6,7 +6,7 @@ icon: layers
 title: شرح Ansible بالعربي: ظبّط 50 سيرفر بـ playbook واحد
 seo_title: شرح Ansible بالعربي للمبتدئين مع playbook
 excerpt: درس Ansible عملي: الـ inventory والـ modules والـ playbook والـ handlers والـ roles و Vault، مع مثال كامل لتجهيز سيرفرات Nginx.
-published_at: 2026-12-13
+published_at: 2026-07-21
 ---
 عندك سيرفر واحد؟ ادخل بـ SSH وظبّطه. عندك 50؟ هتنسى واحد، وهتكتب أمر غلط في التاني. Ansible بيخليك توصف الشكل المطلوب مرة، وينفذه على الكل بنفس الطريقة.
 

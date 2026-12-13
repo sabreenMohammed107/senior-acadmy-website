@@ -1,4 +1,8 @@
-"""What each blog image shows (see build.py), by the article's slug."""
+"""What each blog image shows (see build.py), by the article's slug. The covers that only need a terminal are in covers.json."""
+import html
+import json
+import pathlib
+import re
 
 
 def E(t):
@@ -181,6 +185,24 @@ COVERS = {
     'sre-slo': dict(tag='SRE', h1=f'<em>{E("SLO")}</em><br>بلغة بسيطة', icons=['prometheus', 'grafana'], vis=BUDGET),
     'github-actions-oidc': dict(tag='CI/CD', h1=f'استخدم <em>{E("OIDC")}</em><br>بدل {E("AWS keys")}', icons=['githubactions', 'aws-iam'], vis=OIDC),
 }
+
+
+def _line(t):
+    """One line of a covers.json terminal: ! red, + green, ~ grey, $ a prompt."""
+    css = {'!': 'r', '+': 'g', '~': 'm'}.get(t[:1])
+    if css:
+        return f'<span class="{css}">{html.escape(t[1:])}</span>'
+    return P + html.escape(t[2:]) if t.startswith('$ ') else html.escape(t)
+
+
+def _h1(t):
+    """"{x}" is the red part, " / " starts a new line, and English runs keep their own direction."""
+    t = re.sub(r"[A-Za-z0-9][A-Za-z0-9 .·&/+_'()-]*[A-Za-z0-9)]|[A-Za-z0-9]", lambda m: E(html.escape(m[0])), t.replace(' / ', '\n'))
+    return t.replace('\n', '<br>').replace('{', '<em>').replace('}', '</em>')
+
+
+for _slug, _c in json.loads((pathlib.Path(__file__).parent / 'covers.json').read_text(encoding='utf8')).items():
+    COVERS[_slug] = dict(tag=_c['tag'], h1=_h1(_c['h1']), icons=_c['icons'], vis=term(html.escape(_c['term'][0]), *map(_line, _c['term'][1:])))
 
 DIAGRAMS = {
     'what-is-devops': dict(h='دورة حياة DevOps', steps=[

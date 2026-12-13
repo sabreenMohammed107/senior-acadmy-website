@@ -6,7 +6,7 @@ icon: container
 title: درس Docker Compose: شغّل تطبيق وداتابيز و Redis بأمر واحد
 seo_title: شرح Docker Compose بالعربي بمثال كامل
 excerpt: ملف compose.yaml كامل ومشروح سطر بسطر: services و networks و volumes و healthcheck وملف env، مع حل أشهر المشاكل.
-published_at: 2026-12-13
+published_at: 2026-01-16
 ---
 لو تطبيقك محتاج داتابيز و cache، هتلاقي نفسك بتكتب تلات أوامر `docker run` طويلة وتنساهم. Docker Compose بيحط كل ده في ملف واحد، والفريق كله يشغّل نفس البيئة بأمر واحد.
 

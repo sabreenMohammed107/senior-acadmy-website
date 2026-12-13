@@ -6,7 +6,7 @@ icon: pipeline
 title: درس Jenkins Pipeline: اكتب Jenkinsfile كامل من build لحد deploy
 seo_title: شرح Jenkins Pipeline و Jenkinsfile بالعربي
 excerpt: Jenkinsfile عملي فيه build واختبارات و Docker و credentials وموافقة قبل production، مع شرح الـ agents وأشهر المشاكل وحلها.
-published_at: 2026-12-13
+published_at: 2026-06-20
 ---
 Jenkins من أقدم أدوات الـ CI/CD ولسه موجود في شركات كتير، خصوصًا اللي بتشغّل كل حاجة على سيرفراتها. في الدرس ده هتكتب pipeline كامل كملف جوه الـ repo.
 

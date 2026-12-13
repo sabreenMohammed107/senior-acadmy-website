@@ -6,7 +6,7 @@ icon: branch
 title: شرح Git و GitHub بالعربي: من أول commit لحد الـ pull request
 seo_title: شرح Git و GitHub بالعربي للمبتدئين
 excerpt: درس Git عملي: الـ commit والـ branch والـ merge والـ pull request، حل الـ conflict، وإزاي ترجع في غلطة من غير ما تضيّع شغلك.
-published_at: 2026-12-13
+published_at: 2026-02-22
 ---
 Git بيحفظ تاريخ مشروعك: مين غيّر إيه، وإمتى، وليه. وفي DevOps دوره أكبر، لأن كل pipeline وكل بنية تحتية بتبدأ من commit.
 

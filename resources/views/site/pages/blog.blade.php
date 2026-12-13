@@ -67,6 +67,7 @@
      @include('site.partials.article-card', ['a' => $a, 'eager' => $loop->index < 2])
     @endforeach
    </div>
+   <button class="btn btn-ghost" id="am" type="button" style="display:flex;margin:26px auto 0" hidden></button>
   </div>
   <aside class="sticky" id="side1"></aside>
  </div></section>
@@ -94,13 +95,25 @@ const { ic, esc, infinity, modal } = UI; const D = SD; const $ = s => document.q
 const old = location.hash.slice(1);
 if (old && [...document.querySelectorAll('.acard')].some(c => c.pathname === '/blog/' + old)) location.replace('/blog/' + old);
 const cards = [...document.querySelectorAll('#ag .acard')];
-const tags = ['الكل', ...new Set(cards.map(c => c.dataset.tag))];
-$('#af').innerHTML = tags.map((t, i) => `<button class="fchip" type="button" aria-pressed="${i === 0}">${esc(t)}</button>`).join('');
+const count = t => cards.filter(c => !t || c.dataset.tag === t).length;
+const tags = [...new Set(cards.map(c => c.dataset.tag))].sort((a, b) => count(b) - count(a));
+/* every card is in the page (search engines follow them all); only the first ones show until "more" is pressed */
+const STEP = 12; let tag = '', shown = STEP;
+$('#af').innerHTML = ['', ...tags].map(t => `<button class="fchip" type="button" data-k="${esc(t)}" aria-pressed="${t === ''}">${esc(t || 'الكل')} <small>(${count(t)})</small></button>`).join('');
+const renderCards = () => {
+  let n = 0;
+  cards.forEach(c => { const on = !tag || c.dataset.tag === tag; c.hidden = !on || ++n > shown; });
+  $('#am').style.display = n > shown ? 'flex' : 'none';
+  $('#am').textContent = `عرض مقالات أكتر (${n - shown})`;
+};
 $('#af').onclick = e => {
   const b = e.target.closest('.fchip'); if (!b) return;
   $('#af').querySelectorAll('.fchip').forEach(x => x.setAttribute('aria-pressed', x === b));
-  cards.forEach(c => c.hidden = !(b.textContent === 'الكل' || c.dataset.tag === b.textContent));
+  tag = b.dataset.k; shown = STEP; renderCards();
 };
+$('#am').hidden = false;
+$('#am').onclick = () => { const next = shown; shown += STEP; renderCards(); cards.filter(c => !c.hidden)[next]?.focus({ preventScroll: true }); };
+renderCards();
 
 /* left panel: Senior courses promo video (same box as /jobs; video link in data.js → promoVideo) */
 $('#side1').innerHTML = UI.coursesBox(); UI.wirePlayer($('#side1'));
