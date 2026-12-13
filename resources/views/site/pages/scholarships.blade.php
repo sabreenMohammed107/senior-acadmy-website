@@ -147,7 +147,7 @@
   <figure class="sc-ph w5">{{ $pic('team-2026', 'متدربين DevOps بيشتغلوا مع بعض، 2026') }}<figcaption><b>شغل جماعي في المعمل</b></figcaption></figure>
   <figure class="sc-ph w7">{{ $pic('project-team-2026', 'فريق بيعرض مشروع التخرج في منحة System Administration 2026') }}<figcaption><b>فريق بيعرض مشروع التخرج</b></figcaption></figure>
   <figure class="sc-ph w7">{{ $pic('group-devops-2026', 'متدربين DevOps مع م. جمال محمد، 2026') }}<figcaption><b>متدربين DevOps مع م. جمال محمد</b></figcaption></figure>
-  <figure class="sc-ph w5">{{ $pic('group-sysadmin-2026', 'مجموعة من متدربي منحة System Administration 2026') }}<figcaption><b>متدربين System Administration</b></figcaption></figure>
+  <figure class="sc-ph w5">{{ $pic('group-sysadmin-2026', 'متدربين System Administration مع م. عبد الرحمن أحمد، 2026') }}<figcaption><b>متدربين System Administration مع م. عبد الرحمن أحمد</b></figcaption></figure>
  </div>
 </div></section>
 
