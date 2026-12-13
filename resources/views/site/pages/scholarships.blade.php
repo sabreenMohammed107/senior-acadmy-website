@@ -6,9 +6,9 @@
     use App\Http\Controllers\Site\FormController;
     use App\Support\Scholarships;
 
-    $tracks = Scholarships::TRACKS;
+    $tracks = Scholarships::listed();
     $open = array_values(array_filter(array_keys($tracks), fn ($k) => Scholarships::isOpen($k)));
-    $first = $open[0] ?? array_key_first($tracks);
+    $first = array_key_first($tracks);
     $options = FormController::SCHOLARSHIP;
     $fee = number_format(Scholarships::adminFee());
     $deposit = number_format(Scholarships::deposit());
@@ -69,7 +69,7 @@
   <img class="efe efe-c" src="{{ $a('efe-logo.png') }}" width="452" height="210" alt="EFE Egypt, Education For Employment"><img class="efe efe-w" src="{{ $a('efe-logo-white.png') }}" width="452" height="210" alt="EFE Egypt, Education For Employment">
  </div>
  <div class="sc-top">
-  <h1><small>منح تدريب ممولة بالكامل مع EFE Egypt</small>صورة التخرج الجاية ناقصها حد. يمكن إنت؟</h1>
+  <h1><small>منح {{ Scholarships::names() }} ممولة بالكامل مع EFE Egypt</small>صورة التخرج الجاية ناقصها حد. يمكن إنت؟</h1>
   <div>
    <p class="sc-lead">أسابيع تدريب كاملة جوه القاعة، ومشاريع بإيدك، وشهادة ترفعها قدام الكل. التدريب ممول، والالتزام عليك.</p>
    <div class="sc-cta"><a class="btn btn-red" href="#apply">قدّم على المنحة</a><a class="btn wa-btn" href="{{ $wa }}" target="_blank" rel="noopener" data-label="منح: الهيرو"><span data-ic="wa"></span>اسألنا على واتساب</a></div>
@@ -82,6 +82,59 @@
  </div>
 </div></section>
 
+<div id="tracks">
+@foreach ($tracks as $key => $t)
+@php($on = in_array($key, $open, true))
+<section class="band sc-t{{ $loop->first ? ' ink' : ($loop->even ? ' alt' : '') }}" id="{{ $key }}"><div class="wrap">
+ <div class="sc-t-top">
+  <div class="tx">
+   <span class="sc-st{{ $on ? ' go' : '' }}">{{ $on ? 'التقديم مفتوح دلوقتي' : 'سجّل اهتمامك بالدفعة الجاية' }}</span>
+   <h2><bdi>{{ $t['name'] }}</bdi></h2>
+   <div class="sc-facts">@foreach ($t['facts'] as $f)<span>{{ $f }}</span>@endforeach</div>
+   <p class="sc-lead">{{ $t['pitch'] }}</p>
+   <div class="sc-cta"><a class="btn btn-red" href="#apply" data-pick="{{ $key }}">{{ $on ? 'قدّم على منحة '.$t['short'] : 'سجّل اهتمامك' }}</a><a class="btn btn-ghost" href="{{ Scholarships::whatsapp($key) }}" target="_blank" rel="noopener" data-label="منحة: {{ $t['short'] }}"><span data-ic="wa"></span>اسأل عنها</a></div>
+  </div>
+  @if ($key === 'devops')
+  <div class="sc-duo">{{ $pic('devops-lab-2026', 'دفعة منحة DevOps 2026 في المعمل، كل متدرب على جهازه') }}{{ $pic('devops-mentor-2026', 'المنتور بيتابع متدرب في منحة DevOps على جهازه، 2026', '(max-width:760px) 40vw, 260px') }}</div>
+  @elseif ($key === 'flutter')
+  <div class="sc-app" role="img" aria-label="رسم توضيحي: كود Flutter وجنبه شاشة التطبيق اللي بيطلع منه">
+   <pre dir="ltr" aria-hidden="true"><i>class</i> <b>OrdersScreen</b> <i>extends</i> StatelessWidget {
+  <i>Widget</i> build(context) {
+    <i>return</i> <b>Scaffold</b>(
+      appBar: <b>AppBar</b>(
+        title: <b>Text</b>(<u>'طلباتي'</u>),
+      ),
+      body: <b>OrdersList</b>(),
+      floatingActionButton:
+        <b>NewOrderButton</b>(),
+    );
+  }
+}</pre>
+   <div class="ph" aria-hidden="true"><div class="bar"><span>9:41</span></div><div class="ttl">طلباتي</div>
+    <ul><li><i></i><span><b>طلب 1042</b><small>في الطريق إليك</small></span></li><li><i></i><span><b>طلب 1041</b><small>بيتجهز دلوقتي</small></span></li><li><i></i><span><b>طلب 1038</b><small>اتسلّم</small></span></li><li><i></i><span><b>طلب 1035</b><small>اتسلّم</small></span></li></ul><span class="fab">+</span></div>
+  </div>
+  @else
+  <div class="sc-duo one">{{ $pic('project-2026', 'متدربة في منحة System Administration بتعرض مشروع التخرج، 2026') }}</div>
+  @endif
+ </div>
+ @if ($t['tools'])
+ <div class="sc-tools"><h3>الأدوات اللي هتشتغل بيها</h3>
+  <ul style="--n:{{ count($t['tools']) }};--mn:{{ count($t['tools']) % 4 ? 3 : 4 }}">@foreach ($t['tools'] as $logo => $tool)<li><span><img src="{{ $a('logos/'.$logo) }}" alt="" width="64" height="64" loading="lazy"></span><b>{{ $tool }}</b></li>@endforeach</ul></div>
+ @endif
+ <div class="sc-plan">
+  <div><h3>هتتعلم إيه بالترتيب</h3><ol class="sc-weeks">@foreach ($t['weeks'] as [$w, $d])<li><b>{{ $w }}</b><span>{{ $d }}</span></li>@endforeach</ol></div>
+  <dl class="sc-dl">
+   <div><dt>الوظايف اللي تقدّم عليها بعدها</dt><dd class="en">{{ $t['jobs'] }}</dd></div>
+   <div><dt>محتاج تكون عارف إيه</dt><dd>{{ $t['need'] }}</dd></div>
+   @if ($t['who'])<div><dt>مع مين</dt><dd>{{ $t['who'] }}</dd></div>@endif
+   <div><dt>فين وإمتى</dt><dd>حضور في القاعة في مدينة نصر، من الأحد للخميس، وبتفرغ كامل.</dd></div>
+   @if ($key === 'flutter')<div class="hall">{{ $pic('hall-2026', 'متدربين في قاعة Senior Academy في مدينة نصر، 2026', '(max-width:760px) 92vw, 420px') }}<small>القاعة في مدينة نصر، من دفعة 2026</small></div>@endif
+  </dl>
+ </div>
+</div></section>
+@endforeach
+</div>
+
 <section class="band sc-nums"><div class="wrap">
  <ul>
   <li><b>101</b> <span>اتخرجوا من 4 دفعات</span></li>
@@ -89,41 +142,6 @@
   <li><b>39</b> <span>بدأوا شغل أو تدريب عملي</span></li>
  </ul>
  <p>الأرقام من أول دفعة في أكتوبر 2025 لحد 25 نوفمبر 2026، لدفعات DevOps و System Administration.</p>
-</div></section>
-
-<section class="band" id="tracks"><div class="wrap">
- <div class="head"><h2>3 منح. اختار المسار المناسب ليك</h2><p class="sc-lead">كلهم حضور في القاعة في مدينة نصر، من الأحد للخميس، وبتفرغ كامل.</p></div>
- <div class="sc-tracks">
- @foreach ([...$open, ...array_diff(array_keys($tracks), $open)] as $key)
-  @php
-      $t = $tracks[$key];
-      $on = in_array($key, $open, true);
-      $wide = $on || count($tracks) - count($open) === 1; // a closed track alone fills its row too
-  @endphp
-  <article class="sc-tr{{ $on ? ' on' : '' }}{{ $wide ? ' wide' : '' }}" id="{{ $key }}"><div class="in">
-   <div>
-    <span class="sc-st{{ $on ? ' go' : '' }}">{{ $on ? 'التقديم مفتوح دلوقتي' : 'سجّل اهتمامك بالدفعة الجاية' }}</span>
-    <h3>{{ $t['name'] }}</h3>
-    <div class="sc-facts">@foreach ($t['facts'] as $f)<span>{{ $f }}</span>@endforeach</div>
-    <p>{{ $t['pitch'] }}</p>
-    <dl class="sc-dl">
-     <div><dt>الوظايف اللي تقدّم عليها بعدها</dt><dd class="en">{{ $t['jobs'] }}</dd></div>
-     <div><dt>محتاج تكون عارف إيه</dt><dd>{{ $t['need'] }}</dd></div>
-     @if ($t['who'])<div><dt>مع مين</dt><dd>{{ $t['who'] }}</dd></div>@endif
-    </dl>
-    @if ($wide)
-    <div class="acts"><a class="btn btn-red" href="#apply" data-pick="{{ $key }}">{{ $on ? 'قدّم على منحة '.$t['short'] : 'سجّل اهتمامك' }}</a><a class="btn btn-ghost" href="{{ Scholarships::whatsapp($key) }}" target="_blank" rel="noopener" data-label="منحة: {{ $t['short'] }}"><span data-ic="wa"></span>اسأل عنها</a></div>
-    @endif
-   </div>
-   @if ($wide)
-   <ol class="sc-weeks">@foreach ($t['weeks'] as [$w, $d])<li><b>{{ $w }}</b><span>{{ $d }}</span></li>@endforeach</ol>
-   @else
-   <details><summary>هتتعلم إيه بالترتيب</summary><ol class="sc-weeks">@foreach ($t['weeks'] as [$w, $d])<li><b>{{ $w }}</b><span>{{ $d }}</span></li>@endforeach</ol></details>
-   <div class="acts"><a class="btn btn-red" href="#apply" data-pick="{{ $key }}">{{ $on ? 'قدّم على منحة '.$t['short'] : 'سجّل اهتمامك' }}</a><a class="btn btn-ghost" href="{{ Scholarships::whatsapp($key) }}" target="_blank" rel="noopener" data-label="منحة: {{ $t['short'] }}"><span data-ic="wa"></span>اسأل عنها</a></div>
-   @endif
-  </div></article>
- @endforeach
- </div>
 </div></section>
 
 <section class="band alt" id="story"><div class="wrap">

@@ -165,8 +165,8 @@ class PageController extends Controller
         abort_unless($published || auth()->user()?->is_admin, 404);
 
         return $this->page('scholarships', 'scholarships', 'scholarships', null, ['seo' => [
-            'title' => 'منحة EFE Egypt الممولة: Flutter و DevOps و System Admin | '.setting('general.site_name', 'Senior Academy'),
-            'description' => 'منح تدريب ممولة بالكامل من EFE Egypt مع Senior Academy في مدينة نصر: Full Stack Flutter و DevOps و System Administration & Cloud. شوف الشروط والرسوم وقدّم أونلاين.',
+            'title' => 'منحة EFE Egypt الممولة: '.Scholarships::names().' | '.setting('general.site_name', 'Senior Academy'),
+            'description' => 'منح تدريب ممولة بالكامل من EFE Egypt مع Senior Academy في مدينة نصر: '.implode(' و ', array_column(Scholarships::listed(), 'name')).'. شوف الشروط والرسوم وقدّم أونلاين.',
             'image' => asset('assets/scholarships/og.jpg'),
             'ogTitle' => 'صورة التخرج الجاية ناقصها حد. يمكن إنت؟',
             'noindex' => ! $published,

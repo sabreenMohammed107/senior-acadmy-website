@@ -94,9 +94,25 @@ class ScholarshipsTest extends TestCase
         $this->get(route('admin.settings.edit', 'scholarships'))->assertOk()->assertSee('منحة EFE Egypt');
     }
 
-    public function test_a_closed_track_takes_interest_in_the_next_cohort(): void
+    public function test_a_closed_track_is_not_on_the_page_and_the_form_refuses_it(): void
     {
-        $this->postJson('/forms/scholarship', ['track' => 'sysadmin'] + self::ANSWERS)->assertOk();
+        $this->set('published', '1');
+
+        $this->get('/scholarships')->assertOk()
+            ->assertSee('id="devops"', false)->assertSee('id="flutter"', false)->assertDontSee('id="sysadmin"', false)
+            ->assertSeeInOrder(['id="devops"', 'id="flutter"'], false)
+            ->assertDontSee('سجّل اهتمامك');
+        $this->postJson('/forms/scholarship', ['track' => 'sysadmin'] + self::ANSWERS)->assertStatus(422)->assertJsonValidationErrors('track');
+
+        $this->set('open_sysadmin', '1');
+        $this->get('/scholarships')->assertSee('id="sysadmin"', false);
+    }
+
+    public function test_with_every_track_closed_the_form_takes_interest_in_the_next_cohort(): void
+    {
+        $this->set('open_devops', '0');
+        $this->set('open_flutter', '0');
+        $this->postJson('/forms/scholarship', self::ANSWERS)->assertOk();
 
         $this->assertSame('مهتم بالدفعة الجاية', FormSubmission::sole()->data['intent']);
     }

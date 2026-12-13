@@ -14,6 +14,25 @@ class Scholarships
 
     /** track key => what the page, the form and the inbox show. "open" is the admin setting scholarships.open_{key}. */
     public const TRACKS = [
+        'devops' => [
+            'name' => 'DevOps Engineer',
+            'short' => 'DevOps',
+            'icon' => 'infinity',
+            'pitch' => 'من أول أمر في Linux لحد Pipeline كاملة بتبني وتنشر لوحدها. شغل عملي كل يوم في المعمل، ومشاريع حقيقية تحطها في الـ CV.',
+            'facts' => ['8 أسابيع', '320 ساعة', '15 مشروع عملي'],
+            'iso' => 'P8W',
+            'tools' => ['linux.webp' => 'Linux', 'git.svg' => 'Git', 'docker.svg' => 'Docker', 'jenkins.svg' => 'Jenkins', 'gitlab.svg' => 'GitLab CI', 'ansible.svg' => 'Ansible', 'terraform.svg' => 'Terraform', 'openshift.svg' => 'Red Hat OpenShift', 'aws.svg' => 'AWS'],
+            'weeks' => [
+                ['أسبوعين', 'Linux و Git و Docker و Jenkins و GitLab CI و Ansible و Terraform'],
+                ['أسبوع', 'OpenShift (محتوى DO180 و DO280)'],
+                ['أسبوع', 'AWS: محتوى Cloud Practitioner و Solutions Architect'],
+                ['أسبوعين', 'ورشة المشاريع: 15 مشروع'],
+                ['أسبوعين', 'مهارات شخصية و CV وإنترفيوهات'],
+            ],
+            'need' => 'معرفة كويسة بـ Linux وأساسيات برمجة، ويفضل Python.',
+            'jobs' => 'DevOps Engineer · SRE · Cloud Engineer · Infrastructure Engineer',
+            'who' => 'م. جمال محمد و م. عبد الرحمن أحمد',
+        ],
         'flutter' => [
             'name' => 'Full Stack Flutter Mobile Applications',
             'short' => 'Flutter',
@@ -21,6 +40,7 @@ class Scholarships
             'pitch' => 'تبني تطبيق موبايل كامل بإيدك: الشاشات بـ Flutter، والسيرفر وقاعدة البيانات بـ Laravel، وتطلع بأكتر من 10 مشاريع على GitHub باسمك.',
             'facts' => ['6 أسابيع', '240 ساعة', '25 مكان'],
             'iso' => 'P6W',
+            'tools' => ['flutter.svg' => 'Flutter', 'dart.svg' => 'Dart', 'laravel.svg' => 'Laravel', 'mysql.svg' => 'MySQL', 'figma.svg' => 'Figma', 'androidstudio.svg' => 'Android Studio', 'git.svg' => 'Git', 'github.svg' => 'GitHub'],
             'weeks' => [
                 ['الأسبوع 1', 'Dart و Git: أساس اللغة والشغل في فريق'],
                 ['الأسبوع 2', 'واجهات Flutter: من تصميم Figma لتطبيق شغال'],
@@ -33,24 +53,6 @@ class Scholarships
             'jobs' => 'Flutter Developer · Mobile App Developer · Junior Full Stack · Laravel Backend',
             'who' => null,
         ],
-        'devops' => [
-            'name' => 'DevOps Engineer',
-            'short' => 'DevOps',
-            'icon' => 'infinity',
-            'pitch' => 'من Linux لحد Pipeline كاملة بتبني وتنشر لوحدها. 15 مشروع عملي ومعمل مفتوح كل يوم.',
-            'facts' => ['8 أسابيع', '320 ساعة'],
-            'iso' => 'P8W',
-            'weeks' => [
-                ['أسبوعين', 'Linux و Git و Docker و Jenkins و GitLab CI و Ansible و Terraform'],
-                ['أسبوع', 'OpenShift (محتوى DO180 و DO280)'],
-                ['أسبوع', 'AWS: محتوى Cloud Practitioner و Solutions Architect'],
-                ['أسبوعين', 'ورشة المشاريع: 15 مشروع'],
-                ['أسبوعين', 'مهارات شخصية و CV وإنترفيوهات'],
-            ],
-            'need' => 'معرفة كويسة بـ Linux وأساسيات برمجة، ويفضل Python.',
-            'jobs' => 'DevOps Engineer · SRE · Cloud Engineer · Infrastructure Engineer',
-            'who' => 'م. جمال محمد و م. عبد الرحمن أحمد',
-        ],
         'sysadmin' => [
             'name' => 'System Administration & Cloud',
             'short' => 'SysAdmin & Cloud',
@@ -58,6 +60,7 @@ class Scholarships
             'pitch' => 'السيرفرات والشبكات اللي كل شركة محتاجة حد يشغّلها. من Active Directory لحد Azure.',
             'facts' => ['7 أسابيع', '280 ساعة'],
             'iso' => 'P7W',
+            'tools' => [],
             'weeks' => [
                 ['أسبوع', 'الشبكات (Network+) والـ Virtualization'],
                 ['أسبوع', 'Red Hat Linux'],
@@ -80,6 +83,23 @@ class Scholarships
     public static function isOpen(string $track): bool
     {
         return isset(self::TRACKS[$track]) && (bool) setting('scholarships.open_'.$track, false);
+    }
+
+    /**
+     * The tracks the page shows and the form takes, in their order: the open ones. A closed track is not on the page;
+     * with all of them closed, the page takes interest in the next cohort of each.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    public static function listed(): array
+    {
+        return array_filter(self::TRACKS, self::isOpen(...), ARRAY_FILTER_USE_KEY) ?: self::TRACKS;
+    }
+
+    /** "DevOps و Flutter": the names of the listed tracks, for the titles. */
+    public static function names(): string
+    {
+        return implode(' و ', array_column(self::listed(), 'short'));
     }
 
     public static function adminFee(): int
@@ -128,7 +148,7 @@ class Scholarships
     {
         $url = url('/scholarships');
         $programs = [];
-        foreach (self::TRACKS as $key => $t) {
+        foreach (self::listed() as $key => $t) {
             $programs['program-'.$key.'-ld'] = [
                 '@context' => 'https://schema.org',
                 '@type' => 'EducationalOccupationalProgram',

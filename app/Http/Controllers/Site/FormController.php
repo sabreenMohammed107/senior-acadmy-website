@@ -208,7 +208,7 @@ class FormController extends Controller
             ],
             // /scholarships: the conditions EFE Egypt asks about; nobody is refused here, the team screens the requests.
             'scholarship' => [
-                'track' => ['required', 'in:'.implode(',', array_keys(Scholarships::TRACKS))],
+                'track' => ['required', 'in:'.implode(',', array_keys(Scholarships::listed()))],
                 'name' => self::NAME, 'phone' => self::PHONE,
                 'email' => ['required', 'email', 'max:190'],
                 'age' => ['required', 'integer', 'between:16,60'],
