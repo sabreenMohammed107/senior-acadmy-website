@@ -206,7 +206,7 @@ class FormController extends Controller
                 'interests' => ['nullable', 'array'], 'interests.*' => ['string', 'max:120'],
                 'message' => ['nullable', 'string', 'max:2000'],
             ],
-            // /scholarships: the conditions EFE Egypt asks about; nobody is refused here, the team screens the requests.
+            // /scholarships: the conditions EFE-Egypt asks about; nobody is refused here, the team screens the requests.
             'scholarship' => [
                 'track' => ['required', 'in:'.implode(',', array_keys(Scholarships::listed()))],
                 'name' => self::NAME, 'phone' => self::PHONE,

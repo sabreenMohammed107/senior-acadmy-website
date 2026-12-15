@@ -3,14 +3,14 @@
 namespace App\Support;
 
 /**
- * The scholarships run with EFE Egypt (/scholarships): the tracks, the questions and the settings of the page.
+ * The scholarships run with EFE-Egypt (/scholarships): the tracks, the questions and the settings of the page.
  * The texts of the page are in its view; what changes between cohorts (is the page on, which track takes
- * applications, the fees, the WhatsApp number) is edited under الإعدادات ← منحة EFE Egypt.
+ * applications, the fees, the WhatsApp number) is edited under الإعدادات ← منحة EFE-Egypt.
  */
 class Scholarships
 {
     /** The page's name in the menu, the footer and the breadcrumbs. */
-    public const NAME = 'منحة EFE Egypt';
+    public const NAME = 'منحة EFE-Egypt';
 
     /** track key => what the page, the form and the inbox show. "open" is the admin setting scholarships.open_{key}. */
     public const TRACKS = [
@@ -118,7 +118,7 @@ class Scholarships
     public static function whatsapp(?string $track = null): string
     {
         $about = $track ? 'منحة '.self::TRACKS[$track]['name'] : 'المنح المتاحة';
-        $text = "السلام عليكم، وصلت لكم من صفحة منحة EFE Egypt على موقع Senior Academy. ممكن تفاصيل {$about} وخطوات التقديم؟";
+        $text = "السلام عليكم، وصلت لكم من صفحة منحة EFE-Egypt على موقع Senior Academy. ممكن تفاصيل {$about} وخطوات التقديم؟";
 
         return 'https://wa.me/'.self::whatsappNumber().'?text='.rawurlencode($text);
     }
@@ -161,7 +161,7 @@ class Scholarships
                 'educationalProgramMode' => 'full-time',
                 'programPrerequisites' => $t['need'],
                 'provider' => ['@type' => 'EducationalOrganization', '@id' => url('/').'#org', 'name' => Seo::siteName(), 'url' => url('/')],
-                'funder' => ['@type' => 'Organization', 'name' => 'EFE Egypt', 'alternateName' => 'Education For Employment - Egypt'],
+                'funder' => ['@type' => 'Organization', 'name' => 'EFE-Egypt', 'alternateName' => 'Education For Employment - Egypt'],
             ];
         }
 

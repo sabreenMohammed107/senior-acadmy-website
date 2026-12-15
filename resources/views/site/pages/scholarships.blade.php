@@ -1,4 +1,4 @@
-{{-- The scholarships with EFE Egypt. The thread of the page: the graduation photo has an empty place, and the form fills it with the visitor's name.
+{{-- The scholarships with EFE-Egypt. The thread of the page: the graduation photo has an empty place, and the form fills it with the visitor's name.
      Tracks, questions and settings come from App\Support\Scholarships; every photo is from the 2025 and 2026 cohorts. --}}
 @extends('site.layout')
 
@@ -66,10 +66,10 @@
  <div class="sc-lock">
   <img class="lg-d" src="{{ media_url(setting('general.logo_white')) }}" alt="Senior Academy"><img class="lg-l" src="{{ media_url(setting('general.logo_dark')) }}" alt="Senior Academy">
   <i></i>
-  <img class="efe efe-c" src="{{ $a('efe-logo.png') }}" width="452" height="210" alt="EFE Egypt, Education For Employment"><img class="efe efe-w" src="{{ $a('efe-logo-white.png') }}" width="452" height="210" alt="EFE Egypt, Education For Employment">
+  <img class="efe efe-c" src="{{ $a('efe-logo.png') }}" width="452" height="210" alt="EFE-Egypt, Education For Employment"><img class="efe efe-w" src="{{ $a('efe-logo-white.png') }}" width="452" height="210" alt="EFE-Egypt, Education For Employment">
  </div>
  <div class="sc-top">
-  <h1><small>منح {{ Scholarships::names() }} ممولة بالكامل مع EFE Egypt</small>صورة التخرج الجاية ناقصها حد. يمكن إنت؟</h1>
+  <h1><small>منح {{ Scholarships::names() }} ممولة بالكامل بالتعاون مع EFE-Egypt</small>صورة التخرج الجاية ناقصها حد. يمكن إنت؟</h1>
   <div>
    <p class="sc-lead">أسابيع تدريب كاملة جوه القاعة، ومشاريع بإيدك، وشهادة ترفعها قدام الكل. التدريب ممول، والالتزام عليك.</p>
    <div class="sc-cta"><a class="btn btn-red" href="#apply">قدّم على المنحة</a><a class="btn wa-btn" href="{{ $wa }}" target="_blank" rel="noopener" data-label="منح: الهيرو"><span data-ic="wa"></span>اسألنا على واتساب</a></div>
@@ -77,7 +77,7 @@
   </div>
  </div>
  <div class="sc-wall">
-  <figure class="sc-shot">{{ $pic('hero', 'خريجو منحة DevOps مع EFE Egypt و Senior Academy رافعين شهاداتهم في حفل التخرج، ديسمبر 2025', '(max-width:760px) 160vw, 1100px', true) }}<figcaption>دفعة DevOps، ديسمبر 2025</figcaption></figure>
+  <figure class="sc-shot">{{ $pic('hero', 'خريجو منحة DevOps مع EFE-Egypt و Senior Academy رافعين شهاداتهم في حفل التخرج، ديسمبر 2025', '(max-width:760px) 160vw, 1100px', true) }}<figcaption>دفعة DevOps، ديسمبر 2025</figcaption></figure>
   <a class="sc-gap" href="#apply"><svg viewBox="0 0 80 96" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="6 5" stroke-linecap="round" aria-hidden="true"><circle cx="40" cy="28" r="18"/><path d="M6 94c0-24 13-38 34-38s34 14 34 38"/></svg><b>مكانك هنا</b><span>في صورة دفعتك</span></a>
  </div>
 </div></section>
@@ -145,20 +145,20 @@
 </div></section>
 
 <section class="band alt" id="story"><div class="wrap">
- <div class="head"><h2>الحكاية من أول يوم لحد الصورة</h2><p class="sc-lead">كل الصور من دفعات منحة EFE Egypt في 2025 و 2026.</p></div>
+ <div class="head"><h2>الحكاية من أول يوم لحد الصورة</h2><p class="sc-lead">كل الصور من دفعات منحة EFE-Egypt في 2025 و 2026.</p></div>
  <div class="sc-album">
-  <figure class="sc-ph w7">{{ $pic('day-one', 'متدربو منحة EFE Egypt في أول أسبوع في قاعة Senior Academy، 2026') }}<figcaption><b>أول أسبوع: بداية الدفعة</b><span>خريجين من كليات مختلفة، جمعهم هدف واحد وفريق واحد.</span></figcaption></figure>
+  <figure class="sc-ph w7">{{ $pic('day-one', 'متدربو منحة EFE-Egypt في أول أسبوع في قاعة Senior Academy، 2026') }}<figcaption><b>أول أسبوع: بداية الدفعة</b><span>خريجين من كليات مختلفة، جمعهم هدف واحد وفريق واحد.</span></figcaption></figure>
   <figure class="sc-ph w5">{{ $pic('class-focus', 'متدربات ومتدربين مركزين في المعمل، 2026') }}<figcaption><b>التطبيق العملي</b><span>كل متدرب على جهازه، بينفّذ بنفسه خطوة بخطوة.</span></figcaption></figure>
   <figure class="sc-ph w4 tall">{{ $pic('mentor', 'المنتور بيساعد متدرب على اللابتوب، 2026') }}<figcaption><b>متابعة عن قرب</b><span>المنتور جنبك في المعمل، يوجّهك لحد ما توصل للحل.</span></figcaption></figure>
   <figure class="sc-ph w8">{{ $pic('class-devops', 'متدربو منحة DevOps في الامتحان العملي، 2026', '(max-width:760px) 92vw, 830px') }}<figcaption><b>يوم الامتحان العملي</b><span>تركيز كامل، وفرصة تثبت فيها إنك تقدر تطبّق اللي اتعلمته.</span></figcaption></figure>
   <figure class="sc-ph w6">{{ $pic('interview', 'جلسة فردية بين المدرب والمتدرب، 2026') }}<figcaption><b>جلسة فردية مع المدرب</b><span>تعرف نقط قوتك، وإيه اللي محتاج تطوّره، وتستعد للإنترفيو.</span></figcaption></figure>
-  <figure class="sc-ph w6">{{ $pic('project-2026', 'متدربة بتعرض مشروع التخرج، وجنبها لافتة EFE Egypt، 2026') }}<figcaption><b>تعرض مشروعك بنفسك</b><span>تشرح اللي بنيته قدام الحضور، وترد على أسئلتهم.</span></figcaption></figure>
+  <figure class="sc-ph w6">{{ $pic('project-2026', 'متدربة بتعرض مشروع التخرج، وجنبها لافتة EFE-Egypt، 2026') }}<figcaption><b>تعرض مشروعك بنفسك</b><span>تشرح اللي بنيته قدام الحضور، وترد على أسئلتهم.</span></figcaption></figure>
   <figure class="sc-ph w12">{{ $pic('cohort-2025', 'دفعة منحة DevOps 2025 بالشهادات في حفل التخرج', '(max-width:760px) 92vw, 1240px') }}<figcaption><b>يوم التخرج</b><span>نهاية رحلة من الالتزام والمجهود، وبداية الطريق المهني. دفعة DevOps، ديسمبر 2025.</span></figcaption></figure>
  </div>
 </div></section>
 
 <section class="band" id="cohorts-2026"><div class="wrap">
- <div class="head"><h2>دفعات 2026</h2><p class="sc-lead">متدربين DevOps و System Administration مع EFE Egypt، في القاعة وفي عرض المشاريع.</p></div>
+ <div class="head"><h2>دفعات 2026</h2><p class="sc-lead">متدربين DevOps و System Administration مع EFE-Egypt، في القاعة وفي عرض المشاريع.</p></div>
  <div class="sc-album">
   <figure class="sc-ph w7">{{ $pic('cohort-devops-2026', 'صورة جماعية لدفعة منحة DevOps 2026 في القاعة') }}<figcaption><b>دفعة 2026 · DevOps</b></figcaption></figure>
   <figure class="sc-ph w5">{{ $pic('cohort-sysadmin-2026', 'صورة جماعية لدفعة منحة System Administration 2026') }}<figcaption><b>دفعة 2026 · System Administration</b></figcaption></figure>
@@ -252,7 +252,7 @@
     <div class="row2">{{ $select('level', 'مستواك دلوقتي في المجال') }}
      <div class="field"><label for="sc-l">LinkedIn أو GitHub</label><input id="sc-l" name="link" type="url" dir="ltr" placeholder="https://"></div></div>
     <div class="field"><label for="sc-w">ليه المنحة دي؟</label><textarea id="sc-w" name="why" maxlength="1500" placeholder="جملتين منك بيفرقوا معانا"></textarea></div>
-    <label class="sc-ok"><input type="checkbox" name="consent" value="1" required><span>قريت الشروط والرسوم، وموافق إن Senior Academy و EFE Egypt يستخدموا بياناتي لمراجعة الطلب والتواصل معايا.</span></label>
+    <label class="sc-ok"><input type="checkbox" name="consent" value="1" required><span>قريت الشروط والرسوم، وموافق إن Senior Academy و EFE-Egypt يستخدموا بياناتي لمراجعة الطلب والتواصل معايا.</span></label>
     <button class="btn btn-red" type="submit">ابعت طلبي</button>
     <p class="formnote">بياناتك بتتستخدم للمنحة بس. <a href="/privacy-policy">سياسة الخصوصية</a></p>
    </form>
@@ -303,7 +303,7 @@ sendForm(f, 'scholarship', d => {
   const t = picked(), name = d.name.trim();
   track('scholarship_submit', { label: t.dataset.name });
   me.classList.add('sent');
-  const text = `السلام عليكم، أنا ${name}. قدّمت من الموقع على منحة ${t.dataset.name} مع EFE Egypt. ممكن تأكيد إن الطلب وصل؟`;
+  const text = `السلام عليكم، أنا ${name}. قدّمت من الموقع على منحة ${t.dataset.name} مع EFE-Egypt. ممكن تأكيد إن الطلب وصل؟`;
   f.parentNode.innerHTML = `<div class="done"><span class="ok">${ic('check')}</span><h3>طلبك وصل يا ${esc(name.split(/\s+/)[0])}</h3>
    <p>${t.dataset.open === '1' ? 'هنراجعه، ولو مناسب للشروط هنكلمك على الموبايل أو واتساب.' : 'هنكلمك أول ما التقديم على الدفعة الجاية يفتح.'} خلي موبايلك قريب.</p>
    <a class="btn wa-btn" href="${esc(waUrl.split('?')[0])}?text=${encodeURIComponent(text)}" target="_blank" rel="noopener" data-label="منح: بعد التقديم">${ic('wa')}أكّد طلبك على واتساب</a></div>`;

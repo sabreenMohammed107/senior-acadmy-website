@@ -9,7 +9,7 @@ use App\Support\SiteData;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/** /scholarships: the page of the scholarships with EFE Egypt, its switch in the settings and its form. */
+/** /scholarships: the page of the scholarships with EFE-Egypt, its switch in the settings and its form. */
 class ScholarshipsTest extends TestCase
 {
     use RefreshDatabase;
@@ -36,7 +36,7 @@ class ScholarshipsTest extends TestCase
     {
         $this->get('/scholarships')->assertNotFound();
         $this->get('/sitemap.xml')->assertOk()->assertDontSee('/scholarships');
-        $this->get('/')->assertOk()->assertDontSee('منحة EFE Egypt');
+        $this->get('/')->assertOk()->assertDontSee('منحة EFE-Egypt');
         $this->actingAs(User::factory()->create(['is_admin' => false]))->get('/scholarships')->assertNotFound();
 
         $this->actingAs($this->admin())->get('/scholarships')->assertOk()->assertSee('noindex, follow', false);
@@ -57,7 +57,7 @@ class ScholarshipsTest extends TestCase
         $this->get('/')->assertSee('"key":"scholarships"', false);
         // and the footer has it under the same name
         $site = app(SiteData::class)->site();
-        $this->assertSame(['/scholarships', 'منحة EFE Egypt'], [$site['footer']['tracks'][0]['url'], $site['footer']['tracks'][0]['label']]);
+        $this->assertSame(['/scholarships', 'منحة EFE-Egypt'], [$site['footer']['tracks'][0]['url'], $site['footer']['tracks'][0]['label']]);
     }
 
     public function test_flutter_and_devops_take_applications_and_the_name_is_always_efe_egypt(): void
@@ -66,7 +66,7 @@ class ScholarshipsTest extends TestCase
 
         $html = $this->get('/scholarships')->assertOk()->getContent();
         $this->assertSame(2, substr_count($html, 'التقديم مفتوح دلوقتي'));
-        $this->assertDoesNotMatchRegularExpression('/(?<![A-Za-z])EFE(?!(?: |%20)Egypt)/', $html);
+        $this->assertDoesNotMatchRegularExpression('/(?<![A-Za-z])EFE(?!-Egypt)/', $html);
     }
 
     public function test_the_fees_are_written_on_the_page_from_the_settings(): void
@@ -91,7 +91,7 @@ class ScholarshipsTest extends TestCase
 
         $this->actingAs($this->admin())->get(route('admin.inbox.index', ['type' => 'scholarship']))->assertOk()->assertSee('Sara Mahmoud');
         $this->get(route('admin.inbox.show', $s))->assertOk()->assertSee('الموقف من التجنيد');
-        $this->get(route('admin.settings.edit', 'scholarships'))->assertOk()->assertSee('منحة EFE Egypt');
+        $this->get(route('admin.settings.edit', 'scholarships'))->assertOk()->assertSee('منحة EFE-Egypt');
     }
 
     public function test_a_closed_track_is_not_on_the_page_and_the_form_refuses_it(): void

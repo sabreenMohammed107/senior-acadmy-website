@@ -83,9 +83,9 @@ return [
 
     // [image, caption]: photos added to the "about" gallery album.
     'gallery' => [
-        ['assets/photos/about-efe-2026-class.jpg', 'دفعة DevOps مع EFE Egypt · 2026'],
-        ['assets/photos/about-efe-honor-2026.jpg', 'تكريم Senior Academy في إفطار EFE Egypt · مارس 2026'],
-        ['assets/photos/about-efe-graduation.jpg', 'تخرج برنامج DevOps مع EFE Egypt'],
+        ['assets/photos/about-efe-2026-class.jpg', 'دفعة DevOps مع EFE-Egypt · 2026'],
+        ['assets/photos/about-efe-honor-2026.jpg', 'تكريم Senior Academy في إفطار EFE-Egypt · مارس 2026'],
+        ['assets/photos/about-efe-graduation.jpg', 'تخرج برنامج DevOps مع EFE-Egypt'],
         ['assets/photos/about-mock-interviews.jpg', 'Mock interviews قبل التخرج'],
         ['assets/photos/about-hti-2022.jpg', 'حفلة تخرج HTI · 2022'],
         ['assets/photos/about-shorouk-2025.jpg', 'Tech Talks أكاديمية الشروق · 2025'],

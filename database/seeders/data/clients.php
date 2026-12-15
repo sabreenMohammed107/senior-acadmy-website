@@ -22,7 +22,7 @@ return [
         'sort_order' => 3,
     ],
     [
-        'name' => 'EFE Egypt',
+        'name' => 'EFE-Egypt',
         'logo' => 'assets/clients/efe.jpg',
         'sort_order' => 4,
     ],

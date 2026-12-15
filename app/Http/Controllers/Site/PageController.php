@@ -158,15 +158,15 @@ class PageController extends Controller
         return $this->page('job-seeker', 'job-seeker', 'seeker', fn () => $this->data()->jobSeekerPage());
     }
 
-    /** The scholarships run with EFE Egypt. Off (404) until the admin switches it on; an admin can preview it before that. */
+    /** The scholarships run with EFE-Egypt. Off (404) until the admin switches it on; an admin can preview it before that. */
     public function scholarships(): View
     {
         $published = Scholarships::published();
         abort_unless($published || auth()->user()?->is_admin, 404);
 
         return $this->page('scholarships', 'scholarships', 'scholarships', null, ['seo' => [
-            'title' => 'منحة EFE Egypt الممولة: '.Scholarships::names().' | '.setting('general.site_name', 'Senior Academy'),
-            'description' => 'منح تدريب ممولة بالكامل من EFE Egypt مع Senior Academy في مدينة نصر: '.implode(' و ', array_column(Scholarships::listed(), 'name')).'. شوف الشروط والرسوم وقدّم أونلاين.',
+            'title' => 'منحة EFE-Egypt الممولة: '.Scholarships::names().' | '.setting('general.site_name', 'Senior Academy'),
+            'description' => 'منح تدريب ممولة بالكامل من EFE-Egypt مع Senior Academy في مدينة نصر: '.implode(' و ', array_column(Scholarships::listed(), 'name')).'. شوف الشروط والرسوم وقدّم أونلاين.',
             'image' => asset('assets/scholarships/og.jpg'),
             'ogTitle' => 'صورة التخرج الجاية ناقصها حد. يمكن إنت؟',
             'noindex' => ! $published,
