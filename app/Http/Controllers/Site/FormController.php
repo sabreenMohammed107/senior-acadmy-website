@@ -27,6 +27,11 @@ class FormController extends Controller
 
     private const CV = ['required', 'file', 'mimes:pdf,doc,docx', 'max:5120'];
 
+    /** Every form asks what the person studies and their current job ("لا أعمل" when they have none). */
+    private const STUDY = ['required', 'string', 'max:160'];
+
+    private const CURRENT_JOB = ['required', 'string', 'max:160'];
+
     /** The answers the scholarship form offers (the page draws them from here). */
     public const SCHOLARSHIP = [
         'city' => ['القاهرة', 'الجيزة', 'محافظة تانية'],
@@ -152,21 +157,24 @@ class FormController extends Controller
         return match ($type) {
             'enrollment' => [
                 'name' => self::NAME, 'phone' => self::PHONE, 'course' => $courses,
+                'study' => self::STUDY, 'current_job' => self::CURRENT_JOB,
                 'mode' => ['nullable', 'in:live,rec'],
                 'cohort' => ['nullable', 'string', 'max:160'],
                 'returning' => ['nullable'],
                 'old_name' => ['nullable', 'required_if:returning,1,on,true', 'string', 'max:120'],
                 'old_phone' => ['nullable', 'required_if:returning,1,on,true', 'string', 'max:40'],
             ],
-            'syllabus' => ['name' => self::NAME, 'phone' => self::PHONE, 'course' => $courses],
+            'syllabus' => ['name' => self::NAME, 'phone' => self::PHONE, 'course' => $courses, 'study' => self::STUDY, 'current_job' => self::CURRENT_JOB],
             'call' => [
                 'name' => self::NAME, 'phone' => self::PHONE, 'course' => ['nullable', 'string', 'max:80'],
+                'study' => self::STUDY, 'current_job' => self::CURRENT_JOB,
                 'time' => ['nullable', 'string', 'max:40'],
             ],
             'instructor' => [
                 'name' => self::NAME, 'phone' => self::PHONE,
                 'email' => ['required', 'email', 'max:190'],
-                'title' => ['required', 'string', 'max:160'],
+                'title' => self::CURRENT_JOB,
+                'study' => self::STUDY,
                 'years' => ['required', 'string', 'max:60'],
                 'teaching' => ['nullable', 'string', 'max:60'],
                 'topics' => ['required_without:topics_other', 'array'], 'topics.*' => ['string', 'max:60'],
@@ -180,6 +188,7 @@ class FormController extends Controller
             'job_seeker' => [
                 'name' => self::NAME, 'phone' => self::PHONE,
                 'email' => ['required', 'email', 'max:190'],
+                'study' => self::STUDY, 'current_job' => self::CURRENT_JOB,
                 'city' => ['nullable', 'string', 'max:60'],
                 'role' => ['required', 'string', 'max:80'],
                 'years' => ['nullable', 'string', 'max:60'],
@@ -192,7 +201,8 @@ class FormController extends Controller
             'testimonial' => [
                 'name' => self::NAME, 'course' => $courses,
                 'text' => ['required', 'string', 'min:20', 'max:3000'],
-                'job' => ['nullable', 'string', 'max:160'],
+                'study' => self::STUDY,
+                'job' => self::CURRENT_JOB,
                 'linkedin' => ['nullable', 'url:http,https', 'max:255'],
                 'photo' => ['nullable', 'image', 'max:4096'],
                 'consent' => ['accepted'],
@@ -200,8 +210,7 @@ class FormController extends Controller
             // "مش لاقي الميعاد المناسب؟" in the schedule section: people waiting for a new cohort.
             'waitlist' => [
                 'name' => self::NAME, 'phone' => self::PHONE,
-                'study' => ['required', 'string', 'max:160'],
-                'current_job' => ['nullable', 'string', 'max:160'],
+                'study' => self::STUDY, 'current_job' => self::CURRENT_JOB,
                 'experience' => ['nullable', 'string', 'max:500'],
                 'interests' => ['nullable', 'array'], 'interests.*' => ['string', 'max:120'],
                 'message' => ['nullable', 'string', 'max:2000'],
@@ -214,6 +223,7 @@ class FormController extends Controller
                 'age' => ['required', 'integer', 'between:16,60'],
                 'faculty' => ['required', 'string', 'max:160'],
                 'grad_year' => ['required', 'integer', 'between:1990,'.(now()->year + 5)],
+                'current_job' => self::CURRENT_JOB,
                 ...array_map(fn (array $options) => ['required', Rule::in($options)], self::SCHOLARSHIP),
                 'link' => ['nullable', 'url:http,https', 'max:255'],
                 'why' => ['nullable', 'string', 'max:1500'],

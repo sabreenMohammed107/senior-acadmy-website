@@ -279,8 +279,9 @@ button.tverify:hover{text-decoration:underline}
   <div class="row2"><div class="field"><label for="s-n">اسمك <i>*</i></label><input id="s-n" name="name" required autocomplete="name"></div>
    <div class="field"><label for="s-c">الكورس <i>*</i></label><select id="s-c" name="course" required></select></div></div>
   <div class="field"><label for="s-t">رأيك <i>*</i></label><textarea id="s-t" name="text" required minlength="20" placeholder="إيه أكتر حاجة فرقت معاك؟"></textarea></div>
-  <div class="row2"><div class="field"><label for="s-j">شغال فين دلوقتي؟</label><input id="s-j" name="job" dir="ltr" placeholder="DevOps Engineer @ Company"></div>
-   <div class="field"><label for="s-l">لينك LinkedIn</label><input id="s-l" name="linkedin" type="url" dir="ltr" placeholder="https://linkedin.com/in/…"></div></div>
+  <div class="row2"><div class="field"><label for="s-ed">الدراسة <i>*</i></label><input id="s-ed" name="study" required maxlength="160" placeholder="مثلًا: هندسة اتصالات، جامعة القاهرة"></div>
+   <div class="field"><label for="s-jb">الوظيفة الحالية <i>*</i></label><input id="s-jb" name="job" required maxlength="160" placeholder="اكتب لا أعمل في حالة عدم وجود وظيفة"></div></div>
+  <div class="field"><label for="s-l">لينك LinkedIn</label><input id="s-l" name="linkedin" type="url" dir="ltr" placeholder="https://linkedin.com/in/…"></div>
   <div class="field"><label>صورتك (اختياري)</label><label class="drop"><span class="up"></span><span class="drop-name">اسحب الصورة هنا أو اضغط للاختيار</span><input type="file" name="photo" accept="image/*"></label></div>
   <label class="consent"><input type="checkbox" name="consent" required>موافق إن اسمي ورأيي وصورتي يتنشروا على موقع وصفحات Senior Academy.</label>
   <button class="btn btn-red" type="submit" style="justify-content:center">ابعت رأيك</button>

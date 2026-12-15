@@ -75,7 +75,7 @@ class IntroVideoWatchTest extends TestCase
     public function test_a_form_gives_the_visitor_a_name(): void
     {
         $this->beat();
-        $this->postJson('/forms/syllabus', ['name' => 'Ahmed Ali', 'phone' => '01012345678', 'course' => 'devops-diploma', 'visitor' => 'visitor-0001'])->assertOk();
+        $this->postJson('/forms/syllabus', ['name' => 'Ahmed Ali', 'phone' => '01012345678', 'study' => 'هندسة القاهرة', 'current_job' => 'لا أعمل', 'course' => 'devops-diploma', 'visitor' => 'visitor-0001'])->assertOk();
         $this->beat(['visit' => 'visit-000002']);
 
         $this->assertSame([FormSubmission::sole()->id], VideoWatch::pluck('form_submission_id')->unique()->values()->all());

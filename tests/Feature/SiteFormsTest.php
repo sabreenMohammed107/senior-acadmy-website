@@ -7,6 +7,7 @@ use App\Models\NewsletterSubscriber;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -24,7 +25,7 @@ class SiteFormsTest extends TestCase
     public function test_booking_is_saved_with_its_course(): void
     {
         $this->postJson('/forms/enrollment', [
-            'name' => 'Ahmed Ali', 'phone' => '01012345678', 'course' => 'aws-pro',
+            'name' => 'Ahmed Ali', 'phone' => '01012345678', 'study' => 'هندسة القاهرة', 'current_job' => 'لا أعمل', 'course' => 'aws-pro',
             'mode' => 'live', 'cohort' => 'دفعة مارس', 'page' => '/courses#aws-pro',
         ])->assertOk();
 
@@ -36,9 +37,29 @@ class SiteFormsTest extends TestCase
         $this->assertFalse($s->data['returning']);
     }
 
+    public function test_every_lead_form_needs_study_and_current_job(): void
+    {
+        $this->withoutMiddleware(ThrottleRequests::class);
+
+        foreach (['enrollment', 'syllabus', 'call', 'job_seeker', 'waitlist'] as $type) {
+            $this->postJson('/forms/'.$type, ['name' => 'Ahmed', 'phone' => '01012345678', 'course' => 'aws-pro'])
+                ->assertStatus(422)->assertJsonValidationErrors(['study', 'current_job']);
+        }
+        $this->postJson('/forms/instructor', ['name' => 'Ahmed', 'phone' => '01012345678'])
+            ->assertStatus(422)->assertJsonValidationErrors(['study', 'title']);
+        $this->postJson('/forms/testimonial', ['name' => 'Ahmed', 'course' => 'aws-pro'])
+            ->assertStatus(422)->assertJsonValidationErrors(['study', 'job']);
+
+        $this->postJson('/forms/syllabus', ['name' => 'Ahmed', 'phone' => '01012345678', 'course' => 'aws-pro', 'study' => 'تجارة عين شمس', 'current_job' => 'لا أعمل'])
+            ->assertOk();
+        $data = FormSubmission::sole()->data;
+        $this->assertSame('تجارة عين شمس', $data['study']);
+        $this->assertSame('لا أعمل', $data['current_job']);
+    }
+
     public function test_returning_student_needs_old_details(): void
     {
-        $this->postJson('/forms/enrollment', ['name' => 'Ahmed', 'phone' => '01012345678', 'course' => 'aws-pro', 'returning' => 'on'])
+        $this->postJson('/forms/enrollment', ['name' => 'Ahmed', 'phone' => '01012345678', 'study' => 'هندسة القاهرة', 'current_job' => 'لا أعمل', 'course' => 'aws-pro', 'returning' => 'on'])
             ->assertStatus(422)->assertJsonValidationErrors(['old_name', 'old_phone']);
     }
 
@@ -47,7 +68,7 @@ class SiteFormsTest extends TestCase
         Storage::fake('local');
 
         $this->post('/forms/job_seeker', [
-            'name' => 'Mona Samir', 'phone' => '01112223334', 'email' => 'Mona@Example.com', 'role' => 'SRE',
+            'name' => 'Mona Samir', 'phone' => '01112223334', 'study' => 'هندسة القاهرة', 'current_job' => 'لا أعمل', 'email' => 'Mona@Example.com', 'role' => 'SRE',
             'skills' => ['Linux', 'AWS'], 'work_modes' => ['Remote'], 'student' => 'on',
             'cv' => UploadedFile::fake()->create('cv.pdf', 200, 'application/pdf'),
         ], ['Accept' => 'application/json'])->assertOk();
@@ -70,7 +91,7 @@ class SiteFormsTest extends TestCase
     public function test_cv_must_be_a_document(): void
     {
         $this->post('/forms/instructor', [
-            'name' => 'X', 'phone' => '01012345678', 'email' => 'x@example.com', 'title' => 'DevOps', 'years' => '4 – 7 سنين',
+            'name' => 'X', 'phone' => '01012345678', 'study' => 'هندسة القاهرة', 'current_job' => 'لا أعمل', 'email' => 'x@example.com', 'title' => 'DevOps', 'years' => '4 – 7 سنين',
             'topics' => ['Linux'], 'cv' => UploadedFile::fake()->create('cv.exe', 10),
         ], ['Accept' => 'application/json'])->assertStatus(422)->assertJsonValidationErrors('cv');
     }
@@ -79,7 +100,7 @@ class SiteFormsTest extends TestCase
     {
         Storage::fake('local');
         $form = [
-            'name' => 'X', 'phone' => '01012345678', 'email' => 'x@example.com', 'title' => 'DevOps', 'years' => '4 – 7 سنين',
+            'name' => 'X', 'phone' => '01012345678', 'study' => 'هندسة القاهرة', 'current_job' => 'لا أعمل', 'email' => 'x@example.com', 'title' => 'DevOps', 'years' => '4 – 7 سنين',
             'cv' => UploadedFile::fake()->create('cv.pdf', 10, 'application/pdf'),
         ];
 
@@ -103,14 +124,14 @@ class SiteFormsTest extends TestCase
 
     public function test_bots_filling_the_hidden_field_are_ignored(): void
     {
-        $this->postJson('/forms/call', ['name' => 'bot', 'phone' => '01012345678', 'website' => 'http://spam.example'])->assertOk();
+        $this->postJson('/forms/call', ['name' => 'bot', 'phone' => '01012345678', 'study' => 'هندسة القاهرة', 'current_job' => 'لا أعمل', 'website' => 'http://spam.example'])->assertOk();
 
         $this->assertSame(0, FormSubmission::count());
     }
 
     public function test_pages_outside_the_site_are_not_kept(): void
     {
-        $this->postJson('/forms/call', ['name' => 'Ali', 'phone' => '01012345678', 'page' => 'javascript:alert(1)'])->assertOk();
+        $this->postJson('/forms/call', ['name' => 'Ali', 'phone' => '01012345678', 'study' => 'هندسة القاهرة', 'current_job' => 'لا أعمل', 'page' => 'javascript:alert(1)'])->assertOk();
 
         $this->assertNull(FormSubmission::sole()->page);
     }
@@ -118,7 +139,7 @@ class SiteFormsTest extends TestCase
     public function test_the_source_of_a_request_is_kept_and_shown_to_the_admin(): void
     {
         $this->postJson('/forms/enrollment', [
-            'name' => 'Nour', 'phone' => '01012345678', 'course' => 'devops-diploma', 'source' => " google / cpc /\n search-courses ",
+            'name' => 'Nour', 'phone' => '01012345678', 'study' => 'هندسة القاهرة', 'current_job' => 'لا أعمل', 'course' => 'devops-diploma', 'source' => " google / cpc /\n search-courses ",
         ])->assertOk();
 
         $s = FormSubmission::sole();
@@ -135,7 +156,7 @@ class SiteFormsTest extends TestCase
     public function test_a_bad_source_never_stops_a_request(): void
     {
         foreach ([['x'], '', "\x00 ", str_repeat('ا', 400)] as $source) {
-            $this->postJson('/forms/call', ['name' => 'Ali', 'phone' => '01012345678', 'source' => $source])->assertOk();
+            $this->postJson('/forms/call', ['name' => 'Ali', 'phone' => '01012345678', 'study' => 'هندسة القاهرة', 'current_job' => 'لا أعمل', 'source' => $source])->assertOk();
         }
 
         [$array, $empty, $control, $long] = FormSubmission::orderBy('id')->get()->all();
@@ -165,14 +186,14 @@ class SiteFormsTest extends TestCase
     public function test_forms_are_rate_limited(): void
     {
         foreach (range(1, 6) as $i) {
-            $this->postJson('/forms/call', ['name' => 'Ali', 'phone' => '01012345678'])->assertOk();
+            $this->postJson('/forms/call', ['name' => 'Ali', 'phone' => '01012345678', 'study' => 'هندسة القاهرة', 'current_job' => 'لا أعمل'])->assertOk();
         }
-        $this->postJson('/forms/call', ['name' => 'Ali', 'phone' => '01012345678'])->assertStatus(429);
+        $this->postJson('/forms/call', ['name' => 'Ali', 'phone' => '01012345678', 'study' => 'هندسة القاهرة', 'current_job' => 'لا أعمل'])->assertStatus(429);
     }
 
     public function test_admin_sees_requests_and_subscribers_and_can_export(): void
     {
-        $this->postJson('/forms/testimonial', ['name' => 'Omar', 'course' => 'rhcsa', 'text' => str_repeat('كورس ممتاز جدا ', 3), 'consent' => 'on'])->assertOk();
+        $this->postJson('/forms/testimonial', ['name' => 'Omar', 'course' => 'rhcsa', 'study' => 'هندسة القاهرة', 'job' => 'لا أعمل', 'text' => str_repeat('كورس ممتاز جدا ', 3), 'consent' => 'on'])->assertOk();
         $this->postJson('/forms/newsletter', ['email' => 'omar@example.com', 'topics' => ['courses']])->assertOk();
         $s = FormSubmission::sole();
 
@@ -229,7 +250,7 @@ class SiteFormsTest extends TestCase
         $this->assertSame(['DevOps Engineer Diploma', 'AWS Cloud Professional'], $s->data['interests']);
 
         $this->actingAs($this->admin())->get(route('admin.inbox.index', ['type' => 'waitlist']))->assertOk()
-            ->assertSeeInOrder(['الدراسة الحالية', 'الوظيفة الحالية', 'المعرفة السابقة بالمجال', 'مهتم بكورسات', 'ملاحظات'])
+            ->assertSeeInOrder(['الدراسة', 'الوظيفة الحالية', 'المعرفة السابقة بالمجال', 'مهتم بكورسات', 'ملاحظات'])
             ->assertSeeInOrder(['Hana Adel', 'هندسة القاهرة', 'Support', 'Linux أساسيات', 'DevOps Engineer Diploma، AWS Cloud Professional', 'يفضل الجمعة']);
     }
 
@@ -245,7 +266,7 @@ class SiteFormsTest extends TestCase
     public function test_excel_export_keeps_text_as_text_and_dates_as_dates(): void
     {
         $this->travelTo('2026-12-07 10:30:00'); // UTC; 12:30 in Cairo
-        $this->postJson('/forms/call', ['name' => '=HYPERLINK("http://evil.example")', 'phone' => '01012345678'])->assertOk();
+        $this->postJson('/forms/call', ['name' => '=HYPERLINK("http://evil.example")', 'phone' => '01012345678', 'study' => 'هندسة القاهرة', 'current_job' => 'لا أعمل'])->assertOk();
 
         $response = $this->actingAs($this->admin())->get(route('admin.inbox.export'))->assertOk();
         $this->assertStringEndsWith('.xlsx"', $response->headers->get('Content-Disposition'));

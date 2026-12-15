@@ -57,7 +57,7 @@ class MetaPixelTest extends TestCase
 
         $this->withCredentials()->withUnencryptedCookie('_fbp', 'fb.1.1700000000000.123456789')
             ->postJson('/forms/enrollment', [
-                'name' => 'Ahmed Ali', 'phone' => '0101 234 5678', 'course' => 'aws-pro', 'mode' => 'live',
+                'name' => 'Ahmed Ali', 'phone' => '0101 234 5678', 'study' => 'هندسة القاهرة', 'current_job' => 'لا أعمل', 'course' => 'aws-pro', 'mode' => 'live',
                 'event_id' => 'abc-123-def-456', 'page' => '/courses/aws-pro',
             ])->assertOk();
 
@@ -83,12 +83,12 @@ class MetaPixelTest extends TestCase
     public function test_nothing_is_sent_without_the_token_or_for_forms_that_are_not_leads(): void
     {
         $this->enable(token: false);
-        $this->postJson('/forms/syllabus', ['name' => 'Ahmed', 'phone' => '01012345678', 'course' => 'aws-pro'])->assertOk();
+        $this->postJson('/forms/syllabus', ['name' => 'Ahmed', 'phone' => '01012345678', 'study' => 'هندسة القاهرة', 'current_job' => 'لا أعمل', 'course' => 'aws-pro'])->assertOk();
         Http::assertNothingSent();
 
         $this->enable();
         $this->postJson('/forms/testimonial', [
-            'name' => 'Ahmed', 'course' => 'aws-pro', 'text' => str_repeat('كورس ممتاز ', 5), 'consent' => '1',
+            'name' => 'Ahmed', 'course' => 'aws-pro', 'study' => 'هندسة القاهرة', 'job' => 'لا أعمل', 'text' => str_repeat('كورس ممتاز ', 5), 'consent' => '1',
         ])->assertOk();
         Http::assertNothingSent();
     }

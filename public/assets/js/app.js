@@ -407,7 +407,7 @@ function waitlistForm() {
    <div class="row2"><div class="field"><label for="wl-n">الاسم <i>*</i></label><input id="wl-n" name="name" required autocomplete="name"></div>
     <div class="field"><label for="wl-p">رقم الموبايل / واتساب <i>*</i></label><input id="wl-p" name="phone" type="tel" dir="ltr" required autocomplete="tel"></div></div>
    <div class="field"><label for="wl-s">الدراسة الحالية <i>*</i></label><input id="wl-s" name="study" required placeholder="كلية / جامعة / مدرسة"></div>
-   <div class="row2"><div class="field"><label for="wl-j">الوظيفة الحالية</label><input id="wl-j" name="current_job"></div>
+   <div class="row2"><div class="field"><label for="wl-j">الوظيفة الحالية <i>*</i></label><input id="wl-j" name="current_job" required maxlength="160" placeholder="اكتب لا أعمل في حالة عدم وجود وظيفة"></div>
     <div class="field"><label for="wl-e">المعرفة السابقة بالمجال</label><input id="wl-e" name="experience" placeholder="مثلًا: Linux أساسيات"></div></div>
    <fieldset class="field"><legend>مهتم بأنهي كورسات؟ <small>(اختار واحد أو أكتر)</small></legend><div class="pick">${courses.map(c => `<label><input type="checkbox" name="interests[]" value="${esc(c)}"><span dir="ltr">${esc(c)}</span></label>`).join('')}</div></fieldset>
    <div class="field"><label for="wl-m">ملاحظات</label><textarea id="wl-m" name="message" rows="3"></textarea></div>

@@ -34,7 +34,8 @@
    <div class="row2"><div class="field"><label for="i-n">الاسم بالكامل <i>*</i></label><input id="i-n" name="name" required autocomplete="name"></div>
     <div class="field"><label for="i-p">الموبايل / واتساب <i>*</i></label><input id="i-p" name="phone" type="tel" dir="ltr" required></div></div>
    <div class="row2"><div class="field"><label for="i-e">الإيميل <i>*</i></label><input id="i-e" name="email" type="email" dir="ltr" required></div>
-    <div class="field"><label for="i-t">المسمى الوظيفي الحالي <i>*</i></label><input id="i-t" name="title" dir="ltr" required placeholder="Senior DevOps Engineer"></div></div>
+    <div class="field"><label for="i-t">الوظيفة الحالية <i>*</i></label><input id="i-t" name="title" required maxlength="160" placeholder="اكتب لا أعمل في حالة عدم وجود وظيفة"></div></div>
+   <div class="field"><label for="i-ed">الدراسة <i>*</i></label><input id="i-ed" name="study" required maxlength="160" placeholder="مثلًا: هندسة اتصالات، جامعة القاهرة"></div>
    <div class="row2"><div class="field"><label for="i-y">سنين الخبرة <i>*</i></label><select id="i-y" name="years" required><option value="">اختار</option>@foreach (setting('forms.instructor_experience', []) as $o)<option>{{ $o }}</option>@endforeach</select></div>
     <div class="field"><label for="i-x">خبرة تدريس سابقة؟</label><select id="i-x" name="teaching">@foreach (setting('forms.instructor_teaching', []) as $o)<option>{{ $o }}</option>@endforeach</select></div></div>
    <fieldset class="field"><legend>عايز تدرّس إيه؟ <i style="color:var(--red);font-style:normal">*</i></legend><div class="checks" id="tr"></div>

@@ -247,6 +247,7 @@
      <div class="field"><label for="sc-a">السن <i>*</i></label><input id="sc-a" name="age" type="number" inputmode="numeric" min="16" max="60" required></div></div>
     <div class="row2"><div class="field"><label for="sc-fc">الكلية والتخصص <i>*</i></label><input id="sc-fc" name="faculty" required maxlength="160" placeholder="مثلًا: حاسبات، علوم حاسب"></div>
      <div class="field"><label for="sc-g">سنة التخرج <i>*</i></label><select id="sc-g" name="grad_year" required><option value="">اختار</option>@foreach (range(now()->year + 1, now()->year - 12) as $y)<option>{{ $y }}</option>@endforeach</select></div></div>
+    <div class="field"><label for="sc-jb">الوظيفة الحالية <i>*</i></label><input id="sc-jb" name="current_job" required maxlength="160" placeholder="اكتب لا أعمل في حالة عدم وجود وظيفة"></div>
     <div class="row2">{{ $select('city', 'ساكن فين') }}{{ $select('military', 'الموقف من التجنيد') }}</div>
     <div class="row2">{{ $select('full_time', 'متفرغ 5 أيام في الأسبوع؟') }}{{ $select('laptop', 'عندك لابتوب شخصي مناسب؟') }}</div>
     <div class="row2">{{ $select('level', 'مستواك دلوقتي في المجال') }}

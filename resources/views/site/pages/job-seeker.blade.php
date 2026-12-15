@@ -21,6 +21,8 @@
     <div class="field"><label for="s-p">الموبايل / واتساب <i>*</i></label><input id="s-p" name="phone" type="tel" dir="ltr" required></div></div>
    <div class="row2"><div class="field"><label for="s-e">الإيميل <i>*</i></label><input id="s-e" name="email" type="email" dir="ltr" required></div>
     <div class="field"><label for="s-c">المحافظة</label><select id="s-c" name="city">@foreach (setting('forms.seeker_cities', []) as $o)<option>{{ $o }}</option>@endforeach</select></div></div>
+   <div class="row2"><div class="field"><label for="s-ed">الدراسة <i>*</i></label><input id="s-ed" name="study" required maxlength="160" placeholder="مثلًا: هندسة اتصالات، جامعة القاهرة"></div>
+    <div class="field"><label for="s-jb">الوظيفة الحالية <i>*</i></label><input id="s-jb" name="current_job" required maxlength="160" placeholder="اكتب لا أعمل في حالة عدم وجود وظيفة"></div></div>
    <div class="row2"><div class="field"><label for="s-r">الوظيفة المستهدفة <i>*</i></label><select id="s-r" name="role" required><option value="">اختار</option>@foreach (setting('forms.seeker_roles', []) as $o)<option>{{ $o }}</option>@endforeach</select></div>
     <div class="field"><label for="s-y">سنين الخبرة</label><select id="s-y" name="years">@foreach (setting('forms.seeker_experience', []) as $o)<option>{{ $o }}</option>@endforeach</select></div></div>
    <fieldset class="field"><legend>المهارات</legend><div class="checks" id="sk"></div></fieldset>

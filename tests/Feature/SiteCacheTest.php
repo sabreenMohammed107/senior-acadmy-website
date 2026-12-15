@@ -26,7 +26,7 @@ class SiteCacheTest extends TestCase
         $this->get('/courses')->assertOk()->assertSee('Title A', false)->assertDontSee('Title B', false);
 
         // A visitor sending a form does not empty the cache...
-        $this->postJson('/forms/call', ['name' => 'Ali', 'phone' => '01012345678'])->assertOk();
+        $this->postJson('/forms/call', ['name' => 'Ali', 'phone' => '01012345678', 'study' => 'هندسة القاهرة', 'current_job' => 'لا أعمل'])->assertOk();
         $this->get('/courses')->assertSee('Title A', false);
 
         // ...an edit from the admin does, and shows at once.

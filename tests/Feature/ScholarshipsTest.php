@@ -18,7 +18,7 @@ class ScholarshipsTest extends TestCase
 
     private const ANSWERS = [
         'track' => 'flutter', 'name' => 'Sara Mahmoud', 'phone' => '01012345678', 'email' => 'Sara@Example.com',
-        'age' => 24, 'faculty' => 'حاسبات ومعلومات', 'grad_year' => 2025, 'city' => 'القاهرة', 'military' => 'لا ينطبق (للبنات)',
+        'age' => 24, 'faculty' => 'حاسبات ومعلومات', 'grad_year' => 2025, 'current_job' => 'لا أعمل', 'city' => 'القاهرة', 'military' => 'لا ينطبق (للبنات)',
         'full_time' => 'أيوه، متفرغ', 'laptop' => 'أيوه', 'level' => 'ذاكرت الأساسيات', 'consent' => '1', 'page' => '/scholarships',
     ];
 
@@ -121,7 +121,7 @@ class ScholarshipsTest extends TestCase
     {
         $this->postJson('/forms/scholarship', ['track' => 'cooking', 'name' => 'Ali', 'phone' => '01012345678', 'city' => 'باريس'])
             ->assertStatus(422)
-            ->assertJsonValidationErrors(['track', 'email', 'age', 'faculty', 'grad_year', 'city', 'military', 'full_time', 'laptop', 'level', 'consent']);
+            ->assertJsonValidationErrors(['track', 'email', 'age', 'faculty', 'grad_year', 'current_job', 'city', 'military', 'full_time', 'laptop', 'level', 'consent']);
 
         $this->assertSame(0, FormSubmission::count());
     }
