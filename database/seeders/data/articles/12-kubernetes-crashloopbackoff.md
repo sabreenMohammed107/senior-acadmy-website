@@ -6,7 +6,7 @@ icon: refresh
 title: حل مشكلة CrashLoopBackOff في Kubernetes خطوة بخطوة
 seo_title: حل CrashLoopBackOff في Kubernetes
 excerpt: الـ pod بيقع ويقوم؟ خطوات ثابتة تعرف بيها السبب: exit codes و OOMKilled و probes وإعدادات ناقصة، مع الأمر المناسب لكل حالة.
-published_at: 2026-12-13
+published_at: 2025-04-03
 ---
 `CrashLoopBackOff` مش اسم المشكلة، ده عَرَض. معناه إن الـ container بيشتغل ويقع، و Kubernetes بيعيد تشغيله، وبيستنى وقت أطول بين كل محاولة والتانية لحد 5 دقايق. السبب الحقيقي جوه الـ container، وهنوصله بأربع أوامر.
 

@@ -6,7 +6,7 @@ icon: pipeline
 title: يعني إيه CI/CD؟ شرح الـ pipeline من الـ commit لحد الـ production
 seo_title: يعني إيه CI/CD؟ شرح pipeline بالعربي
 excerpt: الفرق بين Continuous Integration و Delivery و Deployment، مراحل pipeline محترم، طرق النشر الآمن، وإزاي تختار بين Jenkins و GitHub Actions.
-published_at: 2026-12-13
+published_at: 2025-12-14
 ---
 CI/CD هو الخط اللي الكود بيمشي عليه من أول الـ commit لحد المستخدم، من غير خطوات يدوية. زي خط الإنتاج في مصنع: كل محطة بتفحص حاجة، واللي فيه عيب ما بيكملش.
 

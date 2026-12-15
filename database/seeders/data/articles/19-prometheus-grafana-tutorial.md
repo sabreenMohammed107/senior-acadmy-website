@@ -6,7 +6,7 @@ icon: chart
 title: شرح Prometheus و Grafana بالعربي: أول dashboard وأول alert
 seo_title: شرح Prometheus و Grafana بالعربي عملي
 excerpt: شغّل Prometheus و Grafana على جهازك بـ Docker Compose، اتعلم PromQL من الصفر، واكتب alert مفيد مش مزعج، خطوة بخطوة.
-published_at: 2026-12-13
+published_at: 2025-11-08
 ---
 من غير مراقبة، أول واحد هيعرف إن الموقع واقع هو العميل. Prometheus بيجمع الأرقام ويحفظها، و Grafana بيرسمها. في الدرس ده هتشغّل الاتنين وتكتب أول تنبيه.
 

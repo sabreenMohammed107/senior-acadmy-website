@@ -6,7 +6,7 @@ icon: container
 title: شرح Docker بالعربي للمبتدئين: من أول container لحد Dockerfile
 seo_title: شرح Docker بالعربي للمبتدئين خطوة بخطوة
 excerpt: درس Docker من الصفر: الفرق بين image و container و virtual machine، أهم الأوامر، وكتابة Dockerfile لتطبيق Python بخطوات واضحة.
-published_at: 2026-12-13
+published_at: 2026-04-20
 ---
 "عندي شغال" أشهر جملة في تاريخ البرمجة. Docker بيحلها بإنه يحط التطبيق ومكتباته وإعدادات تشغيله في حزمة واحدة، تشتغل بنفس الشكل على جهازك وعلى السيرفر.
 

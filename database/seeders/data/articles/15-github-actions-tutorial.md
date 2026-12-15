@@ -6,7 +6,7 @@ icon: pipeline
 title: درس GitHub Actions بالعربي: أول workflow لبناء واختبار ونشر تطبيقك
 seo_title: شرح GitHub Actions بالعربي بمثال عملي
 excerpt: اكتب أول workflow في GitHub Actions: triggers و jobs و steps و secrets و cache، وابني Docker image وارفعها على GHCR بخطوات مشروحة.
-published_at: 2026-12-13
+published_at: 2026-02-12
 ---
 لو الكود بتاعك على GitHub، عندك نظام CI/CD جاهز من غير ما تسطّب سيرفر. كل اللي محتاجه ملف YAML في فولدر `.github/workflows`.
 

@@ -6,7 +6,7 @@ icon: terminal
 title: درس Bash Scripting للمبتدئين: اكتب أول script أتمتة ينفع production
 seo_title: درس Bash Scripting للمبتدئين بالعربي
 excerpt: المتغيرات والشروط والـ loops والـ functions في Bash، وإزاي تكتب script نسخ احتياطي آمن بـ set -euo pipefail وتشغّله بـ cron.
-published_at: 2026-12-13
+published_at: 2025-07-18
 ---
 أي أمر بتكتبه أكتر من مرتين يستاهل يبقى script. الدرس ده بيبدأ من أول سطر، وبيخلص بـ script نسخ احتياطي كامل تقدر تستخدمه.
 

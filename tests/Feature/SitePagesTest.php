@@ -21,6 +21,11 @@ class SitePagesTest extends TestCase
             ->mapWithKeys(fn ($url) => [$url => [$url]])->all();
     }
 
+    public function test_about_page_lists_graduates_without_a_proof_and_never_calls_them_drafts(): void
+    {
+        $this->get('/about')->assertOk()->assertSee('إسراء شعبان')->assertSee('شوف الإثبات')->assertDontSee('مسودة')->assertDontSee('بيتجهّز');
+    }
+
     public function test_every_review_on_the_testimonials_page_has_a_proof_that_exists(): void
     {
         $proof = app(\App\Support\SiteData::class)->proof();
@@ -136,7 +141,8 @@ class SitePagesTest extends TestCase
     public function test_every_article_opens_and_its_links_and_images_exist(): void
     {
         $articles = Article::listed()->get();
-        $this->assertCount(30, $articles);
+        $this->assertCount(114, $articles);
+        $this->assertCount(114, $articles->pluck('published_at')->unique(), 'every article has its own date');
 
         $list = $this->get('/blog')->assertOk()->getContent();
         $sitemap = $this->get('/sitemap.xml')->getContent();

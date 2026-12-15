@@ -6,7 +6,7 @@ icon: globe
 title: أساسيات الشبكات لمهندس DevOps: IP و DNS و Ports و Load Balancer
 seo_title: أساسيات الشبكات لمهندس DevOps بالعربي
 excerpt: اللي محتاجه فعلًا من الشبكات عشان تشتغل DevOps: CIDR و DNS و TCP والـ ports و TLS والـ load balancer، وإزاي تشخّص أي مشكلة اتصال.
-published_at: 2026-12-13
+published_at: 2025-07-08
 ---
 مش محتاج CCNA عشان تشتغل DevOps، بس محتاج تفهم الطلب بيمشي إزاي من المتصفح لحد الداتابيز. معظم رسائل `connection refused` و `timeout` بتتحل بالمعلومات اللي في الدرس ده.
 

@@ -6,7 +6,7 @@ icon: wheel
 title: شرح Kubernetes بالعربي للمبتدئين: Pods و Deployments و Services عملي
 seo_title: شرح Kubernetes بالعربي للمبتدئين
 excerpt: افهم Kubernetes من المشكلة اللي بيحلها، ومكونات الـ cluster، وانشر أول تطبيق على جهازك بـ kubectl مع scaling وتحديث و rollback.
-published_at: 2026-12-13
+published_at: 2026-08-19
 ---
 لو عندك container واحد على سيرفر واحد، Docker كفاية. المشكلة بتبدأ مع عشرات الـ containers: مين يشغّل البديل لو واحد وقع الساعة 3 الفجر؟ ومين يوزّع الحمل؟ ده شغل Kubernetes، واختصاره K8s.
 

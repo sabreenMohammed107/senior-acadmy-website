@@ -1,0 +1,1294 @@
+{
+ "linux-disk-full": {
+  "tag": "Linux",
+  "h1": "الديسك اتملى؟ / {No space left}",
+  "icons": [
+   "linux"
+  ],
+  "term": [
+   "server",
+   "$ df -h /",
+   "!/dev/sda1   50G   50G   0  100%",
+   "$ df -i /",
+   "$ du -xh / | sort -h | tail",
+   "$ lsof +L1"
+  ]
+ },
+ "systemd-service-file": {
+  "tag": "Linux",
+  "h1": "شغّل تطبيقك كـ / {systemd service}",
+  "icons": [
+   "linux"
+  ],
+  "term": [
+   "/etc/systemd/system/api.service",
+   "[Service]",
+   "User=api",
+   "ExecStart=/opt/api/bin/api",
+   "Restart=on-failure",
+   "+● active (running)"
+  ]
+ },
+ "cron-vs-systemd-timers": {
+  "tag": "Linux",
+  "h1": "جدول مهامك بـ / {cron}",
+  "icons": [
+   "linux"
+  ],
+  "term": [
+   "crontab -e",
+   "~# min hour day month weekday",
+   "0 3 * * * /opt/backup.sh",
+   "*/5 * * * * /opt/check.sh",
+   "$ systemctl list-timers"
+  ]
+ },
+ "ssh-keys-config": {
+  "tag": "Linux",
+  "h1": "شرح / {SSH keys}",
+  "icons": [
+   "linux"
+  ],
+  "term": [
+   "laptop",
+   "$ ssh-keygen -t ed25519",
+   "$ ssh-copy-id ali@10.0.1.20",
+   "$ ssh web1",
+   "+Welcome to Ubuntu"
+  ]
+ },
+ "linux-high-load": {
+  "tag": "Linux",
+  "h1": "السيرفر بطيء؟ / اقرا {load average}",
+  "icons": [
+   "linux"
+  ],
+  "term": [
+   "server",
+   "$ uptime",
+   "!load average: 12.4, 8.1, 3.0",
+   "$ nproc",
+   "4",
+   "$ vmstat 1"
+  ]
+ },
+ "linux-oom-killer": {
+  "tag": "Linux",
+  "h1": "مين قتل / {الـ process}؟",
+  "icons": [
+   "linux",
+   "docker",
+   "kubernetes"
+  ],
+  "term": [
+   "server",
+   "$ dmesg -T | grep -i oom",
+   "!Out of memory: Killed process",
+   "!4121 (java)",
+   "$ free -h"
+  ]
+ },
+ "grep-sed-awk": {
+  "tag": "Linux",
+  "h1": "{grep · sed · awk} / في أمثلة حقيقية",
+  "icons": [
+   "linux"
+  ],
+  "term": [
+   "access.log",
+   "$ awk '{print $1}' access.log \\",
+   "  | sort | uniq -c \\",
+   "  | sort -rn | head",
+   "~  8412 203.0.113.7"
+  ]
+ },
+ "linux-find-command": {
+  "tag": "Linux",
+  "h1": "شرح أمر / {find}",
+  "icons": [
+   "linux"
+  ],
+  "term": [
+   "server",
+   "$ find /var/log -name \"*.log\" \\",
+   "  -mtime +30 -size +10M",
+   "./app/old-1.log",
+   "./app/old-2.log"
+  ]
+ },
+ "journalctl-logs": {
+  "tag": "Linux",
+  "h1": "اقرا اللوج بـ / {journalctl}",
+  "icons": [
+   "linux"
+  ],
+  "term": [
+   "server",
+   "$ journalctl -u nginx -f",
+   "$ journalctl -p err -b",
+   "$ journalctl --since \"10 min ago\"",
+   "!bind() to 0.0.0.0:80 failed"
+  ]
+ },
+ "lvm-extend-disk": {
+  "tag": "Linux",
+  "h1": "كبّر الديسك / من غير {downtime}",
+  "icons": [
+   "linux"
+  ],
+  "term": [
+   "server",
+   "$ lsblk",
+   "$ pvresize /dev/sda3",
+   "$ lvextend -r -l +100%FREE \\",
+   "  /dev/ubuntu-vg/ubuntu-lv",
+   "+now 100G"
+  ]
+ },
+ "nginx-reverse-proxy": {
+  "tag": "Linux",
+  "h1": "{Nginx} / reverse proxy",
+  "icons": [
+   "linux"
+  ],
+  "term": [
+   "/etc/nginx/conf.d/api.conf",
+   "location / {",
+   "  proxy_pass http://app:8000;",
+   "  proxy_set_header Host $host;",
+   "}",
+   "$ nginx -t",
+   "+test is successful"
+  ]
+ },
+ "nginx-502-bad-gateway": {
+  "tag": "Linux",
+  "h1": "حل مشكلة / {502 Bad Gateway}",
+  "icons": [
+   "linux"
+  ],
+  "term": [
+   "error.log",
+   "!connect() failed (111:",
+   "!Connection refused)",
+   "while connecting to upstream",
+   "$ ss -tlnp | grep 8000",
+   "$ systemctl status api"
+  ]
+ },
+ "certbot-https-nginx": {
+  "tag": "Linux",
+  "h1": "{HTTPS} مجاني / بـ Certbot",
+  "icons": [
+   "linux"
+  ],
+  "term": [
+   "server",
+   "$ certbot --nginx \\",
+   "  -d example.com",
+   "+Successfully received certificate",
+   "$ certbot renew --dry-run",
+   "+all renewals succeeded"
+  ]
+ },
+ "ufw-firewall": {
+  "tag": "Linux",
+  "h1": "جدار حماية / {UFW}",
+  "icons": [
+   "linux"
+  ],
+  "term": [
+   "server",
+   "$ ufw default deny incoming",
+   "$ ufw allow OpenSSH",
+   "$ ufw allow 443/tcp",
+   "$ ufw enable",
+   "+Firewall is active"
+  ]
+ },
+ "rsync-backup": {
+  "tag": "Linux",
+  "h1": "نسخ ونقل بـ / {rsync}",
+  "icons": [
+   "linux"
+  ],
+  "term": [
+   "laptop",
+   "$ rsync -avh --progress \\",
+   "  ./site/ web1:/srv/site/",
+   "sent 1.2M bytes",
+   "+speedup is 412.06"
+  ]
+ },
+ "curl-for-devops": {
+  "tag": "Linux",
+  "h1": "شخّص أي API / بـ {curl}",
+  "icons": [
+   "linux"
+  ],
+  "term": [
+   "laptop",
+   "$ curl -sS -o /dev/null \\",
+   "  -w \"%{http_code}\" \\",
+   "  https://api.example.com",
+   "+200"
+  ]
+ },
+ "git-merge-vs-rebase": {
+  "tag": "Git",
+  "h1": "{merge} / ولا {rebase}؟",
+  "icons": [
+   "git"
+  ],
+  "term": [
+   "git log --oneline --graph",
+   "*   Merge branch 'login'",
+   "|\\",
+   "| * add login form",
+   "* | fix header",
+   "|/",
+   "~* initial commit"
+  ]
+ },
+ "git-undo-changes": {
+  "tag": "Git",
+  "h1": "غلطت في {Git}؟ / ارجع فيها",
+  "icons": [
+   "git"
+  ],
+  "term": [
+   "repo",
+   "$ git restore app.py",
+   "$ git reset --soft HEAD~1",
+   "$ git revert a1b2c3d",
+   "$ git reflog",
+   "+everything is recoverable"
+  ]
+ },
+ "git-merge-conflict": {
+  "tag": "Git",
+  "h1": "حل {conflict} / من غير خساير",
+  "icons": [
+   "git"
+  ],
+  "term": [
+   "config.py",
+   "!<<<<<<< HEAD",
+   "TIMEOUT = 30",
+   "!=======",
+   "TIMEOUT = 60",
+   "!>>>>>>> main"
+  ]
+ },
+ "git-branching-strategies": {
+  "tag": "Git",
+  "h1": "{GitFlow} ولا / {Trunk-based}؟",
+  "icons": [
+   "git",
+   "github"
+  ],
+  "term": [
+   "branches",
+   "main      ●──●──●──●──●",
+   "feature      └─●─┘",
+   "~lives: 1 day",
+   "+merge · test · deploy"
+  ]
+ },
+ "git-leaked-secret": {
+  "tag": "Git",
+  "h1": "رفعت {secret} / على GitHub؟",
+  "icons": [
+   "git",
+   "github"
+  ],
+  "term": [
+   "terminal",
+   "!1. revoke the key",
+   "!2. check usage logs",
+   "$ git filter-repo \\",
+   "  --path .env --invert-paths",
+   "+3. scan every commit"
+  ]
+ },
+ "docker-networking": {
+  "tag": "Docker",
+  "h1": "شبكات / {Docker}",
+  "icons": [
+   "docker"
+  ],
+  "term": [
+   "terminal",
+   "$ docker network create app",
+   "$ docker run -d --name db \\",
+   "  --network app postgres:17",
+   "$ docker exec api ping db",
+   "+db (172.18.0.2)"
+  ]
+ },
+ "docker-volumes-vs-bind-mounts": {
+  "tag": "Docker",
+  "h1": "{volume} / ولا bind mount؟",
+  "icons": [
+   "docker"
+  ],
+  "term": [
+   "terminal",
+   "$ docker volume create pgdata",
+   "$ docker run -d \\",
+   "  -v pgdata:/var/lib/... \\",
+   "  postgres:17",
+   "+data survives docker rm"
+  ]
+ },
+ "dockerfile-cmd-vs-entrypoint": {
+  "tag": "Docker",
+  "h1": "{CMD} ولا / {ENTRYPOINT}؟",
+  "icons": [
+   "docker"
+  ],
+  "term": [
+   "Dockerfile",
+   "FROM python:3.12-slim",
+   "ENTRYPOINT [\"python\"]",
+   "CMD [\"app.py\"]",
+   "$ docker run img",
+   "+→ python app.py"
+  ]
+ },
+ "docker-vs-virtual-machine": {
+  "tag": "Docker",
+  "h1": "{Docker} ولا / Virtual Machine؟",
+  "icons": [
+   "docker",
+   "linux"
+  ],
+  "term": [
+   "compare",
+   "VM         own kernel   ~GBs",
+   "container  host kernel  ~MBs",
+   "$ docker run --rm alpine \\",
+   "  uname -r",
+   "~same kernel as the host"
+  ]
+ },
+ "docker-exit-codes": {
+  "tag": "Docker",
+  "h1": "{Exited (137)} / يعني إيه؟",
+  "icons": [
+   "docker"
+  ],
+  "term": [
+   "terminal",
+   "$ docker ps -a",
+   "!api   Exited (137) 2m ago",
+   "$ docker logs --tail 50 api",
+   "$ docker inspect api",
+   "!\"OOMKilled\": true"
+  ]
+ },
+ "docker-build-cache": {
+  "tag": "Docker",
+  "h1": "{docker build} / أسرع",
+  "icons": [
+   "docker",
+   "githubactions"
+  ],
+  "term": [
+   "docker build .",
+   "+=> CACHED [2/5] COPY req.txt",
+   "+=> CACHED [3/5] RUN pip inst",
+   "=> [4/5] COPY . .       0.3s",
+   "+finished in 2.1s"
+  ]
+ },
+ "docker-security": {
+  "tag": "Docker",
+  "h1": "أمّن / {Docker}",
+  "icons": [
+   "docker"
+  ],
+  "term": [
+   "docker run",
+   "--user 10001",
+   "--read-only",
+   "--cap-drop ALL",
+   "--security-opt \\",
+   "  no-new-privileges",
+   "+least privilege"
+  ]
+ },
+ "docker-clean-disk": {
+  "tag": "Docker",
+  "h1": "Docker واكل / {الديسك}؟",
+  "icons": [
+   "docker"
+  ],
+  "term": [
+   "docker system df",
+   "Images         48   31.2GB",
+   "Containers     12    1.1GB",
+   "Volumes         9   14.0GB",
+   "Build Cache   210   22.7GB",
+   "+reclaimable: 46GB"
+  ]
+ },
+ "docker-healthcheck": {
+  "tag": "Docker",
+  "h1": "{HEALTHCHECK} / في Docker",
+  "icons": [
+   "docker"
+  ],
+  "term": [
+   "docker ps",
+   "!api   Up 3h (unhealthy)",
+   "+db    Up 3h (healthy)",
+   "$ docker inspect api",
+   "!curl: (28) timed out"
+  ]
+ },
+ "docker-registry-push": {
+  "tag": "Docker",
+  "h1": "ارفع الـ image / على {registry}",
+  "icons": [
+   "docker",
+   "github"
+  ],
+  "term": [
+   "terminal",
+   "$ docker tag api \\",
+   "  ghcr.io/org/api:1.4.0",
+   "$ docker push \\",
+   "  ghcr.io/org/api:1.4.0",
+   "+digest: sha256:8f3c..."
+  ]
+ },
+ "docker-logs-rotation": {
+  "tag": "Docker",
+  "h1": "لوج Docker / {ملوش حد}؟",
+  "icons": [
+   "docker"
+  ],
+  "term": [
+   "daemon.json",
+   "{",
+   "  \"log-driver\": \"local\",",
+   "  \"log-opts\": {",
+   "    \"max-size\": \"20m\",",
+   "    \"max-file\": \"5\"",
+   "  }",
+   "}"
+  ]
+ },
+ "kubernetes-vs-docker": {
+  "tag": "Kubernetes",
+  "h1": "{Docker} ولا / {Kubernetes}؟",
+  "icons": [
+   "docker",
+   "kubernetes"
+  ],
+  "term": [
+   "roles",
+   "docker build   → image",
+   "docker push    → registry",
+   "kubectl apply  → 3 nodes",
+   "+10 pods · self-healing"
+  ]
+ },
+ "kubectl-commands": {
+  "tag": "Kubernetes",
+  "h1": "أوامر / {kubectl}",
+  "icons": [
+   "kubernetes"
+  ],
+  "term": [
+   "terminal",
+   "$ kubectl get pods -o wide",
+   "$ kubectl describe pod api",
+   "$ kubectl logs api --previous",
+   "$ kubectl rollout undo \\",
+   "  deploy/api"
+  ]
+ },
+ "kubernetes-service-types": {
+  "tag": "Kubernetes",
+  "h1": "أنواع / {Services}",
+  "icons": [
+   "kubernetes"
+  ],
+  "term": [
+   "kubectl get svc",
+   "api   ClusterIP     80",
+   "web   NodePort      80:30080",
+   "shop  LoadBalancer  443",
+   "$ kubectl get endpointslices",
+   "+10.1.2.7, 10.1.3.4"
+  ]
+ },
+ "kubernetes-ingress": {
+  "tag": "Kubernetes",
+  "h1": "{Ingress} / و Gateway API",
+  "icons": [
+   "kubernetes"
+  ],
+  "term": [
+   "ingress.yaml",
+   "shop.example.com",
+   "  /      → web:80",
+   "  /api   → api:80",
+   "tls: shop-tls",
+   "+one load balancer"
+  ]
+ },
+ "configmap-vs-secret": {
+  "tag": "Kubernetes",
+  "h1": "{ConfigMap} / ولا Secret؟",
+  "icons": [
+   "kubernetes"
+  ],
+  "term": [
+   "terminal",
+   "$ kubectl get secret db \\",
+   "  -o jsonpath='{.data.pass}' \\",
+   "  | base64 -d",
+   "!S3cretPass",
+   "~base64 is not encryption"
+  ]
+ },
+ "kubernetes-requests-limits": {
+  "tag": "Kubernetes",
+  "h1": "{requests} / و {limits}",
+  "icons": [
+   "kubernetes"
+  ],
+  "term": [
+   "deployment.yaml",
+   "resources:",
+   "  requests:",
+   "    cpu: 100m",
+   "    memory: 256Mi",
+   "  limits:",
+   "    memory: 512Mi"
+  ]
+ },
+ "kubernetes-hpa": {
+  "tag": "Kubernetes",
+  "h1": "توسيع أوتوماتيك / {HPA}",
+  "icons": [
+   "kubernetes"
+  ],
+  "term": [
+   "kubectl get hpa -w",
+   "api  cpu: 31%/60%    2",
+   "!api  cpu: 142%/60%   2",
+   "+api  cpu: 71%/60%    5",
+   "+api  cpu: 58%/60%    6"
+  ]
+ },
+ "imagepullbackoff": {
+  "tag": "Kubernetes",
+  "h1": "حل / {ImagePullBackOff}",
+  "icons": [
+   "kubernetes",
+   "docker"
+  ],
+  "term": [
+   "kubectl get pods",
+   "!api   0/1  ImagePullBackOff",
+   "$ kubectl describe pod api",
+   "!401 Unauthorized",
+   "$ kubectl create secret \\",
+   "  docker-registry regcred"
+  ]
+ },
+ "kubernetes-pod-pending": {
+  "tag": "Kubernetes",
+  "h1": "الـ pod واقفة / {Pending}؟",
+  "icons": [
+   "kubernetes"
+  ],
+  "term": [
+   "kubectl describe pod",
+   "!FailedScheduling",
+   "0/3 nodes are available:",
+   "!2 Insufficient cpu",
+   "!1 untolerated taint"
+  ]
+ },
+ "deployment-vs-statefulset": {
+  "tag": "Kubernetes",
+  "h1": "{Deployment} ولا / {StatefulSet}؟",
+  "icons": [
+   "kubernetes"
+  ],
+  "term": [
+   "kubectl get pods",
+   "api-7d9f-x2k4   random",
+   "api-7d9f-p8m1   random",
+   "+db-0            fixed name",
+   "+db-1            fixed name"
+  ]
+ },
+ "kubernetes-persistent-volumes": {
+  "tag": "Kubernetes",
+  "h1": "التخزين في / {Kubernetes}",
+  "icons": [
+   "kubernetes"
+  ],
+  "term": [
+   "kubectl get pvc",
+   "+data   Bound   20Gi   gp3",
+   "!logs   Pending",
+   "$ kubectl describe pvc logs",
+   "!no storage class is set"
+  ]
+ },
+ "kubernetes-rbac": {
+  "tag": "Kubernetes",
+  "h1": "صلاحيات / {RBAC}",
+  "icons": [
+   "kubernetes"
+  ],
+  "term": [
+   "terminal",
+   "$ kubectl auth can-i \\",
+   "  delete pods --as=ci-bot",
+   "!no",
+   "$ kubectl auth can-i \\",
+   "  patch deploy --as=ci-bot",
+   "+yes"
+  ]
+ },
+ "kubernetes-network-policy": {
+  "tag": "Kubernetes",
+  "h1": "اقفل الشبكة / {NetworkPolicy}",
+  "icons": [
+   "kubernetes"
+  ],
+  "term": [
+   "policy",
+   "+web → api     allowed",
+   "+api → db      allowed",
+   "!web → db      blocked",
+   "!dev → db      blocked"
+  ]
+ },
+ "helm-tutorial": {
+  "tag": "Kubernetes",
+  "h1": "درس / {Helm}",
+  "icons": [
+   "helm",
+   "kubernetes"
+  ],
+  "term": [
+   "terminal",
+   "$ helm upgrade --install \\",
+   "  api ./chart \\",
+   "  -f values-prod.yaml",
+   "+STATUS: deployed",
+   "REVISION: 7"
+  ]
+ },
+ "kustomize-vs-helm": {
+  "tag": "Kubernetes",
+  "h1": "{Kustomize} / ولا Helm؟",
+  "icons": [
+   "kubernetes",
+   "helm"
+  ],
+  "term": [
+   "overlays/prod",
+   "resources: [../../base]",
+   "replicas:",
+   "  - name: api",
+   "    count: 4",
+   "$ kubectl apply -k ."
+  ]
+ },
+ "kubernetes-rolling-update": {
+  "tag": "Kubernetes",
+  "h1": "حدّث من غير / {downtime}",
+  "icons": [
+   "kubernetes"
+  ],
+  "term": [
+   "kubectl rollout",
+   "1/4 updated",
+   "2/4 updated",
+   "!readiness probe failed",
+   "$ kubectl rollout undo \\",
+   "  deploy/api",
+   "+rolled back"
+  ]
+ },
+ "kubernetes-jobs-cronjobs": {
+  "tag": "Kubernetes",
+  "h1": "{CronJob} / في Kubernetes",
+  "icons": [
+   "kubernetes"
+  ],
+  "term": [
+   "kubectl get cronjob",
+   "backup   0 3 * * *   Active 0",
+   "$ kubectl create job \\",
+   "  test --from=cronjob/backup",
+   "+Complete   1/1   42s"
+  ]
+ },
+ "cka-exam-guide": {
+  "tag": "Kubernetes",
+  "h1": "امتحان / {CKA}",
+  "icons": [
+   "kubernetes"
+  ],
+  "term": [
+   "exam tips",
+   "$ alias k=kubectl",
+   "$ export do=\"--dry-run=client \\",
+   "  -o yaml\"",
+   "$ k run web --image=nginx $do",
+   "+practical · 2 hours"
+  ]
+ },
+ "blue-green-vs-canary": {
+  "tag": "CI/CD",
+  "h1": "{Blue-Green} / ولا Canary؟",
+  "icons": [
+   "kubernetes",
+   "argocd"
+  ],
+  "term": [
+   "traffic",
+   "v1  ██████████████████  90%",
+   "v2  ██                  10%",
+   "$ error rate v2: 0.1%",
+   "+promote → 50% → 100%"
+  ]
+ },
+ "jenkins-vs-github-actions": {
+  "tag": "CI/CD",
+  "h1": "{Jenkins} / ولا GitHub Actions؟",
+  "icons": [
+   "jenkins",
+   "githubactions"
+  ],
+  "term": [
+   "compare",
+   "Jenkins   self-hosted",
+   "          you patch it",
+   "Actions   hosted",
+   "          GitHub patches it",
+   "~learn both, start with one"
+  ]
+ },
+ "gitlab-ci-tutorial": {
+  "tag": "CI/CD",
+  "h1": "درس / {GitLab CI}",
+  "icons": [
+   "git",
+   "docker"
+  ],
+  "term": [
+   ".gitlab-ci.yml",
+   "stages:",
+   "  - test",
+   "  - build",
+   "  - deploy",
+   "+✓ test  ✓ build",
+   "→ deploy (manual)"
+  ]
+ },
+ "speed-up-ci-pipeline": {
+  "tag": "CI/CD",
+  "h1": "سرّع / {CI pipeline}",
+  "icons": [
+   "githubactions",
+   "docker"
+  ],
+  "term": [
+   "pipeline",
+   "!before   27m 40s",
+   "install   6m  → 20s",
+   "tests     14m → 3m",
+   "build     7m  → 1m",
+   "+after     4m 55s"
+  ]
+ },
+ "ci-cd-secrets": {
+  "tag": "CI/CD",
+  "h1": "أسرار / {CI/CD}",
+  "icons": [
+   "githubactions",
+   "aws-iam"
+  ],
+  "term": [
+   "workflow log",
+   "aws_key: ***",
+   "$ echo \"$KEY\" | base64",
+   "!QUtJQVhYWFhYWA==",
+   "~masking does not save you"
+  ]
+ },
+ "sonarqube-quality-gate": {
+  "tag": "CI/CD",
+  "h1": "{SonarQube} / Quality Gate",
+  "icons": [
+   "sonarqube",
+   "jenkins"
+  ],
+  "term": [
+   "quality gate",
+   "coverage on new code  84%",
+   "!new bugs               2",
+   "duplicated lines      1.2%",
+   "!Quality Gate: FAILED",
+   "merge blocked"
+  ]
+ },
+ "trivy-image-scanning": {
+  "tag": "CI/CD",
+  "h1": "افحص بـ / {Trivy}",
+  "icons": [
+   "docker",
+   "githubactions"
+  ],
+  "term": [
+   "trivy image api:1.4.0",
+   "Total: 37",
+   "!CRITICAL: 2   HIGH: 9",
+   "openssl   fixed in 3.0.15",
+   "$ trivy config ./terraform"
+  ]
+ },
+ "database-migrations-ci-cd": {
+  "tag": "CI/CD",
+  "h1": "{migrations} / من غير توقف",
+  "icons": [
+   "githubactions",
+   "aws-aurora"
+  ],
+  "term": [
+   "migration",
+   "1. add column full_name",
+   "2. write both columns",
+   "3. backfill old rows",
+   "4. read the new one",
+   "!5. drop old column (later)"
+  ]
+ },
+ "terraform-modules": {
+  "tag": "Terraform",
+  "h1": "شرح / {Terraform modules}",
+  "icons": [
+   "terraform",
+   "amazonwebservices"
+  ],
+  "term": [
+   "main.tf",
+   "module \"uploads\" {",
+   "  source = \"./modules/bucket\"",
+   "  name   = \"shop-uploads\"",
+   "}",
+   "+Plan: 3 to add, 0 to destroy"
+  ]
+ },
+ "terraform-variables-outputs": {
+  "tag": "Terraform",
+  "h1": "{variables} / في Terraform",
+  "icons": [
+   "terraform"
+  ],
+  "term": [
+   "variables.tf",
+   "variable \"env\" {",
+   "  type = string",
+   "  validation { ... }",
+   "}",
+   "!env must be dev or prod"
+  ]
+ },
+ "terraform-vs-ansible": {
+  "tag": "Terraform",
+  "h1": "{Terraform} / ولا Ansible؟",
+  "icons": [
+   "terraform",
+   "ansible"
+  ],
+  "term": [
+   "pipeline",
+   "terraform apply",
+   "  → vpc · ec2 · rds",
+   "ansible-playbook site.yml",
+   "  → nginx · users · config",
+   "+ready"
+  ]
+ },
+ "terraform-for-each-vs-count": {
+  "tag": "Terraform",
+  "h1": "{count} ولا / {for_each}؟",
+  "icons": [
+   "terraform"
+  ],
+  "term": [
+   "terraform plan",
+   "users = [\"ali\",\"mona\",\"sara\"]",
+   "~remove \"mona\" from the list",
+   "!count:    sara is replaced",
+   "+for_each: only mona removed"
+  ]
+ },
+ "terraform-import": {
+  "tag": "Terraform",
+  "h1": "{terraform} / import",
+  "icons": [
+   "terraform",
+   "amazonwebservices"
+  ],
+  "term": [
+   "import.tf",
+   "import {",
+   "  to = aws_s3_bucket.uploads",
+   "  id = \"shop-uploads\"",
+   "}",
+   "+Plan: 1 to import, 0 to add",
+   "+      0 to change"
+  ]
+ },
+ "terraform-environments": {
+  "tag": "Terraform",
+  "h1": "بيئات / {Terraform}",
+  "icons": [
+   "terraform",
+   "amazonwebservices"
+  ],
+  "term": [
+   "infra/",
+   "modules/",
+   "  network/  service/",
+   "envs/",
+   "  dev/main.tf",
+   "  prod/main.tf",
+   "+one state per env"
+  ]
+ },
+ "ansible-roles-vault": {
+  "tag": "Ansible",
+  "h1": "{roles} / و Vault",
+  "icons": [
+   "ansible"
+  ],
+  "term": [
+   "terminal",
+   "$ ansible-galaxy role init web",
+   "$ ansible-vault encrypt \\",
+   "  group_vars/prod/vault.yml",
+   "$ ansible-playbook site.yml \\",
+   "  --check --diff"
+  ]
+ },
+ "aws-vpc-explained": {
+  "tag": "AWS",
+  "h1": "شرح / {AWS VPC}",
+  "icons": [
+   "aws-vpc",
+   "aws-ec2"
+  ],
+  "term": [
+   "vpc 10.0.0.0/16",
+   "public   10.0.0.0/24  → IGW",
+   "public   10.0.1.0/24  → IGW",
+   "private  10.0.10.0/24 → NAT",
+   "private  10.0.11.0/24 → NAT"
+  ]
+ },
+ "aws-iam-roles-policies": {
+  "tag": "AWS",
+  "h1": "شرح / {AWS IAM}",
+  "icons": [
+   "aws-iam"
+  ],
+  "term": [
+   "policy.json",
+   "\"Effect\": \"Allow\",",
+   "\"Action\": \"s3:GetObject\",",
+   "\"Resource\":",
+   "  \"arn:aws:s3:::shop/*\"",
+   "!AccessDenied: s3:ListBucket"
+  ]
+ },
+ "aws-s3-guide": {
+  "tag": "AWS",
+  "h1": "شرح / {AWS S3}",
+  "icons": [
+   "aws-s3"
+  ],
+  "term": [
+   "terminal",
+   "$ aws s3 sync ./dist \\",
+   "  s3://shop-web --delete",
+   "$ aws s3 presign \\",
+   "  s3://shop/inv.pdf",
+   "+https://...&X-Amz-Expires"
+  ]
+ },
+ "aws-ec2-ssh-timeout": {
+  "tag": "AWS",
+  "h1": "{EC2} / مش بيفتح SSH؟",
+  "icons": [
+   "aws-ec2",
+   "linux"
+  ],
+  "term": [
+   "laptop",
+   "$ ssh ubuntu@54.10.20.30",
+   "!Connection timed out",
+   "$ nc -zv 54.10.20.30 22",
+   "$ aws ssm start-session \\",
+   "  --target i-0abc123"
+  ]
+ },
+ "security-group-vs-nacl": {
+  "tag": "AWS",
+  "h1": "{Security Group} / ولا NACL؟",
+  "icons": [
+   "aws-vpc",
+   "aws-ec2"
+  ],
+  "term": [
+   "rules",
+   "sg-alb   443 from anywhere",
+   "sg-api   8000 from sg-alb",
+   "sg-db    5432 from sg-api",
+   "+no IP addresses needed"
+  ]
+ },
+ "aws-lambda-tutorial": {
+  "tag": "AWS",
+  "h1": "درس / {AWS Lambda}",
+  "icons": [
+   "aws-lambda",
+   "aws-s3"
+  ],
+  "term": [
+   "handler.py",
+   "def handler(event, context):",
+   "    key = event[\"Records\"][0]",
+   "    return \"ok\"",
+   "!Task timed out after 3.00 s"
+  ]
+ },
+ "aws-ecs-vs-eks": {
+  "tag": "AWS",
+  "h1": "{ECS} ولا / {EKS}؟",
+  "icons": [
+   "amazonwebservices",
+   "kubernetes",
+   "docker"
+  ],
+  "term": [
+   "choose",
+   "small team + AWS only",
+   "+→ ECS on Fargate",
+   "k8s skills + many services",
+   "+→ EKS",
+   "~spiky jobs → Lambda"
+  ]
+ },
+ "aws-rds-guide": {
+  "tag": "AWS",
+  "h1": "شرح / {AWS RDS}",
+  "icons": [
+   "aws-aurora",
+   "amazonwebservices"
+  ],
+  "term": [
+   "rds",
+   "Multi-AZ      → failover",
+   "Read replica  → read scale",
+   "Backups       → 7-35 days",
+   "$ pg_isready -h db.xyz",
+   "+accepting connections"
+  ]
+ },
+ "aws-cost-optimization": {
+  "tag": "AWS",
+  "h1": "فاتورة {AWS} / عالية؟",
+  "icons": [
+   "amazonwebservices",
+   "aws-cloudwatch"
+  ],
+  "term": [
+   "waste",
+   "!unattached EBS   14 disks",
+   "!idle NAT          3",
+   "!old snapshots   900 GB",
+   "dev servers      24/7",
+   "+schedule: 10h x 5 days"
+  ]
+ },
+ "aws-cloudwatch-alarms": {
+  "tag": "AWS",
+  "h1": "{CloudWatch} / alarms و logs",
+  "icons": [
+   "aws-cloudwatch",
+   "aws-ec2"
+  ],
+  "term": [
+   "logs insights",
+   "filter status >= 500",
+   "| stats count() by path",
+   "| sort count desc",
+   "!/checkout     412",
+   "/search        9"
+  ]
+ },
+ "promql-basics": {
+  "tag": "Monitoring",
+  "h1": "شرح / {PromQL}",
+  "icons": [
+   "prometheus",
+   "grafana"
+  ],
+  "term": [
+   "query",
+   "sum(rate(",
+   "  http_requests_total",
+   "  {status=~\"5..\"}[5m]))",
+   "+0.42 errors/s"
+  ]
+ },
+ "alertmanager-tutorial": {
+  "tag": "Monitoring",
+  "h1": "{Alertmanager} / من غير إزعاج",
+  "icons": [
+   "prometheus",
+   "grafana"
+  ],
+  "term": [
+   "alerts",
+   "!FIRING: HighErrorRate",
+   "service: checkout",
+   "value: 7.2% for 5m",
+   "runbook: wiki/checkout-5xx",
+   "+RESOLVED after 11m"
+  ]
+ },
+ "loki-logs-tutorial": {
+  "tag": "Monitoring",
+  "h1": "كل اللوج في / {Loki}",
+  "icons": [
+   "grafana",
+   "docker"
+  ],
+  "term": [
+   "grafana · explore",
+   "{service=\"api\"}",
+   "  |= \"timeout\"",
+   "  | json | status >= 500",
+   "!14:02 payment timeout",
+   "!14:02 payment timeout"
+  ]
+ },
+ "incident-postmortem": {
+  "tag": "SRE",
+  "h1": "الموقع وقع؟ / {incident}",
+  "icons": [
+   "grafana",
+   "prometheus"
+  ],
+  "term": [
+   "#inc-0612",
+   "14:02 checkout 5xx at 40%",
+   "14:06 lead: sara",
+   "14:11 rollback to 1.4.0",
+   "+14:14 recovered",
+   "~postmortem: thursday"
+  ]
+ },
+ "devops-projects-portfolio": {
+  "tag": "Career",
+  "h1": "{5} مشاريع / {DevOps}",
+  "icons": [
+   "github",
+   "docker",
+   "terraform",
+   "kubernetes"
+  ],
+  "term": [
+   "portfolio/",
+   "1-server-from-zero",
+   "2-pipeline",
+   "3-infra-as-code",
+   "4-kubernetes-gitops",
+   "5-break-and-fix"
+  ]
+ },
+ "devops-cv": {
+  "tag": "Career",
+  "h1": "{CV} لوظيفة / DevOps",
+  "icons": [
+   "linux",
+   "docker",
+   "kubernetes"
+  ],
+  "term": [
+   "cv.pdf",
+   "!- responsible for servers",
+   "+- cut deploy time from",
+   "+  40 min to 6 min with",
+   "+  GitHub Actions + Docker",
+   "~one page"
+  ]
+ },
+ "sysadmin-to-devops": {
+  "tag": "Career",
+  "h1": "من {SysAdmin} / لـ {DevOps}",
+  "icons": [
+   "linux",
+   "git",
+   "terraform"
+  ],
+  "term": [
+   "6 months",
+   "+have: linux, network, backup",
+   "!gap:  git, code, pipelines",
+   "1-2  git + bash",
+   "3-4  docker + ci/cd",
+   "5-6  cloud + terraform"
+  ]
+ },
+ "python-for-devops": {
+  "tag": "Python",
+  "h1": "{Python} / لمهندس DevOps",
+  "icons": [
+   "linux",
+   "amazonwebservices"
+  ],
+  "term": [
+   "check.py",
+   "import requests",
+   "for url in URLS:",
+   "    r = requests.get(url,",
+   "        timeout=5)",
+   "!/checkout 502",
+   "+/health 200"
+  ]
+ },
+ "yaml-tutorial": {
+  "tag": "DevOps",
+  "h1": "شرح / {YAML}",
+  "icons": [
+   "kubernetes",
+   "githubactions",
+   "ansible"
+  ],
+  "term": [
+   "config.yaml",
+   "!country: NO      # false",
+   "country: \"NO\"",
+   "!version: 1.10    # 1.1",
+   "version: \"1.10\"",
+   "$ yamllint config.yaml"
+  ]
+ }
+}
