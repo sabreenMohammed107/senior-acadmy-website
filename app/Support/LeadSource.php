@@ -21,6 +21,18 @@ class LeadSource
         'direct' => ['مباشر أو مش معروف', 'bg-zinc-100 text-zinc-600'],
     ];
 
+    /**
+     * The line that ends the WhatsApp ready message for each group (app.js adds it when a wa.me link is clicked;
+     * SiteData passes these to the page). Natural sentences, no platform names; direct or unknown gets none.
+     */
+    public const WHATSAPP_LINES = [
+        'google_ads' => 'شفت إعلانكم وأنا بدوّر على الكورس',
+        'meta_ads' => 'شفت إعلانكم على السوشيال',
+        'search' => 'لقيت موقعكم في البحث',
+        'social' => 'شفت بوست ليكم',
+        'other' => 'وصلت لكم من لينك',
+    ];
+
     public static function group(?string $source): string
     {
         $source = mb_strtolower(trim((string) $source));

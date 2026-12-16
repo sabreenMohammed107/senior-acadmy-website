@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\Setting;
+use App\Models\User;
+use App\Support\LeadSource;
 use App\Support\SiteData;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -36,5 +38,16 @@ class SiteWhatsappTest extends TestCase
     public function test_the_privacy_page_links_whatsapp_with_the_message(): void
     {
         $this->get('/privacy-policy')->assertOk()->assertSee('https://wa.me/', false)->assertDontSee('wa.link', false);
+    }
+
+    public function test_the_source_lines_reach_the_page_and_the_dashboard_explains_them(): void
+    {
+        $this->assertSame(LeadSource::WHATSAPP_LINES, app(SiteData::class)->contact()['sourceLines']);
+        $this->get('/')->assertOk()->assertSee('sourceLines', false);
+
+        $this->actingAs(User::factory()->create(['is_admin' => true]));
+        $this->get(route('admin.dashboard'))->assertOk()
+            ->assertSee('رسالة الواتساب جاية منين؟')
+            ->assertSeeInOrder(['شفت إعلانكم وأنا بدوّر على الكورس', 'إعلانات Google', 'شفت إعلانكم على السوشيال', 'إعلانات Meta']);
     }
 }

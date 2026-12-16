@@ -193,6 +193,8 @@
                 </section>
             @endif
 
+            <div class="lg:col-span-2">@include('admin.partials.whatsapp-sources')</div>
+
             {{-- leads --}}
             <section class="card lg:col-span-2">
                 <h2 class="border-b border-zinc-100 px-5 py-4 font-bold">التحويلات (العملاء المحتملين)</h2>

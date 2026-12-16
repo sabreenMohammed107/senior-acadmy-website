@@ -59,6 +59,8 @@
                 </a>
             </section>
 
+            @include('admin.partials.whatsapp-sources')
+
             <section class="card">
                 <div class="flex items-center justify-between border-b border-zinc-100 px-5 py-4">
                     <h2 class="font-bold">الدفعات المفتوحة</h2>

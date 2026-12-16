@@ -351,7 +351,7 @@ function meta(name, params = {}, id) {
 }
 /* The WhatsApp message ends with a short, natural line that tells the team where the visitor came from (no platform names).
    Groups as in app/Support/LeadSource.php: Google Ads, Meta ads, search, social, other sites; direct or unknown gets no line. */
-const SOURCE_LINES = {
+const SOURCE_LINES = (D && D.contact && D.contact.sourceLines) || {
   google_ads: 'شفت إعلانكم وأنا بدوّر على الكورس',
   meta_ads: 'شفت إعلانكم على السوشيال',
   search: 'لقيت موقعكم في البحث',

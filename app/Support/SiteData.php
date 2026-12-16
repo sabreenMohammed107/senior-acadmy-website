@@ -453,6 +453,7 @@ class SiteData
             'office' => setting('contact.office'),
             'officeIntl' => setting('contact.office_intl'),
             'wa' => self::whatsapp(),
+            'sourceLines' => LeadSource::WHATSAPP_LINES,
             'fb' => setting('social.facebook'),
             'web' => setting('contact.website_url'),
             'webLabel' => setting('contact.website_label'),
