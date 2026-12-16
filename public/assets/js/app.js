@@ -349,6 +349,38 @@ function meta(name, params = {}, id) {
   const p = Object.fromEntries(Object.entries(params).filter(([, v]) => v != null && v !== ''));
   if (id) window.fbq('track', name, p, { eventID: id }); else window.fbq('track', name, p);
 }
+/* The WhatsApp message ends with a short, natural line that tells the team where the visitor came from (no platform names).
+   Groups as in app/Support/LeadSource.php: Google Ads, Meta ads, search, social, other sites; direct or unknown gets no line. */
+const SOURCE_LINES = {
+  google_ads: 'شفت إعلانكم وأنا بدوّر على الكورس',
+  meta_ads: 'شفت إعلانكم على السوشيال',
+  search: 'لقيت موقعكم في البحث',
+  social: 'شفت بوست ليكم',
+  other: 'وصلت لكم من لينك',
+};
+function sourceGroup(src) {
+  const parts = String(src || '').toLowerCase().trim().split('/').map(x => x.trim());
+  const origin = parts[0].replace(/^(www|l|lm|m|mobile)\./, ''), medium = parts[1] || '';
+  const paid = /^(cpc|ppc|paid|ads?\b|display)/.test(medium);
+  if (!origin || /^\((direct|not set|data not available)\)$/.test(origin)) return 'direct';
+  if (paid && origin.includes('google')) return 'google_ads';
+  if (paid && /meta|facebook|\bfb\b|instagram|\big\b/.test(origin)) return 'meta_ads';
+  if (/^(google|bing|yahoo|duckduckgo|yandex|ecosia)\b/.test(origin)) return 'search';
+  if (/facebook|\bfb\b|instagram|\big\b|linkedin|lnkd|youtube|youtu\.be|tiktok|t\.co|twitter|x\.com|whatsapp|wa\.me|telegram|t\.me|reddit/.test(origin)) return 'social';
+  return 'other';
+}
+/* adds the source line to a wa.me link's ready text just before it opens; the link's first href is kept, so a second click adds it once */
+function tagWhatsapp(a) {
+  if (!/(^|\.)wa\.me$/.test(a.hostname || '')) return; // wa.link links cannot carry text
+  const base = a.dataset.waBase || (a.dataset.waBase = a.href);
+  const line = SOURCE_LINES[sourceGroup(leadSource())];
+  if (!line) { a.href = base; return; }
+  const [path, query = ''] = base.split('?');
+  const q = new URLSearchParams(query), text = q.get('text') || '';
+  q.delete('text');
+  const rest = q.toString();
+  a.href = `${path}?${rest ? rest + '&' : ''}text=${encodeURIComponent(text ? `${text}\n${line}` : line)}`;
+}
 /* the course of the page: /courses/<slug> */
 const pageCourse = () => (location.pathname.match(/^\/courses\/([a-z0-9-]+)\/?$/) || [])[1] || '';
 document.addEventListener('click', e => {
@@ -358,7 +390,7 @@ document.addEventListener('click', e => {
   const name = a.dataset.track || (a.href.startsWith('tel:') ? 'call_click' : 'whatsapp_click');
   const label = (a.dataset.label || a.textContent).trim().slice(0, 60);
   track(name, { label });
-  if (wa) watchWhatsapp();
+  if (wa) { try { tagWhatsapp(a); } catch { /* the link still opens as it is */ } watchWhatsapp(); }
   /* a WhatsApp link is a Meta "Contact": from the pixel and, through the server, from the Conversions API */
   if (wa && typeof window.fbq === 'function') {
     const id = eventId(), course = pageCourse();
