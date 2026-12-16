@@ -368,11 +368,39 @@ const army = () => {
 };
 f.querySelectorAll('[name=gender]').forEach(r => r.addEventListener('change', army)); army();
 
-/* a file that is too big is refused here, before the upload */
-f.querySelectorAll('[type=file]').forEach(i => i.addEventListener('change', () => {
-  const big = i.files[0] && i.files[0].size > i.dataset.mb * 1048576;
+/* a photo over 1 MB is made smaller here, so it goes up fast on a phone's connection: about 4 megapixels, where the ID's
+   text is still easy to read. The photo's own data (place, device) goes away with it. A PDF, or a photo the browser can't
+   open, stays as it is. */
+const smaller = async file => {
+  if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size < 1048576) return file;
+  const img = new Image(), url = URL.createObjectURL(file);
+  try {
+    /* onload, not decode(): decode() waits for as long as the page is hidden */
+    await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = url; });
+    const k = Math.min(1, Math.sqrt(4e6 / (img.naturalWidth * img.naturalHeight)));
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    const x = c.getContext('2d');
+    x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+    x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, c.width, c.height);
+    const out = await new Promise(r => c.toBlob(r, 'image/jpeg', .85));
+    return out && out.size < file.size ? new File([out], file.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' }) : file;
+  } catch { return file; } finally { URL.revokeObjectURL(url); }
+};
+
+/* a file that is still too big is refused here, before the upload */
+f.querySelectorAll('[type=file]').forEach(i => i.addEventListener('change', async () => {
+  const file = i.files[0], over = x => x && x.size > i.dataset.mb * 1048576;
+  i.setCustomValidity(over(file) ? 'ثانية واحدة، بنجهّز الملف' : '');
+  i.closest('.drop').classList.toggle('has', !!file && !over(file));
+  if (!file) return;
+  const small = await smaller(file);
+  if (i.files[0] !== file) return; /* another file was chosen meanwhile */
+  let sent = file;
+  if (small !== file) try { const d = new DataTransfer(); d.items.add(small); i.files = d.files; sent = small; } catch { /* an old browser: the photo goes as it is */ }
+  const big = over(sent);
   i.setCustomValidity(big ? `الملف أكبر من ${i.dataset.mb} ميجا، اختار ملف أصغر` : '');
-  i.closest('.drop').classList.toggle('has', !!i.files[0] && !big);
+  i.closest('.drop').classList.toggle('has', !big);
   if (big) i.reportValidity();
 }));
 go(0, false);
