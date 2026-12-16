@@ -13,6 +13,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
@@ -34,11 +35,18 @@ class FormController extends Controller
 
     /** The answers the scholarship form offers (the page draws them from here). */
     public const SCHOLARSHIP = [
-        'city' => ['القاهرة', 'الجيزة', 'محافظة تانية'],
-        'military' => ['أديت الخدمة', 'إعفاء نهائي', 'مؤجل أو لسه مش محدد', 'لا ينطبق (للبنات)'],
-        'full_time' => ['أيوه، متفرغ', 'لأ، شغال أو بدرس'],
-        'laptop' => ['أيوه', 'لأ'],
-        'level' => ['لسه ببدأ', 'ذاكرت الأساسيات', 'عملت مشاريع بنفسي'],
+        'gender' => ['ذكر', 'أنثى'],
+        'study_status' => ['خريج', 'طالب'],
+        'certificate' => ['نعم', 'لا'],
+        'job_status' => ['مش شغال (No Job)', 'دوام كامل (Full Time)', 'دوام جزئي (Part Time)', 'فريلانسر (Freelancer)'],
+        'housing' => ['نعم', 'لا'],
+        'military' => ['أديت الخدمة', 'إعفاء نهائي', 'مؤجل', 'لسه مش محدد'],
+        'military_doc' => ['نعم', 'لا'],
+    ];
+
+    private const MESSAGES = [
+        'birth_date.after' => 'راجع تاريخ الميلاد', 'birth_date.before' => 'راجع تاريخ الميلاد', 'birth_date.date_format' => 'راجع تاريخ الميلاد',
+        'id_card.max' => 'صورة البطاقة أكبر من 10 ميجا', 'cv.max' => 'ملف الـ CV أكبر من 5 ميجا',
     ];
 
     /** The forms that are a lead for a course: each one is a "Lead" event for Meta (the pixel sends the same one). */
@@ -53,10 +61,10 @@ class FormController extends Controller
             return response()->json(['ok' => true]);
         }
 
-        $valid = $request->validate($this->rules($type), [], $this->attributes());
+        $valid = $request->validate($this->rules($type), self::MESSAGES, $this->attributes());
 
         $course = $this->course($request->input('course'));
-        $data = Arr::except($valid, ['name', 'email', 'phone', 'course', 'cv', 'photo', 'consent', 'page']);
+        $data = Arr::except($valid, ['name', 'email', 'phone', 'course', 'cv', 'photo', 'id_card', 'consent', 'page']);
         foreach (['returning', 'student'] as $flag) {
             if (array_key_exists($flag, $this->rules($type))) {
                 $data[$flag] = $request->boolean($flag);
@@ -67,7 +75,7 @@ class FormController extends Controller
         }
 
         if ($type === 'scholarship') {
-            $data = ['intent' => Scholarships::isOpen($data['track']) ? 'تقديم' : 'مهتم بالدفعة الجاية', 'track' => Scholarships::TRACKS[$data['track']]['name']] + $data;
+            $data = $this->scholarship($data);
         }
 
         if ($source = $this->source($request->input('source'))) {
@@ -84,6 +92,7 @@ class FormController extends Controller
             'course_id' => $course?->id,
             'data' => $data,
             'attachment' => $file?->store('forms/'.$type, 'local'),
+            'id_card' => $request->file('id_card')?->store('forms/'.$type, 'local'),
             'page' => $this->page($request->input('page')),
             'ip' => $request->ip(),
         ]);
@@ -215,21 +224,57 @@ class FormController extends Controller
                 'interests' => ['nullable', 'array'], 'interests.*' => ['string', 'max:120'],
                 'message' => ['nullable', 'string', 'max:2000'],
             ],
-            // /scholarships: the conditions EFE-Egypt asks about; nobody is refused here, the team screens the requests.
+            // /scholarships: the questions of the Google form the scholarships used before; nobody is refused here for
+            // a condition (age, student, job), the team screens the requests.
             'scholarship' => [
-                'track' => ['required', 'in:'.implode(',', array_keys(Scholarships::listed()))],
+                'track' => ['required', Rule::in(array_keys(Scholarships::choices()))],
                 'name' => self::NAME, 'phone' => self::PHONE,
+                'phone2' => ['nullable', ...array_slice(self::PHONE, 1)],
                 'email' => ['required', 'email', 'max:190'],
-                'age' => ['required', 'integer', 'between:16,60'],
-                'faculty' => ['required', 'string', 'max:160'],
+                'birth_date' => ['required', 'date_format:Y-m-d', 'after:-60 years', 'before:-16 years'],
+                'address' => ['required', 'string', 'max:300'],
+                'faculty' => ['required', 'string', 'max:200'],
                 'grad_year' => ['required', 'integer', 'between:1990,'.(now()->year + 5)],
-                'current_job' => self::CURRENT_JOB,
                 ...array_map(fn (array $options) => ['required', Rule::in($options)], self::SCHOLARSHIP),
-                'link' => ['nullable', 'url:http,https', 'max:255'],
+                // asked of men only
+                'military' => ['exclude_unless:gender,ذكر', 'required', Rule::in(self::SCHOLARSHIP['military'])],
+                'military_doc' => ['exclude_unless:gender,ذكر', 'required', Rule::in(self::SCHOLARSHIP['military_doc'])],
+                // a link, or "لا يوجد"
+                'linkedin' => ['required', 'string', 'max:255'],
+                'github' => ['required', 'string', 'max:255'],
                 'why' => ['nullable', 'string', 'max:1500'],
-                'consent' => ['accepted'],
+                'id_card' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:10240'],
+                'cv' => self::CV,
             ],
         };
+    }
+
+    /**
+     * What the inbox keeps of a scholarship request: the names of the tracks in the order the person wants them, and the
+     * age on the day they applied.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    protected function scholarship(array $data): array
+    {
+        $tracks = Scholarships::choices()[$data['track']]['tracks'];
+        $data['age'] = (int) Carbon::parse($data['birth_date'])->diffInYears(now());
+        foreach (['linkedin', 'github'] as $key) {
+            $data[$key] = $this->link($data[$key]);
+        }
+
+        return [
+            'intent' => Scholarships::isOpen($tracks[0]) ? 'تقديم' : 'مهتم بالدفعة الجاية',
+            'track' => Scholarships::TRACKS[$tracks[0]]['name'],
+            'track2' => isset($tracks[1]) ? Scholarships::TRACKS[$tracks[1]]['name'] : 'مش عايز اختيار تاني',
+        ] + $data;
+    }
+
+    /** "github.com/me" => "https://github.com/me", so the inbox shows it as a link; any other text stays as it is. */
+    protected function link(string $link): string
+    {
+        return preg_match('#^[a-z0-9-]+(\.[a-z0-9-]+)+(/\S*)?$#i', $link) ? 'https://'.$link : $link;
     }
 
     /** The site path the form was sent from; anything that is not a local path is dropped. */
@@ -264,8 +309,10 @@ class FormController extends Controller
             'old_name' => 'الاسم اللي سجلت بيه', 'old_phone' => 'الموبايل اللي سجلت بيه',
             'study' => 'الدراسة الحالية', 'current_job' => 'الوظيفة الحالية', 'experience' => 'المعرفة السابقة بالمجال',
             'interests' => 'الكورسات', 'message' => 'الملاحظات',
-            'track' => 'المنحة', 'age' => 'السن', 'faculty' => 'الكلية والتخصص', 'grad_year' => 'سنة التخرج', 'city' => 'محل السكن',
-            'military' => 'الموقف من التجنيد', 'full_time' => 'التفرغ', 'laptop' => 'اللابتوب', 'level' => 'المستوى', 'why' => 'ليه المنحة دي',
+            'track' => 'المنحة', 'faculty' => 'الدراسة', 'grad_year' => 'سنة التخرج', 'phone2' => 'الرقم التاني',
+            'birth_date' => 'تاريخ الميلاد', 'address' => 'العنوان الحالي', 'gender' => 'النوع', 'study_status' => 'الوضع الدراسي',
+            'certificate' => 'شهادة الجامعة', 'job_status' => 'الوضع الوظيفي', 'housing' => 'السكن وقت المنحة', 'github' => 'حساب GitHub',
+            'military' => 'الموقف من التجنيد', 'military_doc' => 'شهادة التجنيد', 'id_card' => 'صورة البطاقة', 'why' => 'تقديم نفسك',
         ];
     }
 }

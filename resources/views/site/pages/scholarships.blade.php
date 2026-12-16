@@ -24,10 +24,16 @@
             "<img src=\"{$a($name.'.webp')}\" srcset=\"{$a($name.'-sm.webp')} {$sw}w, {$a($name.'.webp')} {$w}w\" sizes=\"{$sizes}\" width=\"{$w}\" height=\"{$h}\" alt=\"".e($alt)."\" {$load}>"
         );
     };
-    $select = fn (string $name, string $label) => new \Illuminate\Support\HtmlString(
-        "<div class=\"field\"><label for=\"sc-{$name}\">".e($label)." <i>*</i></label><select id=\"sc-{$name}\" name=\"{$name}\" required><option value=\"\">اختار</option>"
-        .collect($options[$name])->map(fn ($o) => '<option>'.e($o).'</option>')->join('').'</select></div>'
+    // a question with a few answers, all in sight
+    $pills = fn (string $name, string $label, string $note = '') => new \Illuminate\Support\HtmlString(
+        '<fieldset class="field"><legend>'.e($label).' <i>*</i>'.($note ? '<small>'.e($note).'</small>' : '').'</legend><div class="sc-pills">'
+        .collect($options[$name])->map(fn ($o) => "<label><input type=\"radio\" name=\"{$name}\" value=\"".e($o).'" required><span>'.e($o).'</span></label>')->join('').'</div></fieldset>'
     );
+    $upload = fn (string $name, string $label, string $note, string $accept, int $mb) => new \Illuminate\Support\HtmlString(
+        "<div class=\"field\"><label for=\"sc-{$name}\">".e($label)." <i>*</i></label><label class=\"drop\"><span data-ic=\"up\"></span><span><b class=\"drop-name\">اضغط لاختيار الملف</b><small>".e($note)."</small></span>"
+        ."<input id=\"sc-{$name}\" type=\"file\" name=\"{$name}\" accept=\"{$accept}\" data-mb=\"{$mb}\" required></label></div>"
+    );
+    $steps = ['المنحة وبياناتك', 'التواصل والسكن', 'الدراسة والشغل', 'عنك وملفاتك'];
     // company, name, role, cohort, the LinkedIn screenshot in assets/proof: only people who announced the job themselves
     $stories = [
         ['Suez Canal Bank', 'Mahmoud Mohamed Said', 'Junior DevOps Engineer', 'دفعة 2025', 'mahmoud-said'],
@@ -42,7 +48,7 @@
     $checks = [
         ['سني من 18 لـ 30', null],
         ['خريج تخصص تقني', 'حاسبات، هندسة، اتصالات أو ما يعادلها'],
-        ['ساكن في القاهرة أو الجيزة', null],
+        ['ساكن في القاهرة أو الجيزة', 'أو تقدر تاخد سكن في القاهرة طول المنحة'],
         ['متفرغ تمامًا طول المنحة', 'مش شغال، وأقدر أحضر 90% من الأيام على الأقل'],
         ['عندي لابتوب شخصي', 'بمواصفات تنفع للمنحة اللي اخترتها'],
         ['موقفي من التجنيد واضح', 'للشباب. البنات يعلّموا عليها على طول'],
@@ -219,7 +225,7 @@
 <section class="band alt" id="steps"><div class="wrap">
  <div class="head"><h2>من الفورم لحد أول يوم</h2></div>
  <ol class="sc-steps">
-  <li><b>تملا الفورم</b><p>حوالي 3 دقايق من الموبايل. مفيش دفع هنا.</p></li>
+  <li><b>تملا الفورم</b><p>حوالي 5 دقايق من الموبايل. جهّز صورة البطاقة والـ CV. مفيش دفع هنا.</p></li>
   <li><b>نراجع طلبك</b><p>لو مناسب للشروط بنكلمك على الموبايل أو واتساب.</p></li>
   <li><b>اختبار ومقابلات</b><p>اختبار تقني حوالي نص ساعة، ومقابلة تقنية، ومقابلة إنجليزي.</p></li>
   <li><b>تتقبل وتجهز ورقك</b><p>شهادة التخرج، البطاقة، صورة شخصية، وموقف التجنيد للشباب.</p></li>
@@ -229,33 +235,57 @@
 <section class="band" id="apply"><div class="wrap">
  <div class="head"><h2>قدّم على مكانك في الصورة</h2><p class="sc-lead">طلبك بيوصل لفريق المنح عندنا على طول. مش هنطلب منك أي فلوس في الفورم.</p></div>
  <div class="sc-apply">
-  <aside class="sc-me" id="sc-me" aria-hidden="true">
-   <div class="win"><img src="{{ $a('cohort-2025-sm.webp') }}" alt="" loading="lazy"><div class="who" id="sc-who">؟</div></div>
-   <div class="nm" id="sc-nm">اسمك هنا</div><div class="tk" id="sc-tk"></div><span class="stamp">طلبك وصل</span>
-  </aside>
+  <div class="sc-side">
+   <aside class="sc-me" id="sc-me" aria-hidden="true">
+    <div class="win"><img src="{{ $a('cohort-2025-sm.webp') }}" alt="" loading="lazy"><div class="who" id="sc-who">؟</div></div>
+    <div class="nm" id="sc-nm">اسمك هنا</div><div class="tk" id="sc-tk"></div><span class="stamp">طلبك وصل</span>
+   </aside>
+   <div class="sc-ready"><h3>جهّز دول قبل ما تبدأ</h3><ul><li>صورة البطاقة، وش وضهر في صورة واحدة</li><li>الـ CV بصيغة PDF أو Word</li><li>لينك LinkedIn ولينك GitHub</li></ul></div>
+  </div>
   <div class="panel">
    @if (filled(setting('scholarships.notice')))<p class="sc-note">{{ setting('scholarships.notice') }}</p>@endif
-   <form class="form" id="sc-f">
-    <fieldset class="field"><legend>المنحة</legend><div class="sc-pick">
-     @foreach ($tracks as $key => $t)
-     <label><input type="radio" name="track" value="{{ $key }}" data-name="{{ $t['name'] }}" data-open="{{ in_array($key, $open, true) ? 1 : 0 }}" required @checked($key === $first)><span>{{ $t['name'] }}</span><small>{{ in_array($key, $open, true) ? 'مفتوحة' : 'الدفعة الجاية' }}</small></label>
-     @endforeach
-    </div></fieldset>
-    <div class="row2"><div class="field"><label for="sc-n">الاسم بالكامل <i>*</i></label><input id="sc-n" name="name" required maxlength="120" autocomplete="name"></div>
-     <div class="field"><label for="sc-p">الموبايل (عليه واتساب) <i>*</i></label><input id="sc-p" name="phone" type="tel" dir="ltr" required autocomplete="tel" placeholder="01xxxxxxxxx"></div></div>
-    <div class="row2"><div class="field"><label for="sc-e">الإيميل <i>*</i></label><input id="sc-e" name="email" type="email" dir="ltr" required autocomplete="email"></div>
-     <div class="field"><label for="sc-a">السن <i>*</i></label><input id="sc-a" name="age" type="number" inputmode="numeric" min="16" max="60" required></div></div>
-    <div class="row2"><div class="field"><label for="sc-fc">الكلية والتخصص <i>*</i></label><input id="sc-fc" name="faculty" required maxlength="160" placeholder="مثلًا: حاسبات، علوم حاسب"></div>
-     <div class="field"><label for="sc-g">سنة التخرج <i>*</i></label><select id="sc-g" name="grad_year" required><option value="">اختار</option>@foreach (range(now()->year + 1, now()->year - 12) as $y)<option>{{ $y }}</option>@endforeach</select></div></div>
-    <div class="field"><label for="sc-jb">الوظيفة الحالية <i>*</i></label><input id="sc-jb" name="current_job" required maxlength="160" placeholder="اكتب لا أعمل في حالة عدم وجود وظيفة"></div>
-    <div class="row2">{{ $select('city', 'ساكن فين') }}{{ $select('military', 'الموقف من التجنيد') }}</div>
-    <div class="row2">{{ $select('full_time', 'متفرغ 5 أيام في الأسبوع؟') }}{{ $select('laptop', 'عندك لابتوب شخصي مناسب؟') }}</div>
-    <div class="row2">{{ $select('level', 'مستواك دلوقتي في المجال') }}
-     <div class="field"><label for="sc-l">LinkedIn أو GitHub</label><input id="sc-l" name="link" type="url" dir="ltr" placeholder="https://"></div></div>
-    <div class="field"><label for="sc-w">ليه المنحة دي؟</label><textarea id="sc-w" name="why" maxlength="1500" placeholder="جملتين منك بيفرقوا معانا"></textarea></div>
-    <label class="sc-ok"><input type="checkbox" name="consent" value="1" required><span>قريت الشروط والرسوم، وموافق إن Senior Academy و EFE-Egypt يستخدموا بياناتي لمراجعة الطلب والتواصل معايا.</span></label>
-    <button class="btn btn-red" type="submit">ابعت طلبي</button>
-    <p class="formnote">بياناتك بتتستخدم للمنحة بس. <a href="/privacy-policy">سياسة الخصوصية</a></p>
+   <form class="form" id="sc-f" novalidate>
+    <ol class="sc-prog" id="sc-prog">@foreach ($steps as $step)<li><button type="button"><i>{{ $loop->iteration }}</i><span>{{ $step }}</span></button></li>@endforeach</ol>
+
+    <section class="sc-step" data-step aria-label="{{ $steps[0] }}">
+     <fieldset class="field"><legend>عايز تقدّم على إيه؟ <i>*</i><small>لو اخترت المنحتين، الأولى هي الأولوية عندك</small></legend><div class="sc-pick">
+      @foreach (Scholarships::choices() as $value => $c)
+      <label><input type="radio" name="track" value="{{ $value }}" data-name="{{ $c['label'] }}" data-open="{{ Scholarships::isOpen($c['tracks'][0]) ? 1 : 0 }}" required @checked($value === $first)><span>{{ $c['label'] }}</span><small>{{ $c['note'] }}</small></label>
+      @endforeach
+     </div></fieldset>
+     <div class="field"><label for="sc-n">الاسم بالكامل <i>*</i></label><input id="sc-n" name="name" required maxlength="120" autocomplete="name"></div>
+     <div class="row2">{{ $pills('gender', 'النوع') }}
+      <div class="field"><label for="sc-b">تاريخ الميلاد <i>*</i></label><input id="sc-b" name="birth_date" type="date" required min="{{ now()->subYears(60)->addDay()->toDateString() }}" max="{{ now()->subYears(16)->subDay()->toDateString() }}" autocomplete="bday"></div></div>
+    </section>
+
+    <section class="sc-step" data-step aria-label="{{ $steps[1] }}" hidden>
+     <div class="row2"><div class="field"><label for="sc-p">الموبايل (عليه واتساب) <i>*</i></label><input id="sc-p" name="phone" type="tel" dir="ltr" required maxlength="40" pattern="[0-9+\(\)\s\-]{7,}" title="اكتب رقم موبايل صحيح" autocomplete="tel" placeholder="01xxxxxxxxx"></div>
+      <div class="field"><label for="sc-p2">رقم تاني للتواصل</label><input id="sc-p2" name="phone2" type="tel" dir="ltr" maxlength="40" pattern="[0-9+\(\)\s\-]{7,}" title="اكتب رقم موبايل صحيح" placeholder="اختياري"></div></div>
+     <div class="field"><label for="sc-e">البريد الإلكتروني <i>*</i></label><input id="sc-e" name="email" type="email" dir="ltr" required maxlength="190" autocomplete="email"></div>
+     <div class="field"><label for="sc-ad">العنوان الحالي <i>*</i></label><textarea id="sc-ad" name="address" class="sm" required maxlength="300" autocomplete="street-address" placeholder="المحافظة، المنطقة، الشارع"></textarea></div>
+     {{ $pills('housing', 'لو عنوانك خارج القاهرة الكبرى، هتقدر يكون ليك سكن في القاهرة فترة المنحة؟', 'القاهرة الكبرى: القاهرة، الجيزة، أكتوبر، حلوان، شبرا الخيمة، القليوبية. لو ساكن فيها اختار نعم') }}
+    </section>
+
+    <section class="sc-step" data-step aria-label="{{ $steps[2] }}" hidden>
+     {{ $pills('study_status', 'الوضع الدراسي الحالي') }}
+     <div class="row2"><div class="field"><label for="sc-fc">الدراسة (كلية، تخصص، جامعة) <i>*</i></label><input id="sc-fc" name="faculty" required maxlength="200" placeholder="مثلًا: حاسبات، علوم حاسب، جامعة القاهرة"></div>
+      <div class="field"><label for="sc-g">سنة التخرج <i>*</i></label><select id="sc-g" name="grad_year" required><option value="">اختار</option>@foreach (range(now()->year + 5, now()->year - 15) as $y)<option>{{ $y }}</option>@endforeach</select></div></div>
+     {{ $pills('certificate', 'متوفر معاك شهادة الجامعة أو بيان النجاح لآخر سنة دراسية؟') }}
+     {{ $pills('job_status', 'الوضع الوظيفي الحالي') }}
+     <div class="sc-men" id="sc-men">{{ $pills('military', 'موقفك من التجنيد') }}{{ $pills('military_doc', 'متوفر معاك شهادة التجنيد؟') }}</div>
+    </section>
+
+    <section class="sc-step" data-step aria-label="{{ $steps[3] }}" hidden>
+     <div class="field"><label for="sc-w">قدّم نفسك بشكل مبسط، وليه ممكن نختارك لدخول المنحة؟</label><textarea id="sc-w" name="why" maxlength="1500" placeholder="اختياري، بس جملتين منك بيفرقوا معانا"></textarea></div>
+     <div class="row2"><div class="field"><label for="sc-li">حساب LinkedIn <i>*</i></label><input id="sc-li" name="linkedin" dir="ltr" required maxlength="255" inputmode="url" autocapitalize="none" placeholder="linkedin.com/in/..."></div>
+      <div class="field"><label for="sc-gh">حساب GitHub <i>*</i></label><input id="sc-gh" name="github" dir="ltr" required maxlength="255" inputmode="url" autocapitalize="none" placeholder="github.com/..."></div></div>
+     <p class="formnote">لو معندكش حساب فيهم، اكتب: لا يوجد.</p>
+     {{ $upload('id_card', 'صورة البطاقة الشخصية', 'الوش والضهر في صورة واحدة. JPG أو PNG أو PDF، لحد 10 ميجا', '.jpg,.jpeg,.png,.webp,.pdf', 10) }}
+     {{ $upload('cv', 'السيرة الذاتية (CV)', 'PDF أو Word، لحد 5 ميجا', '.pdf,.doc,.docx', 5) }}
+     <p class="formnote sc-agree">بإرسال الطلب إنت موافق على مشاركة بياناتك مع Senior Academy و <bdi>EFE-Egypt</bdi>.</p>
+    </section>
+
+    <div class="sc-nav"><button class="btn btn-ghost" type="button" id="sc-back" hidden>رجوع</button><button class="btn btn-red" type="button" id="sc-next">التالي</button><button class="btn btn-red" type="submit" id="sc-send" hidden>ابعت طلبي</button></div>
    </form>
   </div>
  </div>
@@ -300,11 +330,58 @@ $$('[data-pick]').forEach(a => a.addEventListener('click', () => {
   if (r) { r.checked = true; draw(); }
 }));
 
+/* the form in steps: the visitor moves between them freely, and the required answers are asked for only on sending.
+   The submit listener comes before sendForm's, so Enter in an early step goes on instead of sending. The form is novalidate,
+   because the browser would silently stop at a missing answer in a hidden step. */
+const steps = $$('#sc-f [data-step]'), tabs = $$('#sc-prog button'), last = steps.length - 1;
+let at = 0;
+const bad = i => [...steps[i].querySelectorAll('input,select,textarea')].find(e => !e.checkValidity());
+const go = (i, focus = true) => {
+  at = i;
+  steps.forEach((s, n) => { s.hidden = n !== i; });
+  tabs.forEach((b, n) => { b.classList.toggle('ok', n !== i && !bad(n)); b.toggleAttribute('aria-current', n === i); });
+  $('#sc-back').hidden = i === 0; $('#sc-next').hidden = i === last; $('#sc-send').hidden = i !== last;
+  if (focus && f.getBoundingClientRect().top < 70) f.parentNode.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
+};
+$('#sc-next').addEventListener('click', () => go(at + 1));
+$('#sc-back').addEventListener('click', () => go(at - 1));
+tabs.forEach((b, n) => b.addEventListener('click', () => go(n, false)));
+f.addEventListener('submit', e => {
+  const miss = at === last ? steps.findIndex((s, n) => bad(n)) : at + 1;
+  if (miss < 0) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  const asked = at === last;
+  if (miss !== at) go(miss, !asked);
+  /* the first missing answer, in its own step */
+  if (asked) { bad(miss).reportValidity(); UI.toast('لسه فيه بيانات إجبارية ناقصة، كمّلها وابعت تاني'); }
+});
+f.addEventListener('refused', e => {
+  const i = steps.findIndex(s => e.detail.some(k => s.querySelector(`[name="${k}"]`)));
+  if (i >= 0) go(i);
+});
+
+/* the army questions are for men only */
+const men = $('#sc-men');
+const army = () => {
+  const off = f.querySelector('[name=gender]:checked')?.value !== 'ذكر';
+  men.hidden = off; men.querySelectorAll('input').forEach(i => { i.disabled = off; });
+};
+f.querySelectorAll('[name=gender]').forEach(r => r.addEventListener('change', army)); army();
+
+/* a file that is too big is refused here, before the upload */
+f.querySelectorAll('[type=file]').forEach(i => i.addEventListener('change', () => {
+  const big = i.files[0] && i.files[0].size > i.dataset.mb * 1048576;
+  i.setCustomValidity(big ? `الملف أكبر من ${i.dataset.mb} ميجا، اختار ملف أصغر` : '');
+  i.closest('.drop').classList.toggle('has', !!i.files[0] && !big);
+  if (big) i.reportValidity();
+}));
+go(0, false);
+
 sendForm(f, 'scholarship', d => {
   const t = picked(), name = d.name.trim();
   track('scholarship_submit', { label: t.dataset.name });
   me.classList.add('sent');
-  const text = `السلام عليكم، أنا ${name}. قدّمت من الموقع على منحة ${t.dataset.name} مع EFE-Egypt. ممكن تأكيد إن الطلب وصل؟`;
+  const text = `السلام عليكم، أنا ${name}. قدّمت من الموقع على منحة EFE-Egypt (${t.dataset.name}). ممكن تأكيد إن الطلب وصل؟`;
   f.parentNode.innerHTML = `<div class="done"><span class="ok">${ic('check')}</span><h3>طلبك وصل يا ${esc(name.split(/\s+/)[0])}</h3>
    <p>${t.dataset.open === '1' ? 'هنراجعه، ولو مناسب للشروط هنكلمك على الموبايل أو واتساب.' : 'هنكلمك أول ما التقديم على الدفعة الجاية يفتح.'} خلي موبايلك قريب.</p>
    <a class="btn wa-btn" href="${esc(waUrl.split('?')[0])}?text=${encodeURIComponent(text)}" target="_blank" rel="noopener" data-label="منح: بعد التقديم">${ic('wa')}أكّد طلبك على واتساب</a></div>`;

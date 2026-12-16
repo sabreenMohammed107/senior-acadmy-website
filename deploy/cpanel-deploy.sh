@@ -26,10 +26,11 @@ if ! php -r 'exit(PHP_VERSION_ID >= 80300 ? 0 : 1);' 2>/dev/null; then
 fi
 echo "== php: $($PHP -r 'echo PHP_VERSION;')"
 
-# 1. Back up the code as it is now (not vendor, logs or uploads).
+# 1. Back up the code as it is now (not vendor, logs or uploads, nor the applicants' ID cards and CVs).
 mkdir -p "$BACKUPS"
 tar -czf "$BACKUPS/before-$STAMP.tar.gz" -C "$HOME" \
     --exclude=seniorsteps-app/vendor --exclude=seniorsteps-app/storage/logs \
+    --exclude=seniorsteps-app/storage/app/private/forms/scholarship \
     --exclude=public_html/seniorsteps/uploads seniorsteps-app public_html/seniorsteps
 echo "== backup: $BACKUPS/before-$STAMP.tar.gz"
 

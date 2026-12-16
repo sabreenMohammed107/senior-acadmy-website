@@ -31,8 +31,15 @@ class FormSubmission extends Model
     /** Labels of the extra answers kept in "data", in display order. */
     public const FIELDS = [
         'track' => 'المنحة',
+        'track2' => 'الاختيار التاني',
         'intent' => 'نوع الطلب',
+        'gender' => 'النوع',
+        'birth_date' => 'تاريخ الميلاد',
         'age' => 'السن',
+        'phone2' => 'رقم تاني',
+        'address' => 'العنوان الحالي',
+        'housing' => 'يقدر يسكن في القاهرة وقت المنحة',
+        'study_status' => 'الوضع الدراسي',
         'study' => 'الدراسة',
         'current_job' => 'الوظيفة الحالية',
         'mode' => 'طريقة الاشتراك',
@@ -58,22 +65,26 @@ class FormSubmission extends Model
         'course_other' => 'الكورس',
         'job' => 'الوظيفة الحالية',
         'linkedin' => 'LinkedIn',
+        'github' => 'GitHub',
         'text' => 'الرأي',
         'about' => 'عن نفسه',
-        'faculty' => 'الكلية والتخصص',
+        'faculty' => 'الكلية والتخصص والجامعة',
         'grad_year' => 'سنة التخرج',
+        'certificate' => 'معاه شهادة الجامعة أو بيان النجاح',
+        'job_status' => 'الوضع الوظيفي',
         'military' => 'الموقف من التجنيد',
+        'military_doc' => 'معاه شهادة التجنيد',
         'full_time' => 'متفرغ طول المنحة',
         'laptop' => 'عنده لابتوب مناسب',
         'level' => 'مستواه في المجال',
         'experience' => 'المعرفة السابقة بالمجال',
         'interests' => 'مهتم بكورسات',
         'message' => 'ملاحظات',
-        'why' => 'ليه المنحة دي',
+        'why' => 'عن نفسه وليه المنحة دي',
         'source' => 'جاي منين',
     ];
 
-    protected $fillable = ['type', 'name', 'email', 'phone', 'course_id', 'data', 'attachment', 'status', 'notes', 'page', 'ip'];
+    protected $fillable = ['type', 'name', 'email', 'phone', 'course_id', 'data', 'attachment', 'id_card', 'status', 'notes', 'page', 'ip'];
 
     protected function casts(): array
     {
@@ -89,11 +100,9 @@ class FormSubmission extends Model
             }
         });
 
-        // The uploaded CV or photo goes with the record.
+        // The uploaded files (CV or photo, ID card) go with the record.
         static::deleted(function (self $submission) {
-            if ($submission->attachment) {
-                Storage::disk('local')->delete($submission->attachment);
-            }
+            Storage::disk('local')->delete(array_filter([$submission->attachment, $submission->id_card]));
         });
     }
 

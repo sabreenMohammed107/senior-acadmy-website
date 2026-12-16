@@ -77,14 +77,22 @@ class InboxController extends Controller
         return redirect()->route('admin.inbox.index', ['type' => $type])->with('status', 'اتمسح الطلب.');
     }
 
-    public function attachment(FormSubmission $submission): StreamedResponse
+    /** The CV or photo of a request, or with $file = "id-card" the picture of the ID card. */
+    public function attachment(FormSubmission $submission, ?string $file = null): StreamedResponse
     {
-        abort_unless($submission->attachment && Storage::disk('local')->exists($submission->attachment), 404);
+        $path = $file === 'id-card' ? $submission->id_card : $submission->attachment;
+        abort_unless($path && Storage::disk('local')->exists($path), 404);
 
-        $ext = pathinfo($submission->attachment, PATHINFO_EXTENSION);
+        $ext = pathinfo($path, PATHINFO_EXTENSION);
         $name = trim(preg_replace('/[^\p{L}\p{N} _-]+/u', '', (string) $submission->name)) ?: 'file';
 
-        return Storage::disk('local')->download($submission->attachment, ($submission->type === 'testimonial' ? 'photo' : 'CV').' - '.$name.'.'.$ext);
+        $label = match (true) {
+            $file === 'id-card' => 'ID',
+            $submission->type === 'testimonial' => 'photo',
+            default => 'CV',
+        };
+
+        return Storage::disk('local')->download($path, $label.' - '.$name.'.'.$ext);
     }
 
     public function export(Request $request): Response
@@ -104,6 +112,7 @@ class InboxController extends Controller
             LeadSource::label($s->sourceGroup()),
             ...array_map(fn ($label) => $s->details()[$label] ?? '', $labels),
             $s->attachment ? route('admin.inbox.attachment', $s) : '',
+            $s->id_card ? route('admin.inbox.attachment', [$s, 'id-card']) : '',
             $s->notes,
         ]);
 
@@ -111,7 +120,7 @@ class InboxController extends Controller
 
         return Xlsx::download(
             'senior-'.($type ?: 'requests').'-'.local_time(now())->format('Y-m-d').'.xlsx',
-            ['#', 'التاريخ', 'النوع', 'الحالة', 'الاسم', 'الموبايل', 'الإيميل', 'الكورس', 'نوع المصدر', ...$labels, 'الملف', 'ملاحظات'],
+            ['#', 'التاريخ', 'النوع', 'الحالة', 'الاسم', 'الموبايل', 'الإيميل', 'الكورس', 'نوع المصدر', ...$labels, 'الملف', 'البطاقة', 'ملاحظات'],
             $out,
         );
     }

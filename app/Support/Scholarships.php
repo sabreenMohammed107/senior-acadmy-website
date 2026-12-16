@@ -98,6 +98,29 @@ class Scholarships
         return array_filter(self::TRACKS, self::isOpen(...), ARRAY_FILTER_USE_KEY) ?: self::TRACKS;
     }
 
+    /**
+     * What the form offers: each listed track alone, and, when two or more take applications, each pair in both orders
+     * (the first one has the priority).
+     *
+     * @return array<string, array{tracks: list<string>, label: string, note: string}> value of the choice => what it means
+     */
+    public static function choices(): array
+    {
+        $choices = [];
+        foreach (self::listed() as $key => $t) {
+            $choices[$key] = ['tracks' => [$key], 'label' => $t['name'], 'note' => self::isOpen($key) ? 'المنحة دي بس' : 'الدفعة الجاية'];
+        }
+        $open = array_filter(array_keys($choices), self::isOpen(...));
+        foreach ($open as $a) {
+            foreach (array_diff($open, [$a]) as $b) {
+                [$first, $second] = [self::TRACKS[$a]['short'], self::TRACKS[$b]['short']];
+                $choices["{$a}+{$b}"] = ['tracks' => [$a, $b], 'label' => "{$first} الأول، وبعدها {$second}", 'note' => 'المنحتين'];
+            }
+        }
+
+        return $choices;
+    }
+
     /** "DevOps و Flutter": the names of the listed tracks, for the titles. */
     public static function names(): string
     {
@@ -138,10 +161,10 @@ class Scholarships
             ['المنحة مجانية فعلًا؟', "تكلفة التدريب نفسها ممولة بالكامل، ومش بتدفع فيها حاجة. اللي بتدفعه {$fee} جنيه رسوم إدارية مش بترجع، و{$deposit} جنيه تأمين جدية بيرجعلك في آخر المنحة لو التزمت بالحضور والشروط لحد النهاية."],
             ['لازم أكون خريج حاسبات أو هندسة؟', 'المنحة لخريجي الحاسبات والهندسة والاتصالات أو أي تخصص تقني مكافئ. لو تخصصك قريب ومش متأكد، ابعتلنا على واتساب قبل ما تقدّم.'],
             ['ينفع أقدّم وأنا شغال؟', 'لأ. المنحة محتاجة تفرغ كامل: من الأحد للخميس، حوالي 8 ساعات في اليوم، والحضور لازم ما يقلّش عن 90%.'],
-            ['التدريب أونلاين؟', 'لأ، حضور في القاعة في مدينة نصر. علشان كده التقديم لسكان القاهرة والجيزة.'],
+            ['التدريب أونلاين؟', 'لأ، حضور في القاعة في مدينة نصر. علشان كده لازم تكون ساكن في القاهرة الكبرى، أو تقدر تاخد سكن في القاهرة طول المنحة.'],
             ['هتوظفوني بعد المنحة؟', 'محدش يقدر يضمنلك وظيفة، وإحنا مش هنقولك كده. اللي بنعمله إننا بنجهزك بمشاريع و CV وإنترفيوهات تجريبية، ونقربك من الشركات. الباقي مجهودك.'],
             ['قدّمت، إيه اللي هيحصل بعد كده؟', 'بنراجع طلبك الأول. لو مناسب بنكلمك على الموبايل أو واتساب علشان اختبار تقني حوالي نص ساعة، ومقابلة تقنية ومقابلة إنجليزي، وبعدها النتيجة.'],
-            ['ينفع أقدّم على أكتر من منحة؟', 'قدّم على المنحة الأقرب ليك بس. في المقابلة، لو شفنا إن مسار تاني مناسب ليك أكتر هنقولك.'],
+            ['ينفع أقدّم على أكتر من منحة؟', 'أيوه، في الفورم تقدر تختار المنحتين وتحدد مين فيهم الأولوية عندك. وفي المقابلة، لو شفنا إن مسار تاني مناسب ليك أكتر هنقولك.'],
         ];
     }
 

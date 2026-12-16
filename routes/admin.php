@@ -37,7 +37,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::put('{submission}', 'update')->name('update');
             Route::patch('{submission}/read', 'read')->name('read');
             Route::delete('{submission}', 'destroy')->name('destroy');
-            Route::get('{submission}/attachment', 'attachment')->name('attachment');
+            Route::get('{submission}/attachment/{file?}', 'attachment')->where('file', 'id-card')->name('attachment');
         });
         Route::controller(SubscriberController::class)->prefix('subscribers')->name('subscribers.')->group(function () {
             Route::get('/', 'index')->name('index');

@@ -59,6 +59,14 @@
                         </dd>
                     </div>
                 @endif
+                @if ($s->id_card)
+                    <div class="grid gap-1 px-5 py-3 sm:grid-cols-3">
+                        <dt class="font-semibold text-zinc-500">صورة البطاقة</dt>
+                        <dd class="sm:col-span-2">
+                            <a href="{{ route('admin.inbox.attachment', [$s, 'id-card']) }}" class="btn-primary btn-sm"><x-admin.icon name="download" class="size-4" /> تحميل صورة البطاقة</a>
+                        </dd>
+                    </div>
+                @endif
                 @if ($s->page)
                     <div class="grid gap-1 px-5 py-3 sm:grid-cols-3">
                         <dt class="font-semibold text-zinc-500">اتبعت من صفحة</dt>
@@ -87,7 +95,7 @@
                 <button class="btn-primary w-full justify-center">حفظ</button>
             </form>
 
-            <form method="POST" action="{{ route('admin.inbox.destroy', $s) }}" data-confirm="متأكد إنك عايز تمسح طلب «{{ $s->name }}»؟ {{ $s->attachment ? 'الملف المرفق هيتمسح معاه. ' : '' }}مش هتقدر ترجعه.">
+            <form method="POST" action="{{ route('admin.inbox.destroy', $s) }}" data-confirm="متأكد إنك عايز تمسح طلب «{{ $s->name }}»؟ {{ $s->attachment || $s->id_card ? 'الملفات المرفقة هتتمسح معاه. ' : '' }}مش هتقدر ترجعه.">
                 @csrf @method('DELETE')
                 <button class="btn-danger w-full justify-center"><x-admin.icon name="trash" class="size-4" /> مسح الطلب</button>
             </form>

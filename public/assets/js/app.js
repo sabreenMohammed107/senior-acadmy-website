@@ -277,7 +277,7 @@ function sendForm(form, type, done, extra = {}) {
     /* a course lead is a Meta "Lead": the server sends it too (Conversions API) with this same event_id */
     const lead = LEAD_FORMS.includes(type) ? eventId() : null;
     if (lead) body.set('event_id', lead);
-    let msg = '';
+    let msg = '', errors = null;
     try {
       const res = await fetch('/forms/' + type, {
         method: 'POST', body, credentials: 'same-origin',
@@ -288,6 +288,7 @@ function sendForm(form, type, done, extra = {}) {
         btn.disabled = false; btn.innerHTML = old; if (done) done(data); else toast('تم تسجيل بياناتك'); return;
       }
       const json = await res.json().catch(() => ({}));
+      if (res.status === 422) errors = json.errors;
       msg = res.status === 422 ? (Object.values(json.errors || {})[0] || [])[0] || 'راجع البيانات وجرّب تاني'
         : res.status === 429 ? 'بعت كتير ورا بعض، استنى دقيقة وجرّب تاني'
         : res.status === 419 ? 'الصفحة فاتحة من بدري، اعمل refresh وجرّب تاني'
@@ -295,6 +296,8 @@ function sendForm(form, type, done, extra = {}) {
     } catch { msg = 'مفيش اتصال بالنت، اتأكد وجرّب تاني'; }
     btn.disabled = false; btn.innerHTML = old;
     toast(msg);
+    /* a form in steps opens the step of the refused field */
+    if (errors) form.dispatchEvent(new CustomEvent('refused', { detail: Object.keys(errors) }));
   });
 }
 
