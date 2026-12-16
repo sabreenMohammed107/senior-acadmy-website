@@ -36,6 +36,14 @@ class GoogleAnalytics
     /** The events that open WhatsApp from the site: every wa.me link (whatsapp_click) and the company quote link. */
     public const WHATSAPP_EVENTS = ['whatsapp_click', 'company_quote'];
 
+    /** The columns of the leads-by-source table: event => column. Leads are counted as events, like the rest of the report. */
+    public const SOURCE_COLUMNS = [
+        'booking_submit' => 'forms', 'lead_call' => 'forms', 'lead_syllabus' => 'forms', 'waitlist_submit' => 'forms', 'scholarship_submit' => 'forms',
+        'whatsapp_click' => 'whatsapp', 'company_quote' => 'whatsapp',
+        'call_click' => 'calls',
+        'syllabus_pdf_download' => 'pdf', 'syllabus_pdf' => 'pdf',
+    ];
+
     /** 1 = today (next to yesterday), hour by hour; GA4 reports count whole days, so there is no rolling 24 hours. */
     public const PERIODS = [1, 3, 7, 28, 90];
 
@@ -132,11 +140,15 @@ class GoogleAnalytics
                 'orderBys' => [['metric' => ['metricName' => 'eventCount'], 'desc' => true]], 'limit' => 10],
             ['dateRanges' => [$now], 'dimensions' => [['name' => 'sessionSourceMedium']], 'metrics' => $this->metrics(['eventCount', 'totalUsers']), 'dimensionFilter' => $wa,
                 'orderBys' => [['metric' => ['metricName' => 'eventCount'], 'desc' => true]], 'limit' => 10],
+            // leads by source: every source's visits, and its lead events
+            ['dateRanges' => [$now], 'dimensions' => [['name' => 'sessionSourceMedium']], 'metrics' => $this->metrics(['sessions']), 'limit' => 250],
+            ['dateRanges' => [$now], 'dimensions' => [['name' => 'sessionSourceMedium'], ['name' => 'eventName']], 'metrics' => $this->metrics(['eventCount']),
+                'dimensionFilter' => ['filter' => ['fieldName' => 'eventName', 'inListFilter' => ['values' => array_keys(self::SOURCE_COLUMNS)]]], 'limit' => 500],
         ]);
 
         [$summary, $daily, $channels, $sources, $pages] = $first;
         [$devices, $cities, $countries, $events, $newVsReturning] = $second;
-        [$waTotals, $waPages, $waSources] = $third;
+        [$waTotals, $waPages, $waSources, $sourceSessions, $sourceEvents] = $third;
 
         // a report over two date ranges labels each row date_range_0 (now) or date_range_1 (before)
         $range = fn (array $row) => ($row['dims']['dateRange'] ?? 'date_range_0') === 'date_range_0' ? 'now' : 'before';
@@ -189,7 +201,33 @@ class GoogleAnalytics
             'newVsReturning' => $this->pairs($newVsReturning, 'newVsReturning', 'activeUsers'),
             'leads' => array_values(array_filter($leads, fn ($l) => $l['now'] || $l['before'])),
             'whatsapp' => $whatsapp,
+            'bySource' => $this->bySource($sourceSessions, $sourceEvents),
         ];
+    }
+
+    /**
+     * Visits and leads per LeadSource group (Google Ads, Meta ads, search...), biggest first; groups with nothing are left out.
+     *
+     * @return list<array{group: string, label: string, sessions: int, forms: int, whatsapp: int, calls: int, pdf: int}>
+     */
+    protected function bySource(array $sessions, array $events): array
+    {
+        $out = [];
+        foreach (array_keys(LeadSource::GROUPS) as $group) {
+            $out[$group] = ['group' => $group, 'label' => LeadSource::label($group), 'sessions' => 0, 'forms' => 0, 'whatsapp' => 0, 'calls' => 0, 'pdf' => 0];
+        }
+        foreach ($sessions as $row) {
+            $out[LeadSource::group($row['dims']['sessionSourceMedium'] ?? '')]['sessions'] += (int) $row['mets']['sessions'];
+        }
+        foreach ($events as $row) {
+            if ($column = self::SOURCE_COLUMNS[$row['dims']['eventName'] ?? ''] ?? null) {
+                $out[LeadSource::group($row['dims']['sessionSourceMedium'] ?? '')][$column] += (int) $row['mets']['eventCount'];
+            }
+        }
+        $out = array_filter($out, fn ($r) => $r['sessions'] || $r['forms'] || $r['whatsapp'] || $r['calls'] || $r['pdf']);
+        usort($out, fn ($a, $b) => [$b['forms'] + $b['whatsapp'] + $b['calls'], $b['sessions']] <=> [$a['forms'] + $a['whatsapp'] + $a['calls'], $a['sessions']]);
+
+        return array_values($out);
     }
 
     /** "النهارده", "آخر 3 أيام", "آخر 28 يوم": Arabic takes the plural for 3–10 only. */

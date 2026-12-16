@@ -216,6 +216,50 @@
                 @endif
             </section>
 
+            {{-- leads by source: which source brought the bookings and WhatsApp clicks (GA4 sessionSourceMedium, grouped by LeadSource) --}}
+            @if (isset($report['bySource']))
+                <section class="card overflow-hidden lg:col-span-2">
+                    <div class="border-b border-zinc-100 px-5 py-4">
+                        <h2 class="font-bold">الطلبات حسب المصدر</h2>
+                        <p class="mt-1 text-xs text-zinc-500">من Google Analytics، وبيعدّ أقل من الحقيقة لأن ناس بتقفل التتبع. لمصدر كل طلب بالظبط: خانة «جاي منين» في صفحة الطلبات.</p>
+                    </div>
+                    @if ($report['bySource'])
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm">
+                                <thead class="bg-zinc-50 text-xs whitespace-nowrap text-zinc-500">
+                                    <tr>
+                                        <th class="px-5 py-2 text-start font-semibold">المصدر</th>
+                                        <th class="px-5 py-2 text-end font-semibold">زيارات</th>
+                                        <th class="px-5 py-2 text-end font-semibold">حجوزات وطلبات</th>
+                                        <th class="px-5 py-2 text-end font-semibold">ضغطات واتساب</th>
+                                        <th class="px-5 py-2 text-end font-semibold">ضغطات اتصال</th>
+                                        <th class="px-5 py-2 text-end font-semibold">ملف الكورس</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-zinc-100">
+                                    @foreach ($report['bySource'] as $r)
+                                        <tr>
+                                            <td class="px-5 py-2.5 whitespace-nowrap">
+                                                <a href="{{ route('admin.inbox.index', ['source' => $r['group']]) }}" title="الطلبات اللي جاية من المصدر ده" class="hover:opacity-80">
+                                                    <span class="inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold {{ \App\Support\LeadSource::badge($r['group']) }}">{{ $r['label'] }}</span>
+                                                </a>
+                                            </td>
+                                            <td class="px-5 py-2.5 text-end text-zinc-600">{{ $fmt($r['sessions']) }}</td>
+                                            <td class="px-5 py-2.5 text-end font-bold">{{ $fmt($r['forms']) }}</td>
+                                            <td class="px-5 py-2.5 text-end font-bold">{{ $fmt($r['whatsapp']) }}</td>
+                                            <td class="px-5 py-2.5 text-end text-zinc-600">{{ $fmt($r['calls']) }}</td>
+                                            <td class="px-5 py-2.5 text-end text-zinc-600">{{ $fmt($r['pdf']) }}</td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    @else
+                        <p class="px-5 py-6 text-sm text-zinc-500">مفيش بيانات في الفترة دي لسه.</p>
+                    @endif
+                </section>
+            @endif
+
             {{-- top pages --}}
             <section class="card lg:col-span-2">
                 <h2 class="border-b border-zinc-100 px-5 py-4 font-bold">أكتر الصفحات زيارة</h2>

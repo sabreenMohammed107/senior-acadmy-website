@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Course;
 use App\Models\FormSubmission;
+use App\Support\LeadSource;
 use App\Support\Xlsx;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -29,8 +30,9 @@ class InboxController extends Controller
 
         // With one form type picked, the table gets a column for each of its fields.
         $rows = $submissions->getCollection();
+        // «جاي منين» has its own column on every tab, so it is not repeated among the form's fields
         $fields = filled($request->query('type'))
-            ? array_values(array_filter(FormSubmission::FIELDS, fn ($label) => $rows->contains(fn ($s) => isset($s->details()[$label]))))
+            ? array_values(array_filter(FormSubmission::FIELDS, fn ($label) => $label !== FormSubmission::FIELDS['source'] && $rows->contains(fn ($s) => isset($s->details()[$label]))))
             : [];
 
         return view('admin.inbox.index', [
@@ -99,6 +101,7 @@ class InboxController extends Controller
             $s->phone,
             $s->email,
             $s->course?->title,
+            LeadSource::label($s->sourceGroup()),
             ...array_map(fn ($label) => $s->details()[$label] ?? '', $labels),
             $s->attachment ? route('admin.inbox.attachment', $s) : '',
             $s->notes,
@@ -108,7 +111,7 @@ class InboxController extends Controller
 
         return Xlsx::download(
             'senior-'.($type ?: 'requests').'-'.local_time(now())->format('Y-m-d').'.xlsx',
-            ['#', 'التاريخ', 'النوع', 'الحالة', 'الاسم', 'الموبايل', 'الإيميل', 'الكورس', ...$labels, 'الملف', 'ملاحظات'],
+            ['#', 'التاريخ', 'النوع', 'الحالة', 'الاسم', 'الموبايل', 'الإيميل', 'الكورس', 'نوع المصدر', ...$labels, 'الملف', 'ملاحظات'],
             $out,
         );
     }
@@ -128,6 +131,13 @@ class InboxController extends Controller
             $query->where(fn (Builder $q) => $q->where('name', 'like', "%{$term}%")
                 ->orWhere('phone', 'like', "%{$term}%")
                 ->orWhere('email', 'like', "%{$term}%"));
+        }
+
+        // The source is free text inside data (see LeadSource), so its group is worked out in PHP: requests number in the hundreds.
+        if (array_key_exists($group = (string) $request->query('source'), LeadSource::GROUPS)) {
+            $ids = (clone $query)->select(['id', 'data'])->get()
+                ->filter(fn (FormSubmission $s) => $s->sourceGroup() === $group)->modelKeys();
+            $query->whereKey($ids);
         }
 
         return $query;

@@ -153,6 +153,21 @@ class SiteFormsTest extends TestCase
         $this->assertStringContainsString('google / cpc / search-courses', $sheet);
     }
 
+    public function test_the_admin_can_filter_requests_by_source(): void
+    {
+        foreach (['Gad' => 'google / cpc / search-courses', 'Meta' => 'meta / paid / web-leads-dec26', 'Direct' => null] as $name => $source) {
+            $this->postJson('/forms/call', array_filter(['name' => $name, 'phone' => '01012345678', 'study' => 'هندسة القاهرة', 'current_job' => 'لا أعمل', 'source' => $source]))->assertOk();
+        }
+
+        $this->actingAs($this->admin());
+        $this->get(route('admin.inbox.index'))->assertOk()->assertSee(['إعلانات Google', 'إعلانات Meta', 'مباشر أو مش معروف']);
+        $this->get(route('admin.inbox.index', ['source' => 'google_ads']))->assertOk()->assertSee('Gad')->assertDontSee('Meta</a>', false)->assertSee('1 طلب');
+        $this->get(route('admin.inbox.index', ['source' => 'meta_ads', 'type' => 'call']))->assertOk()->assertSee('1 طلب');
+        $this->get(route('admin.inbox.index', ['source' => 'direct']))->assertOk()->assertSee('1 طلب');
+        $this->get(route('admin.inbox.index', ['source' => 'search']))->assertOk()->assertSee('مفيش طلبات بالفلاتر دي.');
+        $this->assertStringContainsString('إعلانات Google', $this->sheet($this->get(route('admin.inbox.export', ['source' => 'google_ads']))->assertOk()));
+    }
+
     public function test_a_bad_source_never_stops_a_request(): void
     {
         foreach ([['x'], '', "\x00 ", str_repeat('ا', 400)] as $source) {

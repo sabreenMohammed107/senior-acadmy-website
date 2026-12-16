@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\LeadSource;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -137,6 +138,12 @@ class FormSubmission extends Model
     }
 
     /** wa.me link for the phone; local Egyptian numbers (01x...) get the 20 country code. */
+    /** Where the request came from, as a LeadSource group (google_ads, meta_ads, search, social, other, direct). */
+    public function sourceGroup(): string
+    {
+        return LeadSource::group(is_string($this->data['source'] ?? null) ? $this->data['source'] : null);
+    }
+
     public function whatsappUrl(): ?string
     {
         $digits = preg_replace('/\D+/', '', (string) $this->phone);

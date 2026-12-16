@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Setting;
 use App\Models\User;
 use App\Support\GoogleAnalytics;
+use App\Support\LeadSource;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
@@ -49,6 +50,10 @@ class AdminAnalyticsTest extends TestCase
                 $this->report(['dateRange'], ['eventCount', 'totalUsers'], [[['date_range_0'], [9, 6]], [['date_range_1'], [3, 2]]]),
                 $this->report(['pagePath'], ['eventCount', 'totalUsers'], [[['/courses/devops'], [5, 4]]]),
                 $this->report(['sessionSourceMedium'], ['eventCount', 'totalUsers'], [[['facebook / paid'], [4, 3]]]),
+                $this->report(['sessionSourceMedium'], ['sessions'], [[['google / cpc'], [45]], [['meta / paid'], [900]], [['(direct) / (none)'], [70]]]),
+                $this->report(['sessionSourceMedium', 'eventName'], ['eventCount'], [
+                    [['meta / paid', 'booking_submit'], [8]], [['meta / paid', 'whatsapp_click'], [50]], [['google / cpc', 'whatsapp_click'], [1]],
+                ]),
             ]]),
         ]);
     }
@@ -86,7 +91,9 @@ class AdminAnalyticsTest extends TestCase
             ->assertSee('الضغط على الواتساب من الموقع')
             ->assertSee('عدد الناس اللي ضغطوا')
             ->assertSee('/courses/devops')
-            ->assertSee('facebook / paid');
+            ->assertSee('facebook / paid')
+            ->assertSee('الطلبات حسب المصدر')
+            ->assertSeeInOrder(['إعلانات Meta', '900', '8', '50', 'إعلانات Google', '45', '0', '1', 'مباشر أو مش معروف', '70']);
 
         Http::assertSent(fn ($r) => str_contains(json_encode($r->data()), 'whatsapp_click'));
     }
@@ -98,5 +105,18 @@ class AdminAnalyticsTest extends TestCase
         $this->assertSame('آخر 28 يوم', GoogleAnalytics::periodLabel(28));
         $this->assertSame('12م', GoogleAnalytics::hourLabel(12));
         $this->assertSame('11م', GoogleAnalytics::hourLabel(23));
+    }
+
+    public function test_sources_are_sorted_into_groups(): void
+    {
+        foreach ([
+            'google / cpc / search-courses' => 'google_ads', 'google / ads' => 'google_ads', 'google / cpc' => 'google_ads',
+            'meta / paid / web-leads-dec26' => 'meta_ads', 'facebook / paid' => 'meta_ads', 'ig / cpc' => 'meta_ads',
+            'google.com' => 'search', 'google / organic' => 'search', 'bing / organic' => 'search',
+            'facebook' => 'social', 'lm.facebook.com / referral' => 'social', 'linkedin.com' => 'social',
+            'wuzzuf.net' => 'other', '' => 'direct', '(direct) / (none)' => 'direct', '(not set)' => 'direct',
+        ] as $source => $group) {
+            $this->assertSame($group, LeadSource::group($source), $source);
+        }
     }
 }

@@ -2,9 +2,10 @@
 
 @php
     use App\Models\FormSubmission;
+    use App\Support\LeadSource;
     $type = request('type');
     $statusClasses = ['new' => 'bg-brand-50 text-brand-700', 'in_progress' => 'bg-amber-50 text-amber-700', 'done' => 'bg-emerald-50 text-emerald-700'];
-    $filtered = request()->hasAny(['q', 'status', 'course_id']);
+    $filtered = request()->hasAny(['q', 'status', 'course_id', 'source']);
 @endphp
 
 @section('title', 'الطلبات')
@@ -58,11 +59,20 @@
                 </select>
             </label>
         @endif
+        <label class="min-w-44">
+            <span class="sr-only">جاي منين</span>
+            <select name="source" class="form-input" data-auto-submit>
+                <option value="">كل المصادر</option>
+                @foreach (LeadSource::GROUPS as $value => [$label])
+                    <option value="{{ $value }}" @selected(request('source') === $value)>{{ $label }}</option>
+                @endforeach
+            </select>
+        </label>
         <button class="btn-secondary">بحث</button>
         @if ($filtered)
             <a href="{{ route('admin.inbox.index', array_filter(['type' => $type])) }}" class="text-sm font-semibold text-zinc-500 hover:text-brand-600">مسح الفلاتر</a>
         @endif
-        <a href="{{ route('admin.inbox.export', request()->only(['type', 'status', 'course_id', 'q'])) }}" class="btn-secondary ms-auto">
+        <a href="{{ route('admin.inbox.export', request()->only(['type', 'status', 'course_id', 'source', 'q'])) }}" class="btn-secondary ms-auto">
             <x-admin.icon name="download" class="size-4" /> تصدير Excel
         </a>
     </form>
@@ -91,6 +101,7 @@
                             <th class="px-4 py-3 text-start">النوع</th>
                             <th class="px-4 py-3 text-start">الكورس / التفاصيل</th>
                         @endif
+                        <th class="px-4 py-3 text-start">جاي منين</th>
                         <th class="px-4 py-3 text-start">الحالة</th>
                         <th class="px-4 py-3 text-start">التاريخ</th>
                     </tr>
@@ -134,6 +145,16 @@
                                     {{ $s->course?->title ?? \Illuminate\Support\Str::limit(collect($details)->first() ?? '', 50) }}
                                 </td>
                             @endif
+                            @php
+                                $source = $s->sourceGroup();
+                                $raw = $details[FormSubmission::FIELDS['source']] ?? '';
+                            @endphp
+                            <td class="px-4 py-3">
+                                <span @class(['inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap', LeadSource::badge($source)]) @if ($raw !== '') title="{{ $raw }}" @endif>{{ LeadSource::label($source) }}</span>
+                                @if ($raw !== '' && in_array($source, ['google_ads', 'meta_ads', 'other'], true))
+                                    <span class="mt-0.5 block max-w-48 truncate text-xs text-zinc-400" dir="ltr" style="text-align:right">{{ $raw }}</span>
+                                @endif
+                            </td>
                             <td class="px-4 py-3">
                                 <span @class(['inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap', $statusClasses[$s->status] ?? 'bg-zinc-100'])>{{ $s->statusLabel() }}</span>
                             </td>
@@ -141,7 +162,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="{{ 5 + ($type ? (int) $withEmail + (int) $withCourse + count($fields) : 2) }}" class="px-4 py-12 text-center text-zinc-500">
+                            <td colspan="{{ 6 + ($type ? (int) $withEmail + (int) $withCourse + count($fields) : 2) }}" class="px-4 py-12 text-center text-zinc-500">
                                 {{ $filtered ? 'مفيش طلبات بالفلاتر دي.' : 'مفيش طلبات لسه. أول ما حد يبعت فورم من الموقع هيظهر هنا.' }}
                             </td>
                         </tr>
