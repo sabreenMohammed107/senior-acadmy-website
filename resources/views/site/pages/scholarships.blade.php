@@ -127,7 +127,7 @@
   <ul style="--n:{{ count($t['tools']) }};--mn:{{ count($t['tools']) % 3 ? 4 : 3 }}">@foreach ($t['tools'] as $logo => $tool)<li><span><img src="{{ $a('logos/'.$logo) }}" alt="" width="64" height="64" loading="lazy"></span><b>{{ $tool }}</b></li>@endforeach</ul></div>
  @endif
  <div class="sc-plan">
-  <div><h3>هتتعلم إيه بالترتيب</h3><ol class="sc-weeks">@foreach ($t['weeks'] as [$w, $d])<li><b>{{ $w }}</b><span>{{ $d }}</span></li>@endforeach</ol></div>
+  <div><h3>هتتعلم إيه</h3><ol class="sc-weeks">@foreach ($t['weeks'] as [$w, $d])<li><b>{{ $w }}</b><span>{{ $d }}</span></li>@endforeach</ol></div>
   <dl class="sc-dl">
    <div><dt>الوظايف اللي تقدّم عليها بعدها</dt><dd class="en">{{ $t['jobs'] }}</dd></div>
    <div><dt>محتاج تكون عارف إيه</dt><dd>{{ $t['need'] }}</dd></div>

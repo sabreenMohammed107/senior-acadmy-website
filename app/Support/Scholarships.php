@@ -21,9 +21,9 @@ class Scholarships
             'pitch' => 'من أول أمر في Linux لحد Pipeline كاملة بتبني وتنشر لوحدها. شغل عملي كل يوم في المعمل، ومشاريع حقيقية تحطها في الـ CV.',
             'facts' => ['8 أسابيع', '320 ساعة', '15 مشروع عملي', '25 مكان: 50% بنات و 50% شباب'],
             'iso' => 'P8W',
-            'tools' => ['linux.webp' => 'Linux', 'git.svg' => 'Git', 'docker.svg' => 'Docker', 'jenkins.svg' => 'Jenkins', 'gitlab.svg' => 'GitLab CI', 'ansible.svg' => 'Ansible', 'terraform.svg' => 'Terraform', 'openshift.svg' => 'Red Hat OpenShift', 'aws.svg' => 'AWS'],
+            'tools' => ['git.svg' => 'Git', 'docker.svg' => 'Docker', 'jenkins.svg' => 'Jenkins', 'gitlab.svg' => 'GitLab CI', 'ansible.svg' => 'Ansible', 'terraform.svg' => 'Terraform', 'openshift.svg' => 'Red Hat OpenShift', 'aws.svg' => 'AWS'],
             'weeks' => [
-                ['أسبوعين', 'Linux و Git و Docker و Jenkins و GitLab CI و Ansible و Terraform'],
+                ['أسبوعين', 'Git و Docker و Jenkins و GitLab CI و Ansible و Terraform'],
                 ['أسبوع', 'OpenShift (محتوى DO180 و DO280)'],
                 ['أسبوع', 'AWS: محتوى Cloud Practitioner و Solutions Architect'],
                 ['أسبوعين', 'ورشة المشاريع: 15 مشروع'],
