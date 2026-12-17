@@ -121,7 +121,7 @@ class Scholarships
         foreach ($open as $a) {
             foreach (array_diff($open, [$a]) as $b) {
                 [$first, $second] = [self::TRACKS[$a]['short'], self::TRACKS[$b]['short']];
-                $choices["{$a}+{$b}"] = ['tracks' => [$a, $b], 'label' => "{$first} الأول، وبعدها {$second}", 'note' => 'المنحتين'];
+                $choices["{$a}+{$b}"] = ['tracks' => [$a, $b], 'label' => "الاختيار الأساسي: {$first} - الاختيار الاحتياطي: {$second}", 'note' => 'المنحتين'];
             }
         }
 

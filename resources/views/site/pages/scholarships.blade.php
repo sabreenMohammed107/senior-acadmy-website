@@ -247,7 +247,7 @@
     <ol class="sc-prog" id="sc-prog">@foreach ($steps as $step)<li><button type="button"><i>{{ $loop->iteration }}</i><span>{{ $step }}</span></button></li>@endforeach</ol>
 
     <section class="sc-step" data-step aria-label="{{ $steps[0] }}">
-     <fieldset class="field"><legend>عايز تقدّم على إيه؟ <i>*</i><small>لو اخترت المنحتين، الأولى هي الأولوية عندك</small></legend><div class="sc-pick">
+     <fieldset class="field"><legend>عايز تقدّم على إيه؟ <i>*</i><small>لو اخترت المنحتين، الاختيار الأساسي هو الأولوية عندك</small></legend><div class="sc-pick">
       @php($choices = Scholarships::choices())
       @foreach ($choices as $value => $c)
       <label><input type="radio" name="track" value="{{ $value }}" data-name="{{ $c['label'] }}" data-open="{{ Scholarships::isOpen($c['tracks'][0]) ? 1 : 0 }}" required @checked($value === array_key_first($choices))><span>{{ $c['label'] }}</span><small>{{ $c['note'] }}</small></label>
