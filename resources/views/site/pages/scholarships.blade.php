@@ -132,7 +132,7 @@
    <div><dt>الوظايف اللي تقدّم عليها بعدها</dt><dd class="en">{{ $t['jobs'] }}</dd></div>
    <div><dt>محتاج تكون عارف إيه</dt><dd>{{ $t['need'] }}</dd></div>
    @if ($t['who'])<div><dt>مع مين</dt><dd>{{ $t['who'] }}</dd></div>@endif
-   <div><dt>فين وإمتى</dt><dd>حضور في القاعة في مدينة نصر، من الأحد للخميس، وبتفرغ كامل.</dd></div>
+   <div><dt>فين وإمتى</dt><dd>حضور في {{ $t['where'] ?? 'مقر Senior Academy في مدينة نصر' }}، من الأحد للخميس، وبتفرغ كامل.</dd></div>
    @if ($key === 'flutter')<div class="hall">{{ $pic('hall-2026', 'متدربين في قاعة Senior Academy في مدينة نصر، 2026', '(max-width:760px) 92vw, 420px') }}<small>القاعة في مدينة نصر، من دفعة 2026</small></div>@endif
   </dl>
  </div>
