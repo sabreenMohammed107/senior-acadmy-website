@@ -76,6 +76,9 @@ class Scholarships
         ],
     ];
 
+    /** The track the form lists first and picks by default, when it is listed. */
+    public const FORM_FIRST = 'flutter';
+
     /** The page is off until it is switched on in the settings; a signed-in admin can always open it. */
     public static function published(): bool
     {
@@ -99,18 +102,22 @@ class Scholarships
     }
 
     /**
-     * What the form offers: each listed track alone, and, when two or more take applications, each pair in both orders
-     * (the first one has the priority).
+     * What the form offers: each listed track alone, FORM_FIRST first, and, when two or more take applications, each
+     * pair in both orders (the first one has the priority). The first choice is the one the form picks by default.
      *
      * @return array<string, array{tracks: list<string>, label: string, note: string}> value of the choice => what it means
      */
     public static function choices(): array
     {
         $choices = [];
-        foreach (self::listed() as $key => $t) {
+        $listed = self::listed();
+        if (isset($listed[self::FORM_FIRST])) {
+            $listed = [self::FORM_FIRST => $listed[self::FORM_FIRST]] + $listed;
+        }
+        foreach ($listed as $key => $t) {
             $choices[$key] = ['tracks' => [$key], 'label' => $t['name'], 'note' => self::isOpen($key) ? 'المنحة دي بس' : 'الدفعة الجاية'];
         }
-        $open = array_filter(array_keys($choices), self::isOpen(...));
+        $open = array_filter(array_keys(self::listed()), self::isOpen(...)); // the pairs keep the tracks' own order
         foreach ($open as $a) {
             foreach (array_diff($open, [$a]) as $b) {
                 [$first, $second] = [self::TRACKS[$a]['short'], self::TRACKS[$b]['short']];

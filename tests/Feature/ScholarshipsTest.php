@@ -145,7 +145,10 @@ class ScholarshipsTest extends TestCase
     public function test_both_scholarships_can_be_asked_for_with_the_first_one_preferred(): void
     {
         $this->set('published', '1');
-        $this->get('/scholarships')->assertSee('value="devops+flutter"', false)->assertSee('value="flutter+devops"', false);
+        $this->get('/scholarships')
+            ->assertSeeInOrder(['value="flutter"', 'value="devops"', 'value="devops+flutter"', 'value="flutter+devops"'], false)
+            ->assertSee('value="flutter" data-name="Agentic AI Flutter Full Stack Mobile Apps" data-open="1" required checked', false)
+            ->assertDontSee('value="devops" data-name="DevOps Engineer" data-open="1" required checked', false);
 
         $this->apply(['track' => 'flutter+devops'])->assertOk();
         $this->assertSame(['Agentic AI Flutter Full Stack Mobile Apps', 'DevOps Engineer'], array_values(array_intersect_key(FormSubmission::sole()->data, ['track' => 1, 'track2' => 1])));

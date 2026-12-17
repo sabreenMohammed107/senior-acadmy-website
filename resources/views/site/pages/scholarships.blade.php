@@ -8,7 +8,6 @@
 
     $tracks = Scholarships::listed();
     $open = array_values(array_filter(array_keys($tracks), fn ($k) => Scholarships::isOpen($k)));
-    $first = array_key_first($tracks);
     $options = FormController::SCHOLARSHIP;
     $fee = number_format(Scholarships::adminFee());
     $deposit = number_format(Scholarships::deposit());
@@ -249,8 +248,9 @@
 
     <section class="sc-step" data-step aria-label="{{ $steps[0] }}">
      <fieldset class="field"><legend>عايز تقدّم على إيه؟ <i>*</i><small>لو اخترت المنحتين، الأولى هي الأولوية عندك</small></legend><div class="sc-pick">
-      @foreach (Scholarships::choices() as $value => $c)
-      <label><input type="radio" name="track" value="{{ $value }}" data-name="{{ $c['label'] }}" data-open="{{ Scholarships::isOpen($c['tracks'][0]) ? 1 : 0 }}" required @checked($value === $first)><span>{{ $c['label'] }}</span><small>{{ $c['note'] }}</small></label>
+      @php($choices = Scholarships::choices())
+      @foreach ($choices as $value => $c)
+      <label><input type="radio" name="track" value="{{ $value }}" data-name="{{ $c['label'] }}" data-open="{{ Scholarships::isOpen($c['tracks'][0]) ? 1 : 0 }}" required @checked($value === array_key_first($choices))><span>{{ $c['label'] }}</span><small>{{ $c['note'] }}</small></label>
       @endforeach
      </div></fieldset>
      <div class="field"><label for="sc-n">الاسم بالكامل <i>*</i></label><input id="sc-n" name="name" required maxlength="120" autocomplete="name"></div>
