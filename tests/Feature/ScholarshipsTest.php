@@ -62,6 +62,31 @@ class ScholarshipsTest extends TestCase
         $this->actingAs($this->admin())->get('/scholarships')->assertOk()->assertSee('noindex, follow', false);
     }
 
+    public function test_the_questions_are_in_groups_with_english_kept_in_order_and_in_the_faq_data(): void
+    {
+        $this->set('published', '1');
+
+        $page = $this->get('/scholarships')->assertOk()
+            ->assertSeeInOrder(['عن المنحة', 'شروط التقديم', 'التقديم والانترفيو', 'الحضور والغياب', 'التوظيف بعد المنحة', 'الكورسات المدفوعة'])
+            ->assertSee('<summary><span>خريج نظم معلومات أو <bdi>BIS</bdi>، ينفع؟</span></summary>', false)
+            ->assertSee('<bdi>DevOps &amp; Cloud Engineer</bdi>', false)
+            ->assertSee('<a href="https://forms.gle/Sd6NCX2PTk5wa7UF7" target="_blank" rel="noopener">', false)
+            ->assertSee('01038680905');
+
+        $faq = collect($this->jsonLd($page))->firstWhere('@type', 'FAQPage');
+        $this->assertCount(29, $faq['mainEntity']);
+        $this->assertSame('ينفع لغير المصريين؟', $faq['mainEntity'][15]['name']);
+        $this->assertSame('لأ، المنحة للمصريين بس.', $faq['mainEntity'][15]['acceptedAnswer']['text']);
+    }
+
+    /** @return list<array<string, mixed>> every JSON-LD block of the page */
+    private function jsonLd(TestResponse $page): array
+    {
+        preg_match_all('~<script type="application/ld\+json"[^>]*>(.*?)</script>~s', $page->getContent(), $m);
+
+        return array_map(fn (string $json) => json_decode($json, true), $m[1]);
+    }
+
     public function test_switched_on_it_is_in_the_menu_and_the_sitemap_with_its_seo_data(): void
     {
         $this->set('published', '1');

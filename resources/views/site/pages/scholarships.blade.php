@@ -293,7 +293,10 @@
 
 <section class="band alt" id="faq"><div class="wrap">
  <div class="head"><h2>أسئلة بتتسأل كل يوم</h2></div>
- <div class="sc-faq">@foreach (Scholarships::faq() as [$q, $answer])<details><summary>{{ $q }}</summary><p>{{ $answer }}</p></details>@endforeach</div>
+ @foreach (Scholarships::faqGroups() as [$group, $items])
+ <h3 class="sc-faq-h">{{ $group }}</h3>
+ <div class="sc-faq">@foreach ($items as [$q, $answer])<details><summary><span>{{ Scholarships::faqHtml($q) }}</span></summary><p>{{ Scholarships::faqHtml($answer) }}</p></details>@endforeach</div>
+ @endforeach
  <div class="sc-cta" style="margin-top:32px"><a class="btn wa-btn" href="{{ $wa }}" target="_blank" rel="noopener" data-label="منح: الأسئلة"><span data-ic="wa"></span>سؤالك مش هنا؟ ابعته واتساب</a></div>
 </div></section>
 
